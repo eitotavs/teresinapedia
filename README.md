@@ -33,6 +33,9 @@
 
 ---
 
+> [!NOTE]
+> **Aviso sobre hospedagem:** por enquanto o projeto está apenas aqui no GitHub enquanto construo e lapido os Especiais. A ideia é, em breve, **publicar a Teresinapédia em um site de verdade no ar** — pra qualquer pessoa abrir direto no navegador do celular ou PC, **sem precisar instalar nada, clonar código ou abrir terminal**.
+
 ## Por que existe a Teresinapédia?
 
 Teresina tem uma quantidade enorme de dados públicos valiosos — Censo do IBGE por bairro, imagens térmicas de satélite da NASA, boletins semanais de dengue da Fiocruz, preços de combustível da ANP, indicadores elétricos da ANEEL, obras públicas no TCE-PI — mas quase tudo vive preso em PDFs, planilhas crípticas ou APIs técnicas.
@@ -153,7 +156,9 @@ Todos os datasets ativos estão registrados em [`01-bairros-e-clima/public/data/
 
 ---
 
-## 🚀 Como Rodar Localmente
+## 🚀 Como Rodar Localmente *(enquanto o site oficial não vai ao ar)*
+
+> Por ora, para testar o projeto é preciso rodar localmente pelo terminal. Assim que o projeto for publicado em hospedagem web, o link direto do site ficará aqui no topo do README — sem necessidade de instalação.
 
 ### Pré-requisitos
 - **Node.js 20+** e **npm**

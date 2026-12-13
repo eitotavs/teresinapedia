@@ -37,7 +37,10 @@ Calculada em [`pipelines/fetch_ibge_qualidade_vida.py`](./pipelines/fetch_ibge_q
 
 ---
 
-## Como Rodar
+## Como Rodar *(temporário — site no ar em breve)*
+
+> [!NOTE]
+> Por enquanto este Especial precisa ser rodado localmente via terminal. O objetivo é hospedá-lo em um site de verdade em breve para acesso direto pelo navegador, sem precisar instalar nada.
 
 ```bash
 # Instalar dependências
