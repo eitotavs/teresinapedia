@@ -1,0 +1,42 @@
+{
+  "project": "Teresinapédia (THE em Dados)",
+  "municipality": "Teresina - PI",
+  "ibge_code": "2211001",
+  "updated_at": "2026-12-13T06:24:52Z",
+  "datasets": {
+    "ibge_censo_2022": {
+      "title": "IBGE Censo 2022 — Bairros e Entorno dos Domicílios",
+      "source": "IBGE (API Agregados + Malha Censo 2022)",
+      "status": "real",
+      "records": 123,
+      "files": [
+        "public/data/ibge_censo_2022.json",
+        "public/data/teresina_geo.json"
+      ],
+      "notes": "123 bairros oficiais de Teresina com polígonos reais e entorno urbano.",
+      "updated_at": "2026-12-13T04:34:43Z"
+    },
+    "infodengue_teresina": {
+      "title": "Monitor InfoDengue + Clima — Teresina (2211001)",
+      "source": "InfoDengue (Fiocruz/FGV) + Open-Meteo",
+      "status": "real",
+      "records": 205,
+      "files": [
+        "public/data/infodengue_teresina.json"
+      ],
+      "notes": "Série semanal real de SE 01/23 a SE 48/26 (nível atual: Verde (Baixo risco)).",
+      "updated_at": "2026-12-13T04:34:46Z"
+    },
+    "landsat_calor_teresina": {
+      "title": "Mapa Térmico Real por Satélite (Landsat 9 · B-R-O Bró)",
+      "source": "NASA/USGS Landsat 9 C2L2 (Planetary Computer STAC)",
+      "status": "real",
+      "records": 122,
+      "files": [
+        "public/data/landsat_calor_teresina.json"
+      ],
+      "notes": "Temperatura de superfície real de 122 bairros na passagem limpa (0% nuvem) de 10/09/2025: de 38.8°C a 51.4°C (mediana 45.9°C).",
+      "updated_at": "2026-12-13T06:24:52Z"
+    }
+  }
+}

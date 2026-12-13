@@ -1,0 +1,342 @@
+export interface MetricDoc {
+  id: string;
+  title: string;
+  shortDefinition: string;
+  formula: string;
+  source: string;
+  tableCode: string;
+  whatCounts: string;
+  limitations: string;
+  sourceUrl?: string;
+}
+
+const IBGE_10171_URL = "https://servicodados.ibge.gov.br/api/v3/agregados/10171";
+const IBGE_9923_URL = "https://servicodados.ibge.gov.br/api/v3/agregados/9923";
+const INFODENGUE_URL = "https://info.dengue.mat.br/alerta/2211001/dengue";
+const OPEN_METEO_URL = "https://open-meteo.com/en/docs";
+
+export const METRIC_DOCS: Record<string, MetricDoc> = {
+  indice_urbano: {
+    id: "indice_urbano",
+    title: "Índice Urbano (0–100)",
+    shortDefinition:
+      "Nota sintética de 0 a 100 que resume a oferta básica de infraestrutura na rua em frente aos domicílios de cada bairro.",
+    formula:
+      "(arborização + iluminação + via pavimentada + calçada + rampa para cadeirante + bueiro) ÷ 6",
+    source: "Teresinapédia sobre IBGE Censo Demográfico 2022",
+    tableCode: "Tabela 10171 (vars. 13544 + 13545, class. 3[59998] e 14)",
+    whatCounts:
+      "Média aritmética simples dos 6 pilares de entorno urbano medidos pelo IBGE em 263.747 domicílios particulares permanentes ocupados de Teresina (somando áreas dentro e fora de favelas/comunidades urbanas).",
+    limitations:
+      "Os 6 pilares têm peso igual; itens de baixa cobertura municipal (rampa e bueiro) puxam a nota geral para baixo mesmo em bairros com 99% de asfalto e luz. Não avalia conservação, segurança ou transporte.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  arborizacao_pct: {
+    id: "arborizacao_pct",
+    title: "Arborização na face de quadra (%)",
+    shortDefinition:
+      "Percentual de domicílios ocupados cuja face de quadra possui pelo menos uma árvore.",
+    formula:
+      "(domicílios com 1+ árvore na face de quadra ÷ total de domicílios no entorno) × 100",
+    source: "IBGE — Pesquisa Urbanística do Entorno dos Domicílios (Censo 2022)",
+    tableCode: "Tabela 10171 · vars. 13544 + 13545 · cat. 50653 / cat. 200",
+    whatCounts:
+      "Qualquer árvore existente na calçada, canteiro central ou beira da via na mesma face de quadra do domicílio (ou na face confrontante), registrada em campo pelo recenseador.",
+    limitations:
+      "Conta uma única muda pequena da mesma forma que uma rua sombreada. Por isso, vale cruzar com o indicador de Arborização densa (5+ árvores).",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  arborizacao_5plus_pct: {
+    id: "arborizacao_5plus_pct",
+    title: "Arborização densa — 5 ou mais árvores (%)",
+    shortDefinition:
+      "Percentual de domicílios situados em faces de quadra com cinco ou mais árvores — proxy mais fiel de corredor de sombra real no B-R-O Bró.",
+    formula:
+      "(domicílios em face com 5+ árvores ÷ total de domicílios no entorno) × 100",
+    source: "IBGE — Pesquisa Urbanística do Entorno dos Domicílios (Censo 2022)",
+    tableCode: "Tabela 10171 · vars. 13544 + 13545 · cat. 72281 / cat. 200",
+    whatCounts:
+      "Domicílios particulares permanentes ocupados cuja face de quadra concentra 5 ou mais árvores registradas no levantamento urbanístico de 2022.",
+    limitations:
+      "Não mede espécie, altura da copa nem área foliar; ainda assim, separa ruas com arborização contínua de ruas com árvores isoladas.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  iluminacao_pct: {
+    id: "iluminacao_pct",
+    title: "Iluminação pública (%)",
+    shortDefinition:
+      "Percentual de domicílios em trechos de via com ao menos um ponto de iluminação pública.",
+    formula:
+      "(domicílios com iluminação pública na face de quadra ÷ total de domicílios no entorno) × 100",
+    source: "IBGE — Pesquisa Urbanística do Entorno dos Domicílios (Censo 2022)",
+    tableCode: "Tabela 10171 · vars. 13544 + 13545 · cat. 72254 / cat. 200",
+    whatCounts:
+      "Existência física de poste ou luminária pública voltada para a via na face da quadra ou na face oposta.",
+    limitations:
+      "O levantamento é diurno e observa existência de estrutura, não verificando se a lâmpada está acesa à noite ou se a luminosidade é suficiente.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  asfalto_pct: {
+    id: "asfalto_pct",
+    title: "Via pavimentada / asfalto (%)",
+    shortDefinition:
+      "Percentual de domicílios em vias com pavimentação (asfalto, paralelepípedo, concreto ou calçamento).",
+    formula:
+      "(domicílios em via pavimentada ÷ total de domicílios no entorno) × 100",
+    source: "IBGE — Pesquisa Urbanística do Entorno dos Domicílios (Censo 2022)",
+    tableCode: "Tabela 10171 · vars. 13544 + 13545 · cat. 72246 / cat. 200",
+    whatCounts:
+      "Cobertura da via por revestimento asfáltico, concreto, paralelepípedo ou bloco intertravado na frente do domicílio.",
+    limitations:
+      "Não diferencia asfalto novo de pavimento esburacado ou calçamento irregular, nem capta obras entregues após 2022.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  calcada_pct: {
+    id: "calcada_pct",
+    title: "Calçada / passeio (%)",
+    shortDefinition:
+      "Percentual de domicílios em faces de quadra com calçada ou passeio para pedestres.",
+    formula:
+      "(domicílios com calçada na face de quadra ÷ total de domicílios no entorno) × 100",
+    source: "IBGE — Pesquisa Urbanística do Entorno dos Domicílios (Censo 2022)",
+    tableCode: "Tabela 10171 · vars. 13544 + 13545 · cat. 72266 / cat. 200",
+    whatCounts:
+      "Presença de caminho pavimentado reservado à circulação de pedestres junto aos lotes da face de quadra.",
+    limitations:
+      "Existir calçada não significa que ela seja transitável: em Teresina, 85,9% dos domicílios têm obstáculos na calçada (degraus, postes, buracos ou rampas irregulares).",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  obstaculo_calcada_pct: {
+    id: "obstaculo_calcada_pct",
+    title: "Obstáculo na calçada (%)",
+    shortDefinition:
+      "Percentual de domicílios cuja calçada possui barreiras que comprometem a circulação livre (quanto maior, pior).",
+    formula:
+      "(domicílios com calçada com obstáculo ÷ total de domicílios no entorno) × 100",
+    source: "IBGE — Pesquisa Urbanística do Entorno dos Domicílios (Censo 2022)",
+    tableCode: "Tabela 10171 · vars. 13544 + 13545 · cat. 72270 / cat. 200",
+    whatCounts:
+      "Degraus abruptos, buracos, postes no meio do passeio, raízes levantadas, rampas de garagem muito inclinadas ou mobiliário bloqueando a passagem livre.",
+    limitations:
+      "Indica existência de obstáculo na face de quadra, sem classificar gravidade nem distinguir responsabilidade pública e privada do passeio.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  rampa_pct: {
+    id: "rampa_pct",
+    title: "Rampa para cadeirante (%)",
+    shortDefinition:
+      "Percentual de domicílios em faces de quadra que dispõem de rampa de acessibilidade na calçada ou esquina.",
+    formula:
+      "(domicílios com rampa para cadeirante ÷ total de domicílios no entorno) × 100",
+    source: "IBGE — Pesquisa Urbanística do Entorno dos Domicílios (Censo 2022)",
+    tableCode: "Tabela 10171 · vars. 13544 + 13545 · cat. 72274 / cat. 200",
+    whatCounts:
+      "Rebaixamento de meio-fio destinado à travessia de pessoas com deficiência ou mobilidade reduzida na face da quadra.",
+    limitations:
+      "Não audita inclinação máxima ou piso tátil segundo a NBR 9050; registra apenas a presença física da rampa.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  bueiro_pct: {
+    id: "bueiro_pct",
+    title: "Bueiro / boca de lobo (%)",
+    shortDefinition:
+      "Percentual de domicílios cuja face de quadra conta com bueiro ou boca de lobo para escoamento de água da chuva.",
+    formula:
+      "(domicílios com bueiro/boca de lobo ÷ total de domicílios no entorno) × 100",
+    source: "IBGE — Pesquisa Urbanística do Entorno dos Domicílios (Censo 2022)",
+    tableCode: "Tabela 10171 · vars. 13544 + 13545 · cat. 72250 / cat. 200",
+    whatCounts:
+      "Abertura na sarjeta ou calçada conectada à rede de drenagem pluvial observada na face de quadra do domicílio.",
+    limitations:
+      "Drenagem também depende de topografia, galerias na quadra vizinha e limpeza dos bueiros — um bueiro entupido ainda alaga, e uma rua alta pode escoar para outra.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  ponto_onibus_pct: {
+    id: "ponto_onibus_pct",
+    title: "Ponto de ônibus / van (%)",
+    shortDefinition:
+      "Percentual de domicílios com parada sinalizada de transporte coletivo na mesma face de quadra.",
+    formula:
+      "(domicílios com ponto de ônibus na face de quadra ÷ total de domicílios no entorno) × 100",
+    source: "IBGE — Pesquisa Urbanística do Entorno dos Domicílios (Censo 2022)",
+    tableCode: "Tabela 10171 · vars. 13544 + 13545 · cat. 72258 / cat. 200",
+    whatCounts:
+      "Placa, abrigo ou sinalização oficial de parada de ônibus ou transporte complementar exatamente na face de quadra.",
+    limitations:
+      "Percentuais naturalmente baixos (média de 9,2% em Teresina), pois paradas ficam em avenidas e corredores principais — não mede frequência de linhas nem distância a pé.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  ciclovia_pct: {
+    id: "ciclovia_pct",
+    title: "Ciclovia / ciclofaixa (%)",
+    shortDefinition:
+      "Percentual de domicílios localizados em face de quadra atendida por ciclovia ou ciclofaixa sinalizada.",
+    formula:
+      "(domicílios com via sinalizada para bicicletas ÷ total de domicílios no entorno) × 100",
+    source: "IBGE — Pesquisa Urbanística do Entorno dos Domicílios (Censo 2022)",
+    tableCode: "Tabela 10171 · vars. 13544 + 13545 · cat. 72262 / cat. 200",
+    whatCounts:
+      "Faixa exclusiva ou ciclovia fisicamente segregada e sinalizada para bicicletas na via em frente à quadra.",
+    limitations:
+      "Reflete a malha existente durante a coleta do Censo 2022 (2,6% dos domicílios em Teresina) e não avalia continuidade nem segurança das conexões.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  populacao: {
+    id: "populacao",
+    title: "População residente (Censo 2022)",
+    shortDefinition:
+      "Total de moradores residentes em cada um dos 123 bairros oficiais de Teresina segundo a contagem censitária de 2022.",
+    formula:
+      "Soma direta de pessoas residentes por polígono oficial de bairro (N102) e total municipal (N6[2211001])",
+    source: "IBGE — Censo Demográfico 2022 (População e Domicílios)",
+    tableCode: "Tabelas 9923 (var. 93, class. 1[6795]) e 9922 (vars. 381 e 5930)",
+    whatCounts:
+      "Todos os moradores recenseados nos 123 bairros oficiais da malha territorial CD2022 (866.300 habitantes no município, 279.882 domicílios ocupados, média de 3,08 moradores/domicílio).",
+    limitations:
+      "Fotografia oficial de referência de agosto de 2022; não inclui expansão imobiliária recente nem áreas rurais fora do perímetro dos 123 bairros na soma por bairro.",
+    sourceUrl: IBGE_9923_URL,
+  },
+
+  deficit_sombra: {
+    id: "deficit_sombra",
+    title: "Déficit de Sombra no B-R-O Bró",
+    shortDefinition:
+      "Recorte analítico que identifica bairros populosos (>= 2.000 habitantes) com menor presença de árvores e de arborização densa (5+ árvores).",
+    formula:
+      "Filtro: população >= 2.000 hab. · Ordenação pela menor arborização_pct e arborizacao_5plus_pct (Tabela 10171)",
+    source: "Cruzamento Teresinapédia sobre IBGE Censo 2022",
+    tableCode: "Tabelas 9923 (população) + 10171 (cats. 50653 e 72281)",
+    whatCounts:
+      "Bairros onde o calor extremo de setembro a dezembro atinge um grande contingente de moradores sem cobertura arbórea na rua.",
+    limitations:
+      "É um diagnóstico de exposição urbana baseado em arborização viária do Censo 2022, não uma medição de temperatura de superfície por satélite em cada bairro.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  asfalto_sem_bueiro: {
+    id: "asfalto_sem_bueiro",
+    title: "Risco de Alagamento (Asfalto sem Bueiro)",
+    shortDefinition:
+      "Bairros altamente impermeabilizados (asfalto >= 85%) com drenagem quase inexistente (bueiro/boca de lobo <= 10%).",
+    formula:
+      "Filtro: asfalto_pct >= 85% E bueiro_pct <= 10% · Gap = asfalto_pct − bueiro_pct",
+    source: "Cruzamento Teresinapédia sobre IBGE Censo 2022",
+    tableCode: "Tabela 10171 (vars. 13544 + 13545 · cats. 72246 e 72250)",
+    whatCounts:
+      "Bairros onde a chuva intensa encontra solo pavimentado sem captação pluvial visível na quadra, elevando enxurrada e pontos de acúmulo.",
+    limitations:
+      "Indicador estrutural de infraestrutura, não um mapa hidrológico de cotas de inundação ou ocorrências da Defesa Civil.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  calcada_ilusoria: {
+    id: "calcada_ilusoria",
+    title: "Calçada Ilusória (Acessibilidade)",
+    shortDefinition:
+      "Bairros com alta cobertura de calçada (>= 85%), mas dominados por obstáculos no passeio e quase sem rampas para cadeirante (<= 5%).",
+    formula:
+      "Filtro: calcada_pct >= 85% E rampa_pct <= 5% · Cruzamento com obstaculo_calcada_pct",
+    source: "Cruzamento Teresinapédia sobre IBGE Censo 2022",
+    tableCode: "Tabela 10171 (vars. 13544 + 13545 · cats. 72266, 72270 e 72274)",
+    whatCounts:
+      "Mostra a distância entre 'ter calçada no papel' e poder caminhar com segurança com carrinho de bebê, cadeira de rodas ou mobilidade reduzida.",
+    limitations:
+      "Retrata o levantamento censitário de 2022 na face de quadra; obras pontuais de acessibilidade posteriores não entram nesta foto.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  bro_bro: {
+    id: "bro_bro",
+    title: "Climatologia & Janela do B-R-O Bró",
+    shortDefinition:
+      "Perfil mensal de temperatura máxima, umidade relativa e volume de chuva em Teresina, destacando os meses mais quentes (setembro a dezembro).",
+    formula:
+      "Médias mensais de temp_max, umidade e chuva acumulada + contagem de dias >= 36 °C e >= 38 °C na série 2023–2026",
+    source: "Open-Meteo Archive / Forecast + série meteorológica InfoDengue",
+    tableCode: "Coordenadas de Teresina: lat -5.0892, lon -42.8019 (IBGE 2211001)",
+    whatCounts:
+      "Série histórica diária e semanal de temperatura máxima, temperatura média, umidade e precipitação agregadas por mês do calendário.",
+    limitations:
+      "Representa a malha meteorológica central do município (grade ERA5/Open-Meteo), podendo diferir em 1 °C a 2 °C de microclimas locais ou estações pontuais do INMET.",
+    sourceUrl: OPEN_METEO_URL,
+  },
+
+  dengue_nowcast: {
+    id: "dengue_nowcast",
+    title: "Casos Estimados de Dengue (Nowcast)",
+    shortDefinition:
+      "Estimativa estatística de casos prováveis na semana epidemiológica, corrigindo o atraso natural de digitação das notificações no SINAN.",
+    formula:
+      "Modelo bayesiano InfoDengue (casos_est com intervalo de credibilidade casos_est_min – casos_est_max) por Semana Epidemiológica",
+    source: "InfoDengue (Fiocruz / FGV) — geocode 2211001",
+    tableCode: "API alertcity · geocode=2211001 · disease=dengue",
+    whatCounts:
+      "Combina casos já notificados na semana com o padrão histórico de atraso de notificação de Teresina para antecipar o volume real antes da consolidação final.",
+    limitations:
+      "Nas 2 a 3 semanas mais recentes o intervalo de incerteza é mais largo e os valores podem ser revisados para cima ou para baixo conforme chegam novas fichas.",
+    sourceUrl: INFODENGUE_URL,
+  },
+
+  dengue_rt: {
+    id: "dengue_rt",
+    title: "Número Reprodutivo Efetivo (Rt)",
+    shortDefinition:
+      "Mede a velocidade instantânea de transmissão da dengue: acima de 1,0 indica aceleração; abaixo de 1,0 indica desaceleração.",
+    formula:
+      "Razão estimada de novos casos gerados por cada caso ativo (rt) e probabilidade p(Rt > 1) calculadas semanalmente pelo InfoDengue",
+    source: "InfoDengue (Fiocruz / FGV) — geocode 2211001",
+    tableCode: "API alertcity · campos rt, p_rt1 e nivel (1=Verde a 4=Vermelho)",
+    whatCounts:
+      "Sinal epidemiológico usado junto com receptividade climática (temperatura e umidade) para definir os níveis de alerta Verde, Amarelo, Laranja e Vermelho.",
+    limitations:
+      "Em semanas com número absoluto muito baixo de casos, pequenas oscilações podem fazer o Rt variar abruptamente; leia sempre junto com casos estimados e p(Rt > 1).",
+    sourceUrl: INFODENGUE_URL,
+  },
+
+  tempo_real: {
+    id: "tempo_real",
+    title: "Clima ao Vivo em Teresina (5 Zonas)",
+    shortDefinition:
+      "Leitura meteorológica atualizada automaticamente a cada 10 minutos para o centro e as 5 zonas de Teresina.",
+    formula:
+      "Consulta em lote à API Open-Meteo (temperature_2m, apparent_temperature, relative_humidity_2m, precipitation, wind_speed_10m) com cache de 600s",
+    source: "Open-Meteo Forecast API (fallback para último snapshot local)",
+    tableCode: "GET /api/live-weather · 5 pontos (Centro, Norte, Sul, Leste, Sudeste) · revalidate=600s",
+    whatCounts:
+      "Temperatura do ar a 2 m, sensação térmica, umidade relativa, precipitação imediata e velocidade do vento em km/h.",
+    limitations:
+      "O modelo meteorológico opera em grade regional (~9 km), então pequenas variações entre zonas vizinhas refletem o ar em escala regional — para diferenças rua a rua de solo/asfalto, veja o Mapa Térmico por Satélite (Landsat 9).",
+    sourceUrl: OPEN_METEO_URL,
+  },
+
+  temp_superficie_c: {
+    id: "temp_superficie_c",
+    title: "Calor de Superfície no B-R-O Bró (Satélite Landsat 9)",
+    shortDefinition:
+      "Temperatura real da superfície (asfalto, solo e telhados) medida por satélite em cada bairro de Teresina durante uma manhã limpa do B-R-O Bró.",
+    formula:
+      "LST (°C) = DN × 0,00341802 + 149,0 − 273,15 · Mediana dos pixels válidos (30 m) dentro do polígono IBGE de cada bairro, mascarando nuvens e rios via QA_PIXEL",
+    source: "NASA / USGS Landsat 9 Collection 2 Level-2 (Microsoft Planetary Computer STAC)",
+    tableCode: "Banda térmica lwir11 (ST_B10) · Cenas 0% nuvem LC09_L2SP_219063/219064 (10/09/2025, ~10h15 local)",
+    whatCounts:
+      "Radiação térmica infravermelha emitida diretamente pela superfície urbana (asfalto, telhados, solo exposto e copas de árvores) na mesma passagem orbital de 10/09/2025.",
+    limitations:
+      "Temperatura de superfície (LST) é sempre mais alta que a temperatura do ar à sombra (ex.: asfalto ao sol chega a 48–52 °C enquanto o ar marca 35–38 °C). Não é um termômetro ao vivo minuto a minuto, e sim o retrato espacial fiel das ilhas de calor de Teresina.",
+    sourceUrl: "https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2",
+  },
+};
+
+export function getMetricDoc(metricId: string): MetricDoc | undefined {
+  return METRIC_DOCS[metricId];
+}

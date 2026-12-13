@@ -1,0 +1,2362 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  AlertTriangle,
+  ArrowDownUp,
+  ArrowUpRight,
+  Download,
+  MapPin,
+  Search,
+  TrendingUp,
+} from "lucide-react";
+import type {
+  BairroRecord,
+  IbgeCensoDataset,
+  TeresinaGeoDataset,
+} from "@/lib/types";
+import {
+  formatDecimal,
+  formatDeltaPct,
+  formatInt,
+  formatPct,
+} from "@/lib/format";
+import { exportElementAsPng } from "@/lib/export";
+import { ModuleTabs } from "@/components/layout/ModuleTabs";
+import { CornerCard } from "@/components/ui/CornerCard";
+import { KpiCard } from "@/components/ui/KpiCard";
+import { SourceBadge } from "@/components/ui/SourceBadge";
+import { ShareToolbar } from "@/components/ui/ShareToolbar";
+import { ActiveFilterBar } from "@/components/ui/ActiveFilterBar";
+import { InsightsBox } from "@/components/ui/InsightsBox";
+import { MethodologyBox } from "@/components/ui/MethodologyBox";
+import { ExportActions } from "@/components/ui/ExportActions";
+import { DetailDrawer } from "@/components/ui/DetailDrawer";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { MetricIcon } from "@/components/ui/MetricIcons";
+import { MetricExplainTrigger } from "@/components/ui/MetricExplainModal";
+import {
+  TeresinaChoropleth,
+  type BairroMetricKey,
+} from "@/components/viz/TeresinaChoropleth";
+import { HorizontalBarChart } from "@/components/viz/HorizontalBarChart";
+
+type DisplayMode = "pct" | "abs" | "vs_media";
+type MetricGroupId = "essenciais" | "sombra_calor" | "mobilidade";
+
+interface MetricConfig {
+  key: BairroMetricKey;
+  group: MetricGroupId;
+  absKey?: keyof BairroRecord;
+  label: string;
+  shortLabel: string;
+  munKey?: keyof IbgeCensoDataset["municipio"];
+  isScore?: boolean;
+  isTemp?: boolean;
+}
+
+const METRIC_GROUPS: { id: MetricGroupId; label: string }[] = [
+  { id: "essenciais", label: "Essenciais" },
+  { id: "sombra_calor", label: "Sombra & Calor" },
+  { id: "mobilidade", label: "Mobilidade" },
+];
+
+const METRICS: MetricConfig[] = [
+  {
+    key: "indice_urbano",
+    group: "essenciais",
+    label: "Índice Urbano (0–100)",
+    shortLabel: "Índice Urbano",
+    munKey: "indice_urbano",
+    isScore: true,
+  },
+  {
+    key: "populacao",
+    group: "essenciais",
+    label: "População 2022",
+    shortLabel: "População",
+  },
+  {
+    key: "iluminacao_pct",
+    group: "essenciais",
+    absKey: "iluminacao_abs",
+    label: "Iluminação pública",
+    shortLabel: "Iluminação",
+    munKey: "iluminacao_pct",
+  },
+  {
+    key: "asfalto_pct",
+    group: "essenciais",
+    absKey: "asfalto_abs",
+    label: "Via pavimentada",
+    shortLabel: "Asfalto",
+    munKey: "asfalto_pct",
+  },
+  {
+    key: "temp_superficie_c",
+    group: "sombra_calor",
+    label: "Calor de superfície (Landsat 9)",
+    shortLabel: "Calor (Satélite)",
+    munKey: "temp_superficie_c",
+    isTemp: true,
+  },
+  {
+    key: "arborizacao_pct",
+    group: "sombra_calor",
+    absKey: "arborizacao_abs",
+    label: "Arborização",
+    shortLabel: "Árvores",
+    munKey: "arborizacao_pct",
+  },
+  {
+    key: "arborizacao_5plus_pct",
+    group: "sombra_calor",
+    absKey: "arborizacao_5plus_abs",
+    label: "Arborização densa (5+)",
+    shortLabel: "5+ Árvores",
+    munKey: "arborizacao_5plus_pct",
+  },
+  {
+    key: "bueiro_pct",
+    group: "sombra_calor",
+    absKey: "bueiro_abs",
+    label: "Bueiro / drenagem",
+    shortLabel: "Bueiros",
+    munKey: "bueiro_pct",
+  },
+  {
+    key: "calcada_pct",
+    group: "sombra_calor",
+    absKey: "calcada_abs",
+    label: "Calçada / passeio",
+    shortLabel: "Calçada",
+    munKey: "calcada_pct",
+  },
+  {
+    key: "obstaculo_calcada_pct",
+    group: "mobilidade",
+    absKey: "obstaculo_calcada_abs",
+    label: "Obstáculo na calçada",
+    shortLabel: "Obstáculo",
+    munKey: "obstaculo_calcada_pct",
+  },
+  {
+    key: "rampa_pct",
+    group: "mobilidade",
+    absKey: "rampa_abs",
+    label: "Rampa cadeirante",
+    shortLabel: "Rampa",
+    munKey: "rampa_pct",
+  },
+  {
+    key: "ponto_onibus_pct",
+    group: "mobilidade",
+    absKey: "ponto_onibus_abs",
+    label: "Ponto de ônibus",
+    shortLabel: "Ônibus",
+    munKey: "ponto_onibus_pct",
+  },
+  {
+    key: "ciclovia_pct",
+    group: "mobilidade",
+    absKey: "ciclovia_abs",
+    label: "Via p/ bicicleta",
+    shortLabel: "Ciclovia",
+    munKey: "ciclovia_pct",
+  },
+];
+
+const ZONAS = ["Todas", "Centro", "Norte", "Sul", "Leste", "Sudeste"];
+const VALID_TABS = new Set([
+  "mapa",
+  "zonas",
+  "analises",
+  "comparador",
+  "wrapped",
+  "tabela",
+]);
+
+const CORE_VERDICT_METRICS: {
+  key:
+    | "arborizacao_pct"
+    | "iluminacao_pct"
+    | "asfalto_pct"
+    | "calcada_pct"
+    | "rampa_pct"
+    | "bueiro_pct";
+  label: string;
+}[] = [
+  { key: "arborizacao_pct", label: "Arborização" },
+  { key: "iluminacao_pct", label: "Iluminação pública" },
+  { key: "asfalto_pct", label: "Via pavimentada" },
+  { key: "calcada_pct", label: "Calçada" },
+  { key: "rampa_pct", label: "Rampa p/ cadeirante" },
+  { key: "bueiro_pct", label: "Bueiro / drenagem" },
+];
+
+interface VerdictEntry {
+  key: (typeof CORE_VERDICT_METRICS)[number]["key"];
+  label: string;
+  value: number;
+  avg: number;
+  delta: number;
+}
+
+interface BairroVerdict {
+  pontoForte: VerdictEntry;
+  maiorGargalo: VerdictEntry;
+  allBelowAvg: boolean;
+}
+
+function computeBairroVerdict(
+  bairro: BairroRecord,
+  municipio: IbgeCensoDataset["municipio"]
+): BairroVerdict | null {
+  const entries: VerdictEntry[] = [];
+  for (const item of CORE_VERDICT_METRICS) {
+    const value = bairro[item.key];
+    const avg = municipio[item.key];
+    if (typeof value === "number" && typeof avg === "number") {
+      entries.push({
+        key: item.key,
+        label: item.label,
+        value,
+        avg,
+        delta: value - avg,
+      });
+    }
+  }
+  if (entries.length < 2) return null;
+
+  const positives = entries.filter((e) => e.delta > 0);
+  const allBelowAvg = positives.length === 0;
+
+  const pontoForte = allBelowAvg
+    ? [...entries].sort((a, b) => b.value - a.value || b.delta - a.delta)[0]
+    : [...positives].sort((a, b) => b.delta - a.delta || b.value - a.value)[0];
+
+  const remainingForGargalo = entries.filter((e) => e.key !== pontoForte.key);
+  const maiorGargalo = [...remainingForGargalo].sort(
+    (a, b) => a.delta - b.delta || a.value - b.value
+  )[0];
+
+  return { pontoForte, maiorGargalo, allBelowAvg };
+}
+
+export function BairrosModule() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [censo, setCenso] = useState<IbgeCensoDataset | null>(null);
+  const [geo, setGeo] = useState<TeresinaGeoDataset | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const zona = searchParams.get("zona") || "Todas";
+  const metrica =
+    (searchParams.get("metrica") as BairroMetricKey) || "indice_urbano";
+  const modo = (searchParams.get("modo") as DisplayMode) || "pct";
+  const rawAba = searchParams.get("aba") || "mapa";
+  const aba = VALID_TABS.has(rawAba) ? rawAba : "mapa";
+  const busca = searchParams.get("busca") || "";
+  const ordem = searchParams.get("ordem") === "asc" ? "asc" : "desc";
+  const fichaId = searchParams.get("ficha");
+  const compA = searchParams.get("compA") || "";
+  const compB = searchParams.get("compB") || "";
+  const wrappedId = searchParams.get("wrapped") || "";
+
+  const metricCfg = useMemo(
+    () => METRICS.find((m) => m.key === metrica) ?? METRICS[0],
+    [metrica]
+  );
+
+  const [selectedGroup, setSelectedGroup] = useState<MetricGroupId>(
+    metricCfg.group
+  );
+  const [searchInput, setSearchInput] = useState(busca);
+  const [exportingWrapped, setExportingWrapped] = useState(false);
+
+  const pageRef = useRef<HTMLDivElement>(null);
+  const mapCardRef = useRef<HTMLDivElement>(null);
+  const zonasCardRef = useRef<HTMLDivElement>(null);
+  const compCardRef = useRef<HTMLDivElement>(null);
+  const wrappedCardRef = useRef<HTMLDivElement>(null);
+  const tableCardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setSearchInput(busca);
+  }, [busca]);
+
+  useEffect(() => {
+    setSelectedGroup(metricCfg.group);
+  }, [metricCfg.group]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetch("/data/ibge_censo_2022.json").then((r) => {
+        if (!r.ok) throw new Error("ibge_censo_2022.json não encontrado");
+        return r.json();
+      }),
+      fetch("/data/teresina_geo.json").then((r) => {
+        if (!r.ok) throw new Error("teresina_geo.json não encontrado");
+        return r.json();
+      }),
+    ])
+      .then(([cData, gData]) => {
+        if (!active) return;
+        setCenso(cData);
+        setGeo(gData);
+      })
+      .catch((e) => {
+        if (active) setError(String(e));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateParams = (updates: Record<string, string | null>) => {
+    const next = new URLSearchParams(searchParams.toString());
+    for (const [k, v] of Object.entries(updates)) {
+      if (v === null || v === "" || (k === "zona" && v === "Todas")) {
+        next.delete(k);
+      } else {
+        next.set(k, v);
+      }
+    }
+    const qs = next.toString();
+    router.replace(qs ? `/bairros?${qs}` : "/bairros", { scroll: false });
+  };
+
+  const municipioAvg = useMemo(() => {
+    if (!censo || !metricCfg.munKey) return null;
+    const v = censo.municipio[metricCfg.munKey];
+    return typeof v === "number" ? v : null;
+  }, [censo, metricCfg]);
+
+  const filteredBairros = useMemo(() => {
+    if (!censo) return [];
+    const q = busca.trim().toLowerCase();
+    return censo.bairros.filter((b) => {
+      if (zona !== "Todas" && b.zona !== zona) return false;
+      if (
+        q &&
+        !b.nome.toLowerCase().includes(q) &&
+        !b.zona.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [censo, zona, busca]);
+
+  const sortedBairros = useMemo(() => {
+    const list = [...filteredBairros];
+    list.sort((a, b) => {
+      const va = a[metricCfg.key];
+      const vb = b[metricCfg.key];
+      const na = typeof va === "number" ? va : -Infinity;
+      const nb = typeof vb === "number" ? vb : -Infinity;
+      return ordem === "desc" ? nb - na : na - nb;
+    });
+    return list;
+  }, [filteredBairros, metricCfg.key, ordem]);
+
+  const bairrosWithMetric = useMemo(
+    () =>
+      filteredBairros.filter(
+        (b) => typeof b[metricCfg.key] === "number" && b.domicilios_entorno >= 50
+      ),
+    [filteredBairros, metricCfg.key]
+  );
+
+  const topBairro = useMemo(() => {
+    if (!bairrosWithMetric.length) return null;
+    return [...bairrosWithMetric].sort(
+      (a, b) => Number(b[metricCfg.key] ?? 0) - Number(a[metricCfg.key] ?? 0)
+    )[0];
+  }, [bairrosWithMetric, metricCfg.key]);
+
+  const bottomBairro = useMemo(() => {
+    if (!bairrosWithMetric.length) return null;
+    return [...bairrosWithMetric].sort(
+      (a, b) => Number(a[metricCfg.key] ?? 0) - Number(b[metricCfg.key] ?? 0)
+    )[0];
+  }, [bairrosWithMetric, metricCfg.key]);
+
+  // 3 novas análises reais de alto valor (baseadas nos campos oficiais do IBGE Censo 2022)
+  const analisesData = useMemo(() => {
+    if (!censo) {
+      return {
+        deficitSombra: [] as BairroRecord[],
+        deficitSombraCriticosPop: 0,
+        asfaltoSemBueiro: [] as BairroRecord[],
+        asfaltoSemBueiroPop: 0,
+        calcadaIlusoria: [] as BairroRecord[],
+        calcadaIlusoriaPop: 0,
+      };
+    }
+
+    const base =
+      zona === "Todas"
+        ? censo.bairros
+        : censo.bairros.filter((b) => b.zona === zona);
+
+    // 1. Déficit de Sombra no B-R-O Bró: bairros populosos (>= 2.000 hab.) com menor arborização
+    const deficitSombra = [...base]
+      .filter(
+        (b) => b.populacao >= 2000 && typeof b.arborizacao_pct === "number"
+      )
+      .sort(
+        (a, b) =>
+          (a.arborizacao_pct ?? 100) - (b.arborizacao_pct ?? 100) ||
+          b.populacao - a.populacao
+      );
+    const deficitSombraCriticosPop = deficitSombra
+      .filter((b) => (b.arborizacao_pct ?? 100) < 40)
+      .reduce((acc, b) => acc + b.populacao, 0);
+
+    // 2. Risco de Alagamento Urbano (Asfalto sem Bueiro): asfalto >= 85% e bueiro <= 10%
+    const asfaltoSemBueiro = [...base]
+      .filter(
+        (b) =>
+          b.domicilios_entorno >= 50 &&
+          (b.asfalto_pct ?? 0) >= 85 &&
+          (b.bueiro_pct ?? 100) <= 10
+      )
+      .sort(
+        (a, b) =>
+          (b.asfalto_pct ?? 0) -
+            (b.bueiro_pct ?? 0) -
+            ((a.asfalto_pct ?? 0) - (a.bueiro_pct ?? 0)) ||
+          b.populacao - a.populacao
+      );
+    const asfaltoSemBueiroPop = asfaltoSemBueiro.reduce(
+      (acc, b) => acc + b.populacao,
+      0
+    );
+
+    // 3. Calçada Ilusória (Acessibilidade): calçada >= 85%, rampa <= 5%, ordenado por obstáculo
+    const calcadaIlusoria = [...base]
+      .filter(
+        (b) =>
+          b.domicilios_entorno >= 50 &&
+          (b.calcada_pct ?? 0) >= 85 &&
+          (b.rampa_pct ?? 100) <= 5
+      )
+      .sort(
+        (a, b) =>
+          (b.obstaculo_calcada_pct ?? 0) - (a.obstaculo_calcada_pct ?? 0) ||
+          b.populacao - a.populacao
+      );
+    const calcadaIlusoriaPop = calcadaIlusoria.reduce(
+      (acc, b) => acc + b.populacao,
+      0
+    );
+
+    return {
+      deficitSombra,
+      deficitSombraCriticosPop,
+      asfaltoSemBueiro,
+      asfaltoSemBueiroPop,
+      calcadaIlusoria,
+      calcadaIlusoriaPop,
+    };
+  }, [censo, zona]);
+
+  const activeFicha = useMemo(() => {
+    if (!censo || !fichaId) return null;
+    return censo.bairros.find((b) => b.id === fichaId) ?? null;
+  }, [censo, fichaId]);
+
+  const activeFichaVerdict = useMemo(() => {
+    if (!censo || !activeFicha) return null;
+    return computeBairroVerdict(activeFicha, censo.municipio);
+  }, [censo, activeFicha]);
+
+  const bairroA = useMemo(() => {
+    if (!censo) return null;
+    return (
+      censo.bairros.find((b) => b.id === compA) ??
+      censo.bairros.find((b) => b.nome.toLowerCase() === "jóquei") ??
+      censo.bairros[0]
+    );
+  }, [censo, compA]);
+
+  const bairroB = useMemo(() => {
+    if (!censo) return null;
+    return (
+      censo.bairros.find((b) => b.id === compB) ??
+      censo.bairros.find((b) => b.nome.toLowerCase() === "angelim") ??
+      censo.bairros[1]
+    );
+  }, [censo, compB]);
+
+  const wrappedBairro = useMemo(() => {
+    if (!censo) return null;
+    return (
+      censo.bairros.find((b) => b.id === wrappedId) ??
+      censo.bairros.find((b) => b.nome.toLowerCase().startsWith("ining")) ??
+      censo.bairros[0]
+    );
+  }, [censo, wrappedId]);
+
+  const wrappedVerdict = useMemo(() => {
+    if (!censo || !wrappedBairro) return null;
+    return computeBairroVerdict(wrappedBairro, censo.municipio);
+  }, [censo, wrappedBairro]);
+
+  const formatMetricValue = (b: BairroRecord): string => {
+    if (metricCfg.key === "populacao") return `${formatInt(b.populacao)} hab.`;
+    const raw = b[metricCfg.key];
+    if (raw === null || raw === undefined) return "—";
+    if (metricCfg.isTemp) {
+      if (modo === "vs_media" && municipioAvg !== null) {
+        const diff = Number(raw) - municipioAvg;
+        return `${diff > 0 ? "+" : ""}${formatDecimal(diff, 1)}°C`;
+      }
+      return `${formatDecimal(Number(raw), 1)}°C`;
+    }
+    if (metricCfg.isScore) {
+      if (modo === "vs_media" && municipioAvg !== null) {
+        const diff = Number(raw) - municipioAvg;
+        return `${diff > 0 ? "+" : ""}${formatDecimal(diff, 1)} pts`;
+      }
+      return `${formatDecimal(Number(raw), 1)} pts`;
+    }
+    if (modo === "abs" && metricCfg.absKey) {
+      return `${formatInt(Number(b[metricCfg.absKey] ?? 0))} dom.`;
+    }
+    if (modo === "vs_media" && municipioAvg !== null) {
+      return formatDeltaPct(Number(raw) - municipioAvg, 1);
+    }
+    return formatPct(Number(raw), 1);
+  };
+
+  const formatRawStat = (val: number | null | undefined): string => {
+    if (val === null || val === undefined) return "—";
+    if (metricCfg.key === "populacao") return formatInt(val);
+    if (metricCfg.isTemp) return `${formatDecimal(val, 1)}°C`;
+    if (metricCfg.isScore) return `${formatDecimal(val, 1)} / 100`;
+    return formatPct(val, 1);
+  };
+
+  const csvRows = useMemo(
+    () =>
+      sortedBairros.map((b) => ({
+        codigo_ibge: b.id,
+        rank_indice: b.rank_indice_geral ?? "",
+        bairro: b.nome,
+        zona: b.zona,
+        populacao_2022: b.populacao,
+        domicilios: b.domicilios,
+        indice_urbano: b.indice_urbano ?? "",
+        temp_superficie_c: b.temp_superficie_c ?? "",
+        arborizacao_pct: b.arborizacao_pct,
+        arborizacao_5plus_pct: b.arborizacao_5plus_pct ?? "",
+        iluminacao_pct: b.iluminacao_pct,
+        asfalto_pct: b.asfalto_pct,
+        calcada_pct: b.calcada_pct,
+        obstaculo_calcada_pct: b.obstaculo_calcada_pct ?? "",
+        rampa_pct: b.rampa_pct,
+        bueiro_pct: b.bueiro_pct,
+        ponto_onibus_pct: b.ponto_onibus_pct,
+        ciclovia_pct: b.ciclovia_pct,
+      })),
+    [sortedBairros]
+  );
+
+  if (error) {
+    return (
+      <CornerCard className="p-6 text-sm text-rose-500">
+        Erro ao carregar dados do IBGE Censo 2022: {error}. Execute{" "}
+        <code className="font-mono text-[var(--accent-ink)]">
+          python pipelines/sync_all.py
+        </code>
+        .
+      </CornerCard>
+    );
+  }
+
+  if (!censo || !geo) {
+    return (
+      <LoadingState message="Carregando os 123 bairros e o Censo 2022 de Teresina…" />
+    );
+  }
+
+  const totalPopRecorte = filteredBairros.reduce(
+    (acc, b) => acc + b.populacao,
+    0
+  );
+  const totalEntornoRecorte = filteredBairros.reduce(
+    (acc, b) => acc + b.domicilios_entorno,
+    0
+  );
+  const avgRecortePct =
+    metricCfg.absKey && totalEntornoRecorte > 0
+      ? (filteredBairros.reduce(
+          (acc, b) => acc + Number(b[metricCfg.absKey!] ?? 0),
+          0
+        ) /
+          totalEntornoRecorte) *
+        100
+      : metricCfg.isTemp
+      ? (() => {
+          const vals = filteredBairros
+            .map((b) => b.temp_superficie_c)
+            .filter((v): v is number => typeof v === "number");
+          return vals.length
+            ? vals.reduce((a, b) => a + b, 0) / vals.length
+            : null;
+        })()
+      : metricCfg.isScore
+      ? (() => {
+          const vals = filteredBairros
+            .map((b) => b.indice_urbano)
+            .filter((v): v is number => typeof v === "number");
+          return vals.length
+            ? vals.reduce((a, b) => a + b, 0) / vals.length
+            : null;
+        })()
+      : null;
+
+  const hasCustomFilters =
+    zona !== "Todas" ||
+    busca !== "" ||
+    metrica !== "indice_urbano" ||
+    modo !== "pct";
+
+  // 3 bullets concisos (zero muro de texto)
+  const insightsBullets: React.ReactNode[] = [
+    topBairro && bottomBairro ? (
+      <>
+        Em <strong>{metricCfg.label.toLowerCase()}</strong>{" "}
+        {zona !== "Todas" ? `na Zona ${zona}` : "em Teresina"}, o líder é{" "}
+        <span className="hl-mark">{topBairro.nome}</span> (
+        <span className="tabular-nums font-mono">
+          {formatRawStat(Number(topBairro[metricCfg.key]))}
+        </span>
+        ), frente a <span className="hl-mark">{bottomBairro.nome}</span> (
+        <span className="tabular-nums font-mono">
+          {formatRawStat(Number(bottomBairro[metricCfg.key]))}
+        </span>
+        ) na ponta oposta.
+      </>
+    ) : null,
+    <>
+      Contraste estrutural da capital:{" "}
+      <span className="hl-mark">
+        {formatPct(censo.municipio.asfalto_pct, 1)}
+      </span>{" "}
+      têm rua pavimentada, mas apenas{" "}
+      <span className="hl-mark">
+        {formatPct(censo.municipio.bueiro_pct, 1)}
+      </span>{" "}
+      contam com bueiro e{" "}
+      <span className="hl-mark">
+        {formatPct(censo.municipio.rampa_pct, 1)}
+      </span>{" "}
+      têm rampa para cadeirante.
+    </>,
+    <>
+      No calor do B-R-O Bró,{" "}
+      <span className="hl-mark">
+        {formatPct(censo.municipio.arborizacao_pct, 1)}
+      </span>{" "}
+      dos domicílios têm ao menos 1 árvore na quadra, mas só{" "}
+      <span className="hl-mark">
+        {formatPct(censo.municipio.arborizacao_5plus_pct, 1)}
+      </span>{" "}
+      têm arborização densa (5+ árvores).
+    </>,
+  ].filter(Boolean);
+
+  const visibleMetrics = METRICS.filter((m) => m.group === selectedGroup);
+
+  return (
+    <div ref={pageRef} className="space-y-4">
+      {/* 1. Cabeçalho compacto (altura vertical enxuta para o mapa abrir acima da dobra) */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-1">
+          <SourceBadge
+            source="IBGE · Censo 2022 (Tabelas 9923, 9922 e 10171)"
+            updatedAt={censo.updated_at}
+            status={censo.status}
+          />
+          <h1 className="font-display text-xl font-bold leading-tight tracking-[-0.03em] text-[var(--ink)] sm:text-3xl">
+            Como é o seu bairro em Teresina?
+          </h1>
+          <p className="max-w-2xl text-xs leading-snug text-[var(--ink-secondary)] sm:text-sm">
+            123 bairros e 5 zonas em 12 indicadores oficiais do Censo 2022.
+          </p>
+        </div>
+
+        <ShareToolbar
+          captureRef={pageRef}
+          filename={`teresinapedia-bairros-${metrica}-${zona.toLowerCase()}.png`}
+          watermarkSource="IBGE Censo 2022 (Tabelas 9923, 9922 e 10171)"
+        />
+      </div>
+
+      {/* 2. Barra compacta de filtros + seletor de métricas em 3 grupos */}
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-3.5">
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          {/* Busca compacta */}
+          <div className="relative w-full lg:max-w-xs">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]" />
+            <input
+              id="busca-bairro"
+              type="text"
+              value={searchInput}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                updateParams({ busca: e.target.value });
+              }}
+              placeholder="Buscar bairro (ex.: Iningá, Angelim…)"
+              aria-label="Buscar bairro"
+              className="w-full rounded-full border border-[var(--border)] bg-[var(--bg)] py-1.5 pr-3 pl-9 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
+            />
+          </div>
+
+          {/* Zonas */}
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filtrar por zona">
+            {ZONAS.map((z) => {
+              const active = zona === z;
+              return (
+                <button
+                  key={z}
+                  type="button"
+                  onClick={() => updateParams({ zona: z })}
+                  aria-pressed={active}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    active
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                      : "border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {z}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Modo de leitura */}
+          <div
+            role="group"
+            aria-label="Modo de leitura"
+            className="inline-flex shrink-0 self-start rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[11px] lg:self-auto"
+          >
+            {(
+              [
+                ["pct", "% / Pts"],
+                ["abs", "Abs."],
+                ["vs_media", "vs. THE"],
+              ] as [DisplayMode, string][]
+            ).map(([mId, mLabel]) => (
+              <button
+                key={mId}
+                type="button"
+                onClick={() => updateParams({ modo: mId })}
+                aria-pressed={modo === mId}
+                className={`cursor-pointer rounded-full px-2.5 py-1 font-medium transition-colors ${
+                  modo === mId
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+                }`}
+              >
+                {mLabel}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Seletor de indicadores agrupado em 3 categorias */}
+        <div className="mt-2.5 flex flex-col gap-2 border-t border-[var(--border)] pt-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="inline-flex shrink-0 self-start rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs">
+            {METRIC_GROUPS.map((g) => {
+              const isOpen = selectedGroup === g.id;
+              const containsActive = metricCfg.group === g.id;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => setSelectedGroup(g.id)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-medium transition-colors ${
+                    isOpen
+                      ? "bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs"
+                      : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <span>{g.label}</span>
+                  {containsActive && !isOpen && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {visibleMetrics.map((m) => {
+              const active = m.key === metricCfg.key;
+              return (
+                <button
+                  key={m.key}
+                  type="button"
+                  onClick={() => updateParams({ metrica: m.key })}
+                  aria-pressed={active}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    active
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
+                      : "border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <MetricIcon name={m.key} className="h-3.5 w-3.5" />
+                  <span>{m.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Recorte ativo */}
+      <ActiveFilterBar
+        hasCustomFilters={hasCustomFilters}
+        onReset={() => router.replace("/bairros", { scroll: false })}
+        items={[
+          { label: "Zona", value: zona },
+          { label: "Indicador", value: metricCfg.label },
+          {
+            label: "Bairros",
+            value: `${filteredBairros.length} de ${censo.bairros.length}`,
+          },
+          ...(busca ? [{ label: "Busca", value: `"${busca}"` }] : []),
+        ]}
+      />
+
+      {/* 4. Abas de visualização IMEDIATAMENTE ACIMA DA DOBRA */}
+      <ModuleTabs
+        activeTab={aba}
+        onChange={(nextAba) => updateParams({ aba: nextAba })}
+        tabs={[
+          { id: "mapa", label: "Mapa" },
+          { id: "zonas", label: "Zonas", count: censo.zonas.length },
+          { id: "analises", label: "Análises", count: 3 },
+          { id: "comparador", label: "Comparador" },
+          { id: "wrapped", label: "Card Wrapped" },
+          { id: "tabela", label: "Tabela", count: filteredBairros.length },
+        ]}
+      />
+
+      {/* ABA 1: MAPA */}
+      {aba === "mapa" && (
+        <div className="grid gap-5 lg:grid-cols-12">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 lg:col-span-8">
+            <div ref={mapCardRef}>
+              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <MetricIcon
+                    name={metricCfg.key}
+                    className="h-4 w-4 text-[var(--accent)]"
+                  />
+                  <h2 className="font-display text-base font-bold text-[var(--ink)]">
+                    {metricCfg.label} em Teresina
+                  </h2>
+                </div>
+                <ExportActions
+                  targetRef={mapCardRef}
+                  pngFilename={`mapa-teresina-${metricCfg.key}.png`}
+                  csvFilename={`teresina-bairros-${metricCfg.key}.csv`}
+                  csvRows={csvRows}
+                  watermarkSource="IBGE Censo 2022"
+                />
+              </div>
+
+              <TeresinaChoropleth
+                geo={geo}
+                bairros={censo.bairros}
+                metricKey={metricCfg.key}
+                metricLabel={metricCfg.label}
+                selectedZona={zona}
+                selectedBairroId={fichaId}
+                onSelectBairro={(b) => updateParams({ ficha: b.id })}
+                onSelectZona={(z) => updateParams({ zona: z })}
+              />
+            </div>
+
+            <MetricExplainTrigger
+              metricId={metricCfg.key}
+              label="Como essa métrica é feita?"
+            />
+          </div>
+
+          <CornerCard className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-4">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-base font-bold text-[var(--ink)]">
+                    Top 8 no recorte
+                  </h2>
+                  <p className="text-xs text-[var(--ink-muted)]">
+                    {ordem === "desc" ? "Maiores marcas" : "Menores marcas"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateParams({ ordem: ordem === "desc" ? "asc" : "desc" })
+                  }
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
+                >
+                  <ArrowDownUp className="h-3 w-3" />
+                  <span>{ordem === "desc" ? "Menores" : "Maiores"}</span>
+                </button>
+              </div>
+
+              <div className="mt-4">
+                <HorizontalBarChart
+                  items={sortedBairros.slice(0, 8).map((b) => ({
+                    id: b.id,
+                    label: b.nome,
+                    sublabel: b.zona,
+                    value: Number(b[metricCfg.key] ?? 0),
+                    displayValue: formatMetricValue(b),
+                  }))}
+                  maxValue={metricCfg.key === "populacao" ? undefined : 100}
+                  referenceLine={
+                    metricCfg.key === "populacao"
+                      ? undefined
+                      : municipioAvg ?? undefined
+                  }
+                  referenceLabel={
+                    municipioAvg !== null
+                      ? `Média THE (${formatRawStat(municipioAvg)})`
+                      : undefined
+                  }
+                  onSelect={(id) => updateParams({ ficha: id })}
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--ink-muted)]">
+              <span>Clique para abrir a ficha</span>
+              <Link
+                href="/clima"
+                className="font-medium text-[var(--accent-ink)] hover:underline"
+              >
+                Ver B-R-O Bró
+              </Link>
+            </div>
+          </CornerCard>
+        </div>
+      )}
+
+      {/* ABA 2: ZONAS (5 REGIÕES LADO A LADO) */}
+      {aba === "zonas" && (
+        <CornerCard className="p-5 sm:p-6">
+          <div ref={zonasCardRef}>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <MetricIcon
+                  name="zona"
+                  className="h-4 w-4 text-[var(--accent)]"
+                />
+                <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                  As 5 zonas de Teresina lado a lado
+                </h2>
+              </div>
+              <ExportActions
+                targetRef={zonasCardRef}
+                pngFilename="teresina-5-zonas-censo2022.png"
+                csvFilename="teresina-5-zonas-censo2022.csv"
+                csvRows={censo.zonas.map((z) => ({
+                  zona: z.zona,
+                  bairros: z.bairros_count,
+                  populacao: z.populacao,
+                  indice_urbano: z.indice_urbano ?? "",
+                  arborizacao_pct: z.arborizacao_pct,
+                  iluminacao_pct: z.iluminacao_pct,
+                  asfalto_pct: z.asfalto_pct,
+                  calcada_pct: z.calcada_pct,
+                  rampa_pct: z.rampa_pct,
+                  bueiro_pct: z.bueiro_pct,
+                }))}
+                watermarkSource="IBGE Censo 2022"
+              />
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+              {censo.zonas.map((z) => (
+                <button
+                  key={z.zona}
+                  type="button"
+                  onClick={() => updateParams({ zona: z.zona, aba: "mapa" })}
+                  className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-colors ${
+                    zona === z.zona
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                      : "border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)]"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-base font-bold text-[var(--ink)]">
+                        Zona {z.zona}
+                      </span>
+                      <span className="rounded-full bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]">
+                        {z.bairros_count}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex items-baseline justify-between border-b border-[var(--border)] pb-3">
+                      <div>
+                        <div className="font-display tabular-nums text-2xl font-bold text-[var(--accent-ink)]">
+                          {formatDecimal(z.indice_urbano, 1)}
+                        </div>
+                        <div className="text-[11px] text-[var(--ink-muted)]">
+                          Índice / 100
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="tabular-nums font-mono text-sm font-semibold text-[var(--ink)]">
+                          {formatInt(z.populacao)}
+                        </div>
+                        <div className="text-[11px] text-[var(--ink-muted)]">
+                          moradores
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 space-y-2 text-xs">
+                      {(
+                        [
+                          ["arborizacao_pct", "Árvores", z.arborizacao_pct],
+                          ["iluminacao_pct", "Iluminação", z.iluminacao_pct],
+                          ["asfalto_pct", "Asfalto", z.asfalto_pct],
+                          ["calcada_pct", "Calçada", z.calcada_pct],
+                          ["bueiro_pct", "Bueiro", z.bueiro_pct],
+                          ["rampa_pct", "Rampa", z.rampa_pct],
+                        ] as [string, string, number | null][]
+                      ).map(([iconKey, lbl, val]) => (
+                        <div key={lbl}>
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)]">
+                              <MetricIcon
+                                name={iconKey}
+                                className="h-3 w-3 text-[var(--ink-muted)]"
+                              />
+                              <span>{lbl}</span>
+                            </span>
+                            <span className="tabular-nums font-mono font-semibold text-[var(--ink)]">
+                              {formatPct(val, 1)}
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--surface-elevated)]">
+                            <div
+                              className="h-full rounded-full bg-[var(--accent)]"
+                              style={{
+                                width: `${Math.min(100, Number(val ?? 0))}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-end gap-1 text-xs font-medium text-[var(--accent-ink)]">
+                    <span>Ver no mapa</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </CornerCard>
+      )}
+
+      {/* ABA 3: ANÁLISES PROFUNDAS (3 LENTES REAIS DO CENSO 2022) */}
+      {aba === "analises" && (
+        <div className="space-y-6">
+          {/* Lente 1: Déficit de Sombra no B-R-O Bró */}
+          <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+            <div className="p-5 sm:p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-ink)]">
+                      <MetricIcon name="sombra" className="h-4 w-4" />
+                    </span>
+                    <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                      Déficit de Sombra no B-R-O Bró
+                    </h2>
+                  </div>
+                  <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
+                    Bairros populosos (2.000+ moradores) com menor cobertura de
+                    árvores na face de quadra — onde mais teresinenses enfrentam
+                    o calor sem sombra.
+                  </p>
+                </div>
+
+                <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
+                  <div className="tabular-nums font-mono text-lg font-bold text-[var(--accent-ink)]">
+                    {formatInt(analisesData.deficitSombraCriticosPop)}
+                  </div>
+                  <div className="text-[11px] text-[var(--ink-muted)]">
+                    moradores com &lt;40% arborização
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
+                      <th className="py-2 pr-3 font-medium">Bairro</th>
+                      <th className="px-3 py-2 font-medium">Zona</th>
+                      <th className="px-3 py-2 text-right font-medium">
+                        População
+                      </th>
+                      <th className="px-3 py-2 text-right font-medium">
+                        Arborização
+                      </th>
+                      <th className="py-2 pl-3 text-right font-medium">
+                        Densa (5+ árv.)
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                    {analisesData.deficitSombra.slice(0, 8).map((b) => (
+                      <tr
+                        key={b.id}
+                        onClick={() => updateParams({ ficha: b.id })}
+                        className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
+                      >
+                        <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                          {b.nome}
+                        </td>
+                        <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
+                          {b.zona}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                          {formatInt(b.populacao)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono font-semibold text-[var(--accent-ink)]">
+                          {formatPct(b.arborizacao_pct, 1)}
+                        </td>
+                        <td className="py-2.5 pl-3 text-right font-mono text-[var(--ink-secondary)]">
+                          {formatPct(b.arborizacao_5plus_pct ?? null, 1)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
+              <MetricExplainTrigger
+                metricId="deficit_sombra"
+                label="Como essa métrica é feita?"
+                compact
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  updateParams({
+                    aba: "mapa",
+                    metrica: "arborizacao_pct",
+                    ordem: "asc",
+                  })
+                }
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+              >
+                <span>Ver arborização no mapa</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </section>
+
+          {/* Lente 2: Risco de Alagamento Urbano (Asfalto sem Bueiro) */}
+          <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+            <div className="p-5 sm:p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-ink)]">
+                      <MetricIcon name="alagamento" className="h-4 w-4" />
+                    </span>
+                    <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                      Risco de Alagamento Urbano (Asfalto sem Bueiro)
+                    </h2>
+                  </div>
+                  <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
+                    Bairros com solo altamente impermeabilizado (85%+ de via
+                    pavimentada) e drenagem quase inexistente (10% ou menos de
+                    bueiros).
+                  </p>
+                </div>
+
+                <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
+                  <div className="tabular-nums font-mono text-lg font-bold text-[var(--accent-ink)]">
+                    {analisesData.asfaltoSemBueiro.length} bairros
+                  </div>
+                  <div className="text-[11px] text-[var(--ink-muted)]">
+                    {formatInt(analisesData.asfaltoSemBueiroPop)} moradores
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
+                      <th className="py-2 pr-3 font-medium">Bairro</th>
+                      <th className="px-3 py-2 font-medium">Zona</th>
+                      <th className="px-3 py-2 text-right font-medium">
+                        População
+                      </th>
+                      <th className="px-3 py-2 text-right font-medium">
+                        Asfalto
+                      </th>
+                      <th className="py-2 pl-3 text-right font-medium">
+                        Bueiros
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                    {analisesData.asfaltoSemBueiro.slice(0, 8).map((b) => (
+                      <tr
+                        key={b.id}
+                        onClick={() => updateParams({ ficha: b.id })}
+                        className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
+                      >
+                        <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                          {b.nome}
+                        </td>
+                        <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
+                          {b.zona}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                          {formatInt(b.populacao)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono text-[var(--ink)]">
+                          {formatPct(b.asfalto_pct, 1)}
+                        </td>
+                        <td className="py-2.5 pl-3 text-right font-mono font-semibold text-[var(--accent-ink)]">
+                          {formatPct(b.bueiro_pct, 1)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
+              <MetricExplainTrigger
+                metricId="asfalto_sem_bueiro"
+                label="Como essa métrica é feita?"
+                compact
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  updateParams({
+                    aba: "mapa",
+                    metrica: "bueiro_pct",
+                    ordem: "asc",
+                  })
+                }
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+              >
+                <span>Ver bueiros no mapa</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </section>
+
+          {/* Lente 3: Calçada Ilusória (Acessibilidade) */}
+          <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+            <div className="p-5 sm:p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-ink)]">
+                      <MetricIcon name="acessibilidade" className="h-4 w-4" />
+                    </span>
+                    <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                      Calçada Ilusória (Acessibilidade)
+                    </h2>
+                  </div>
+                  <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
+                    Bairros onde quase toda rua tem calçada (85%+), mas com alta
+                    presença de obstáculos e quase nenhuma rampa para cadeirante
+                    (5% ou menos).
+                  </p>
+                </div>
+
+                <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
+                  <div className="tabular-nums font-mono text-lg font-bold text-[var(--accent-ink)]">
+                    {analisesData.calcadaIlusoria.length} bairros
+                  </div>
+                  <div className="text-[11px] text-[var(--ink-muted)]">
+                    {formatInt(analisesData.calcadaIlusoriaPop)} moradores
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
+                      <th className="py-2 pr-3 font-medium">Bairro</th>
+                      <th className="px-3 py-2 font-medium">Zona</th>
+                      <th className="px-3 py-2 text-right font-medium">
+                        Calçada
+                      </th>
+                      <th className="px-3 py-2 text-right font-medium">
+                        Obstáculo
+                      </th>
+                      <th className="py-2 pl-3 text-right font-medium">
+                        Rampa
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                    {analisesData.calcadaIlusoria.slice(0, 8).map((b) => (
+                      <tr
+                        key={b.id}
+                        onClick={() => updateParams({ ficha: b.id })}
+                        className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
+                      >
+                        <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                          {b.nome}
+                        </td>
+                        <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
+                          {b.zona}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                          {formatPct(b.calcada_pct, 1)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono font-semibold text-[var(--accent-ink)]">
+                          {formatPct(b.obstaculo_calcada_pct ?? null, 1)}
+                        </td>
+                        <td className="py-2.5 pl-3 text-right font-mono text-[var(--ink)]">
+                          {formatPct(b.rampa_pct, 1)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
+              <MetricExplainTrigger
+                metricId="calcada_ilusoria"
+                label="Como essa métrica é feita?"
+                compact
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  updateParams({
+                    aba: "mapa",
+                    metrica: "rampa_pct",
+                    ordem: "asc",
+                  })
+                }
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+              >
+                <span>Ver rampas no mapa</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* ABA 4: COMPARADOR A VS B */}
+      {aba === "comparador" && bairroA && bairroB && (
+        <CornerCard className="p-5 sm:p-6">
+          <div className="mb-5 grid gap-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="comp-a"
+                className="block text-xs font-medium text-[var(--accent-ink)]"
+              >
+                Bairro A
+              </label>
+              <select
+                id="comp-a"
+                value={bairroA.id}
+                onChange={(e) => updateParams({ compA: e.target.value })}
+                className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+              >
+                {censo.bairros.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.nome} (Zona {b.zona})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="comp-b"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
+              >
+                Bairro B
+              </label>
+              <select
+                id="comp-b"
+                value={bairroB.id}
+                onChange={(e) => updateParams({ compB: e.target.value })}
+                className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+              >
+                {censo.bairros.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.nome} (Zona {b.zona})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div ref={compCardRef} className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                <span className="text-[var(--accent-ink)]">{bairroA.nome}</span>{" "}
+                vs. <span>{bairroB.nome}</span>
+              </h2>
+              <ExportActions
+                targetRef={compCardRef}
+                pngFilename={`comparador-${bairroA.nome}-${bairroB.nome}.png`}
+                csvFilename={`comparador-${bairroA.nome}-${bairroB.nome}.csv`}
+                csvRows={[
+                  {
+                    bairro: bairroA.nome,
+                    zona: bairroA.zona,
+                    populacao: bairroA.populacao,
+                    indice_urbano: bairroA.indice_urbano ?? "",
+                    arborizacao_pct: bairroA.arborizacao_pct,
+                    arborizacao_5plus_pct: bairroA.arborizacao_5plus_pct ?? "",
+                    iluminacao_pct: bairroA.iluminacao_pct,
+                    asfalto_pct: bairroA.asfalto_pct,
+                    calcada_pct: bairroA.calcada_pct,
+                    rampa_pct: bairroA.rampa_pct,
+                    bueiro_pct: bairroA.bueiro_pct,
+                  },
+                  {
+                    bairro: bairroB.nome,
+                    zona: bairroB.zona,
+                    populacao: bairroB.populacao,
+                    indice_urbano: bairroB.indice_urbano ?? "",
+                    arborizacao_pct: bairroB.arborizacao_pct,
+                    arborizacao_5plus_pct: bairroB.arborizacao_5plus_pct ?? "",
+                    iluminacao_pct: bairroB.iluminacao_pct,
+                    asfalto_pct: bairroB.asfalto_pct,
+                    calcada_pct: bairroB.calcada_pct,
+                    rampa_pct: bairroB.rampa_pct,
+                    bueiro_pct: bairroB.bueiro_pct,
+                  },
+                ]}
+                watermarkSource="IBGE Censo 2022"
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-4">
+                <div className="text-xs font-medium text-[var(--accent-ink)]">
+                  Zona {bairroA.zona} · #{bairroA.rank_indice_geral} de 123
+                </div>
+                <div className="font-display mt-1 text-xl font-bold text-[var(--ink)]">
+                  {bairroA.nome}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-4 text-xs text-[var(--ink-secondary)]">
+                  <span>
+                    <strong className="tabular-nums font-mono text-[var(--ink)]">
+                      {formatInt(bairroA.populacao)}
+                    </strong>{" "}
+                    hab.
+                  </span>
+                  <span>
+                    Índice:{" "}
+                    <strong className="tabular-nums font-mono text-[var(--accent-ink)]">
+                      {formatDecimal(bairroA.indice_urbano, 1)}/100
+                    </strong>
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+                <div className="text-xs font-medium text-[var(--ink-muted)]">
+                  Zona {bairroB.zona} · #{bairroB.rank_indice_geral} de 123
+                </div>
+                <div className="font-display mt-1 text-xl font-bold text-[var(--ink)]">
+                  {bairroB.nome}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-4 text-xs text-[var(--ink-secondary)]">
+                  <span>
+                    <strong className="tabular-nums font-mono text-[var(--ink)]">
+                      {formatInt(bairroB.populacao)}
+                    </strong>{" "}
+                    hab.
+                  </span>
+                  <span>
+                    Índice:{" "}
+                    <strong className="tabular-nums font-mono text-[var(--ink)]">
+                      {formatDecimal(bairroB.indice_urbano, 1)}/100
+                    </strong>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 pt-1">
+              {METRICS.filter((m) => m.key !== "populacao").map((m) => {
+                const va = Number(bairroA[m.key] ?? 0);
+                const vb = Number(bairroB[m.key] ?? 0);
+                return (
+                  <div
+                    key={m.key}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5"
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="inline-flex items-center gap-2 font-medium text-[var(--ink)]">
+                        <MetricIcon
+                          name={m.key}
+                          className="h-3.5 w-3.5 text-[var(--accent)]"
+                        />
+                        <span>{m.label}</span>
+                      </span>
+                      <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                        Diferença:{" "}
+                        <strong className="text-[var(--ink)]">
+                          {m.isScore
+                            ? `${va - vb > 0 ? "+" : ""}${formatDecimal(
+                                va - vb,
+                                1
+                              )} pts`
+                            : formatDeltaPct(va - vb, 1)}
+                        </strong>
+                      </span>
+                    </div>
+                    <div className="mt-2.5 space-y-1.5">
+                      <div className="flex items-center gap-3">
+                        <span className="w-28 truncate text-xs text-[var(--accent-ink)]">
+                          {bairroA.nome}
+                        </span>
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-elevated)]">
+                          <div
+                            className="h-full rounded-full bg-[var(--accent)]"
+                            style={{ width: `${Math.min(100, va)}%` }}
+                          />
+                        </div>
+                        <span className="tabular-nums w-14 text-right font-mono text-xs font-semibold text-[var(--accent-ink)]">
+                          {m.isScore ? formatDecimal(va, 1) : formatPct(va, 1)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="w-28 truncate text-xs text-[var(--ink-secondary)]">
+                          {bairroB.nome}
+                        </span>
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-elevated)]">
+                          <div
+                            className="h-full rounded-full bg-[var(--ink-muted)]"
+                            style={{ width: `${Math.min(100, vb)}%` }}
+                          />
+                        </div>
+                        <span className="tabular-nums w-14 text-right font-mono text-xs font-semibold text-[var(--ink-secondary)]">
+                          {m.isScore ? formatDecimal(vb, 1) : formatPct(vb, 1)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </CornerCard>
+      )}
+
+      {/* ABA 5: CARD WRAPPED */}
+      {aba === "wrapped" && wrappedBairro && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <CornerCard className="flex flex-col justify-between p-5 lg:col-span-5">
+            <div>
+              <h2 className="font-display text-xl font-bold text-[var(--ink)]">
+                Card Wrapped do bairro
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                Gere um cartão pronto para compartilhar em PNG com a posição do
+                bairro no ranking de Teresina e comparação direta com a média da
+                capital.
+              </p>
+
+              <div className="mt-5">
+                <label
+                  htmlFor="wrapped-select"
+                  className="block text-xs font-medium text-[var(--ink-secondary)]"
+                >
+                  Selecione o bairro
+                </label>
+                <select
+                  id="wrapped-select"
+                  value={wrappedBairro.id}
+                  onChange={(e) => updateParams({ wrapped: e.target.value })}
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                >
+                  {censo.bairros.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.nome} — Zona {b.zona} ({formatInt(b.populacao)} hab.)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={exportingWrapped}
+              onClick={async () => {
+                setExportingWrapped(true);
+                await exportElementAsPng(
+                  wrappedCardRef.current,
+                  `wrapped-${wrappedBairro.nome
+                    .toLowerCase()
+                    .replace(/\s+/g, "-")}.png`,
+                  "IBGE Censo 2022"
+                );
+                setExportingWrapped(false);
+              }}
+              className="mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+            >
+              <Download className="h-4 w-4" />
+              <span>
+                {exportingWrapped
+                  ? "Renderizando PNG…"
+                  : `Baixar Card de ${wrappedBairro.nome}`}
+              </span>
+            </button>
+          </CornerCard>
+
+          <div className="flex justify-center lg:col-span-7">
+            <div ref={wrappedCardRef} className="w-full max-w-md">
+              <CornerCard
+                largeCorner
+                className="overflow-hidden border-2 border-[var(--border-strong)] bg-[var(--surface)] shadow-sm"
+              >
+                {/* Faixa superior editorial de pôster */}
+                <div className="h-1.5 w-full bg-[var(--accent)]" />
+
+                <div className="p-6">
+                  {/* Masthead + Rank Badge */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                      Teresinapédia · Censo 2022
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1 font-mono text-xs font-bold text-white tabular-nums">
+                      <span>#{wrappedBairro.rank_indice_geral ?? "—"}</span>
+                      <span className="text-white/75">/ 123</span>
+                    </span>
+                  </div>
+
+                  {/* Identidade principal do bairro */}
+                  <div className="mt-5 flex items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-ink)]">
+                          <MapPin className="h-3 w-3" />
+                          <span>Zona {wrappedBairro.zona}</span>
+                        </span>
+                        {wrappedBairro.rank_indice_zona ? (
+                          <span className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--ink-secondary)] tabular-nums">
+                            #{wrappedBairro.rank_indice_zona} na zona
+                          </span>
+                        ) : null}
+                      </div>
+                      <h3 className="font-display mt-2.5 text-3xl font-bold leading-[1.06] tracking-[-0.03em] text-[var(--ink)] sm:text-[2rem]">
+                        {wrappedBairro.nome}
+                      </h3>
+                      <p className="mt-1.5 text-xs text-[var(--ink-secondary)]">
+                        <strong className="tabular-nums font-mono text-[var(--ink)]">
+                          {formatInt(wrappedBairro.populacao)}
+                        </strong>{" "}
+                        moradores ·{" "}
+                        <strong className="tabular-nums font-mono text-[var(--ink)]">
+                          {formatInt(wrappedBairro.domicilios)}
+                        </strong>{" "}
+                        domicílios
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-3.5 py-2.5 text-center">
+                      <div className="font-mono text-[10px] font-semibold tracking-wider text-[var(--accent-ink)] uppercase">
+                        Índice
+                      </div>
+                      <div className="font-display tabular-nums mt-0.5 text-3xl font-bold leading-none text-[var(--accent-ink)]">
+                        {formatDecimal(wrappedBairro.indice_urbano, 1)}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
+                        de 100
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Mini veredito editorial no pôster */}
+                  {wrappedVerdict && (
+                    <div className="mt-4 grid grid-cols-2 gap-2 text-[11px]">
+                      <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/8 px-3 py-2">
+                        <div className="flex items-center gap-1 font-mono text-[10px] font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
+                          <TrendingUp className="h-3 w-3" />
+                          <span>Ponto forte</span>
+                        </div>
+                        <div className="mt-0.5 truncate font-semibold text-[var(--ink)]">
+                          {wrappedVerdict.pontoForte.label}
+                        </div>
+                        <div className="tabular-nums font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
+                          {formatPct(wrappedVerdict.pontoForte.value, 1)} (
+                          {formatDeltaPct(wrappedVerdict.pontoForte.delta, 1)})
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-amber-500/25 bg-amber-500/8 px-3 py-2">
+                        <div className="flex items-center gap-1 font-mono text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-400">
+                          <AlertTriangle className="h-3 w-3" />
+                          <span>Maior gargalo</span>
+                        </div>
+                        <div className="mt-0.5 truncate font-semibold text-[var(--ink)]">
+                          {wrappedVerdict.maiorGargalo.label}
+                        </div>
+                        <div className="tabular-nums font-mono text-[10px] text-amber-700 dark:text-amber-400">
+                          {formatPct(wrappedVerdict.maiorGargalo.value, 1)} (
+                          {formatDeltaPct(wrappedVerdict.maiorGargalo.delta, 1)})
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Grade dos 6 indicadores */}
+                  <div className="mt-4 grid grid-cols-2 gap-2.5">
+                    {(
+                      [
+                        [
+                          "arborizacao_pct",
+                          "Arborização",
+                          wrappedBairro.arborizacao_pct,
+                          censo.municipio.arborizacao_pct,
+                        ],
+                        [
+                          "iluminacao_pct",
+                          "Iluminação",
+                          wrappedBairro.iluminacao_pct,
+                          censo.municipio.iluminacao_pct,
+                        ],
+                        [
+                          "asfalto_pct",
+                          "Asfalto",
+                          wrappedBairro.asfalto_pct,
+                          censo.municipio.asfalto_pct,
+                        ],
+                        [
+                          "calcada_pct",
+                          "Calçada",
+                          wrappedBairro.calcada_pct,
+                          censo.municipio.calcada_pct,
+                        ],
+                        [
+                          "rampa_pct",
+                          "Rampa",
+                          wrappedBairro.rampa_pct,
+                          censo.municipio.rampa_pct,
+                        ],
+                        [
+                          "bueiro_pct",
+                          "Bueiro",
+                          wrappedBairro.bueiro_pct,
+                          censo.municipio.bueiro_pct,
+                        ],
+                      ] as [string, string, number | null, number | null][]
+                    ).map(([iconKey, lbl, val, avg]) => {
+                      const diff =
+                        val !== null && avg !== null ? val - avg : null;
+                      return (
+                        <div
+                          key={lbl}
+                          className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3"
+                        >
+                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                            <MetricIcon
+                              name={iconKey}
+                              className="h-3.5 w-3.5 text-[var(--accent)]"
+                            />
+                            <span>{lbl}</span>
+                          </div>
+                          <div className="mt-1.5 flex items-baseline justify-between gap-1">
+                            <span className="font-display tabular-nums text-xl font-bold text-[var(--ink)]">
+                              {formatPct(val, 1)}
+                            </span>
+                            {diff !== null && (
+                              <span
+                                className={`tabular-nums font-mono text-[10px] font-semibold ${
+                                  diff >= 0
+                                    ? "text-emerald-700 dark:text-emerald-400"
+                                    : "text-[var(--ink-muted)]"
+                                }`}
+                              >
+                                {formatDeltaPct(diff, 1)}
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-elevated)]">
+                            <div
+                              className="h-full rounded-full bg-[var(--accent)]"
+                              style={{ width: `${Math.min(100, Number(val ?? 0))}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Rodapé de assinatura do pôster */}
+                  <div className="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-3 font-mono text-[10px] text-[var(--ink-muted)]">
+                    <span>Fonte: IBGE · Censo 2022</span>
+                    <span>Teresina · PI</span>
+                  </div>
+                </div>
+              </CornerCard>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ABA 6: TABELA COMPLETA */}
+      {aba === "tabela" && (
+        <CornerCard className="p-4 sm:p-5">
+          <div ref={tableCardRef}>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-base font-bold text-[var(--ink)]">
+                  Todos os bairros de Teresina ({filteredBairros.length})
+                </h2>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  Clique em qualquer linha para abrir a ficha completa do bairro
+                </p>
+              </div>
+              <ExportActions
+                targetRef={tableCardRef}
+                pngFilename="tabela-bairros-teresina-censo2022.png"
+                csvFilename="teresina-bairros-censo2022.csv"
+                csvRows={csvRows}
+                watermarkSource="IBGE Censo 2022"
+              />
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[860px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
+                    <th className="px-3 py-2.5 font-medium">#</th>
+                    <th className="px-3 py-2.5 font-medium">Bairro</th>
+                    <th className="px-3 py-2.5 font-medium">Zona</th>
+                    <th className="px-3 py-2.5 text-right font-medium">
+                      População
+                    </th>
+                    <th className="px-3 py-2.5 text-right font-medium">
+                      Índice
+                    </th>
+                    <th className="px-3 py-2.5 text-right font-medium">
+                      Árvores
+                    </th>
+                    <th className="px-3 py-2.5 text-right font-medium">
+                      5+ Árv.
+                    </th>
+                    <th className="px-3 py-2.5 text-right font-medium">
+                      Asfalto
+                    </th>
+                    <th className="px-3 py-2.5 text-right font-medium">
+                      Calçada
+                    </th>
+                    <th className="px-3 py-2.5 text-right font-medium">
+                      Rampa
+                    </th>
+                    <th className="px-3 py-2.5 text-right font-medium">
+                      Bueiro
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                  {sortedBairros.map((b) => (
+                    <tr
+                      key={b.id}
+                      onClick={() => updateParams({ ficha: b.id })}
+                      className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
+                    >
+                      <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                        {b.rank_indice_geral ?? "—"}
+                      </td>
+                      <td className="px-3 py-2.5 font-medium text-[var(--ink)]">
+                        {b.nome}
+                      </td>
+                      <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
+                        {b.zona}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono text-[var(--ink)]">
+                        {formatInt(b.populacao)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono font-semibold text-[var(--accent-ink)]">
+                        {formatDecimal(b.indice_urbano, 1)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                        {formatPct(b.arborizacao_pct, 1)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                        {formatPct(b.arborizacao_5plus_pct ?? null, 1)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                        {formatPct(b.asfalto_pct, 1)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                        {formatPct(b.calcada_pct, 1)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                        {formatPct(b.rampa_pct, 1)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                        {formatPct(b.bueiro_pct, 1)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </CornerCard>
+      )}
+
+      {/* 6. ABAIXO DA VISUALIZAÇÃO PRINCIPAL: 3 KPIs + Síntese + Metodologia */}
+      <div className="grid gap-4 pt-2 sm:grid-cols-3">
+        {/* KPI 1: Indicador principal + rodapé "Como essa métrica é feita?" */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+              <MetricIcon
+                name={metricCfg.key}
+                className="h-4 w-4 text-[var(--accent)]"
+              />
+              <span>
+                {zona === "Todas"
+                  ? `Teresina · ${metricCfg.shortLabel}`
+                  : `Zona ${zona} · ${metricCfg.shortLabel}`}
+              </span>
+            </div>
+            <div className="kpi-value mt-2.5 text-[var(--accent-ink)]">
+              {metricCfg.key === "populacao"
+                ? formatInt(totalPopRecorte)
+                : formatRawStat(avgRecortePct ?? municipioAvg)}
+            </div>
+            <p className="mt-1 text-xs text-[var(--ink-muted)]">
+              {metricCfg.key === "populacao"
+                ? `Em ${filteredBairros.length} bairros filtrados`
+                : `Média de Teresina: ${formatRawStat(municipioAvg)}`}
+            </p>
+          </div>
+          <MetricExplainTrigger
+            metricId={metricCfg.key}
+            label="Como essa métrica é feita?"
+          />
+        </div>
+
+        {/* KPI 2: População */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+              <MetricIcon
+                name="populacao"
+                className="h-4 w-4 text-[var(--accent)]"
+              />
+              <span>População no recorte</span>
+            </div>
+            <div className="kpi-value mt-2.5 text-[var(--ink)]">
+              {formatInt(totalPopRecorte)}
+            </div>
+          </div>
+          <p className="mt-2 text-xs text-[var(--ink-muted)]">
+            {filteredBairros.length} bairros · Município total:{" "}
+            <span className="tabular-nums font-mono">
+              {formatInt(censo.municipio.populacao)}
+            </span>
+          </p>
+        </div>
+
+        {/* KPI 3: Extremos (Maior & Menor clicáveis) */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="text-xs font-medium text-[var(--ink-secondary)]">
+            Extremos no recorte (50+ dom.)
+          </div>
+
+          <div className="mt-2.5 space-y-2">
+            {topBairro ? (
+              <button
+                type="button"
+                onClick={() => updateParams({ ficha: topBairro.id })}
+                className="flex w-full cursor-pointer items-baseline justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-left transition-colors hover:border-[var(--accent)]"
+              >
+                <span className="truncate text-xs text-[var(--ink)]">
+                  <span className="mr-1.5 text-[var(--ink-muted)]">Maior</span>
+                  <strong>{topBairro.nome}</strong>
+                </span>
+                <span className="tabular-nums shrink-0 font-mono text-xs font-semibold text-[var(--accent-ink)]">
+                  {formatRawStat(Number(topBairro[metricCfg.key]))}
+                </span>
+              </button>
+            ) : null}
+
+            {bottomBairro ? (
+              <button
+                type="button"
+                onClick={() => updateParams({ ficha: bottomBairro.id })}
+                className="flex w-full cursor-pointer items-baseline justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-left transition-colors hover:border-[var(--accent)]"
+              >
+                <span className="truncate text-xs text-[var(--ink)]">
+                  <span className="mr-1.5 text-[var(--ink-muted)]">Menor</span>
+                  <strong>{bottomBairro.nome}</strong>
+                </span>
+                <span className="tabular-nums shrink-0 font-mono text-xs font-semibold text-[var(--ink-secondary)]">
+                  {formatRawStat(Number(bottomBairro[metricCfg.key]))}
+                </span>
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Síntese enxuta (3 bullets) */}
+      <InsightsBox
+        bullets={insightsBullets}
+        subtitle={`Resumo para ${metricCfg.label} · Zona ${zona}`}
+        exportFilename={`teresinapedia-resumo-bairros-${metricCfg.key}.png`}
+        watermarkSource="IBGE Censo 2022"
+      />
+
+      {/* Metodologia */}
+      <MethodologyBox
+        points={[
+          "Os dados de população (Tabela 9923), domicílios (Tabela 9922) e Pesquisa Urbanística do Entorno (Tabela 10171, somando variáveis 13544 + 13545 para 100% de cobertura urbana) vêm diretamente da API oficial do IBGE (Censo 2022).",
+          "O Índice Urbano THE (0 a 100) é a média simples de 6 indicadores percentuais do entorno: arborização, iluminação pública, pavimentação, calçada, rampa para cadeirante e bueiro.",
+          "Os 123 polígonos oficiais foram extraídos do GeoPackage PI_bairros_CD2022.gpkg publicado pelo IBGE.",
+        ]}
+        limitations="A Pesquisa Urbanística do Entorno observa a existência do equipamento na face da quadra durante a coleta do Censo 2022, não a conservação atual. A diferença entre a soma dos 123 bairros urbanos e os 866.300 habitantes do município corresponde à zona rural de Teresina."
+        sourceLinks={[
+          {
+            label: "IBGE Tabela 10171 (Entorno)",
+            url: "https://sidra.ibge.gov.br/tabela/10171",
+          },
+          {
+            label: "IBGE Tabela 9923 (População)",
+            url: "https://sidra.ibge.gov.br/tabela/9923",
+          },
+          {
+            label: "Malha de Bairros CD2022 (GeoFTP)",
+            url: "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/bairros/",
+          },
+        ]}
+      />
+
+      {/* Ficha completa do Bairro (?ficha=...) */}
+      <DetailDrawer
+        open={Boolean(activeFicha)}
+        onClose={() => updateParams({ ficha: null })}
+        eyebrow={
+          activeFicha
+            ? `Zona ${activeFicha.zona} · IBGE ${activeFicha.id}`
+            : ""
+        }
+        title={activeFicha?.nome ?? ""}
+        subtitle={
+          activeFicha
+            ? `${formatInt(activeFicha.populacao)} moradores · ${formatInt(
+                activeFicha.domicilios
+              )} domicílios · ${
+                activeFicha.area_km2
+                  ? `${formatDecimal(activeFicha.area_km2, 2)} km²`
+                  : "Malha IBGE"
+              }`
+            : undefined
+        }
+        exportFilename={
+          activeFicha
+            ? `ficha-bairro-${activeFicha.nome}.png`
+            : "ficha-bairro.png"
+        }
+        watermarkSource="IBGE Censo 2022"
+      >
+        {activeFicha && (
+          <>
+            {/* Veredito automático do bairro (Ponto forte vs. Maior gargalo) */}
+            {activeFichaVerdict && (
+              <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-3.5">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-semibold tracking-[0.1em] text-[var(--accent-ink)] uppercase">
+                    Veredito do Bairro
+                  </span>
+                  <span className="font-mono text-[10px] text-[var(--ink-muted)]">
+                    6 indicadores-base vs. média THE
+                  </span>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/8 px-3 py-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <TrendingUp className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                      <span className="truncate text-[var(--ink)]">
+                        <strong className="text-emerald-700 dark:text-emerald-400">
+                          Ponto forte:
+                        </strong>{" "}
+                        {activeFichaVerdict.pontoForte.label}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums">
+                      <span className="font-semibold text-[var(--ink)]">
+                        {formatPct(activeFichaVerdict.pontoForte.value, 1)}
+                      </span>
+                      <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                        ({formatDeltaPct(activeFichaVerdict.pontoForte.delta, 1)})
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/20 bg-amber-500/8 px-3 py-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
+                      <span className="truncate text-[var(--ink)]">
+                        <strong className="text-amber-700 dark:text-amber-400">
+                          Maior gargalo:
+                        </strong>{" "}
+                        {activeFichaVerdict.maiorGargalo.label}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums">
+                      <span className="font-semibold text-[var(--ink)]">
+                        {formatPct(activeFichaVerdict.maiorGargalo.value, 1)}
+                      </span>
+                      <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                        ({formatDeltaPct(activeFichaVerdict.maiorGargalo.delta, 1)})
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-3 gap-2.5">
+              <KpiCard
+                compact
+                label="Índice Urbano"
+                value={formatDecimal(activeFicha.indice_urbano, 1)}
+                sublabel={`#${activeFicha.rank_indice_geral ?? "—"} de 123`}
+                accent="cobalt"
+              />
+              <KpiCard
+                compact
+                label="População"
+                value={formatInt(activeFicha.populacao)}
+                sublabel={
+                  activeFicha.densidade_hab_km2
+                    ? `${formatInt(activeFicha.densidade_hab_km2)} hab/km²`
+                    : undefined
+                }
+              />
+              <KpiCard
+                compact
+                label="Na Zona"
+                value={`#${activeFicha.rank_indice_zona ?? "—"}`}
+                sublabel={`Zona ${activeFicha.zona}`}
+                accent="emerald"
+              />
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+              <div className="p-4">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[var(--ink)]">
+                    Todos os 10 indicadores vs. média de Teresina
+                  </span>
+                  <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                    Censo 2022
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  {[
+                    {
+                      key: "arborizacao_pct",
+                      label: "Arborização (com árvores)",
+                      val: activeFicha.arborizacao_pct,
+                      abs: activeFicha.arborizacao_abs,
+                      avg: censo.municipio.arborizacao_pct,
+                    },
+                    {
+                      key: "arborizacao_5plus_pct",
+                      label: "Arborização densa (5+ árvores)",
+                      val: activeFicha.arborizacao_5plus_pct ?? null,
+                      abs: activeFicha.arborizacao_5plus_abs ?? 0,
+                      avg: censo.municipio.arborizacao_5plus_pct ?? null,
+                    },
+                    {
+                      key: "iluminacao_pct",
+                      label: "Iluminação pública",
+                      val: activeFicha.iluminacao_pct,
+                      abs: activeFicha.iluminacao_abs,
+                      avg: censo.municipio.iluminacao_pct,
+                    },
+                    {
+                      key: "asfalto_pct",
+                      label: "Via pavimentada (asfalto)",
+                      val: activeFicha.asfalto_pct,
+                      abs: activeFicha.asfalto_abs,
+                      avg: censo.municipio.asfalto_pct,
+                    },
+                    {
+                      key: "calcada_pct",
+                      label: "Calçada / passeio",
+                      val: activeFicha.calcada_pct,
+                      abs: activeFicha.calcada_abs,
+                      avg: censo.municipio.calcada_pct,
+                    },
+                    {
+                      key: "obstaculo_calcada_pct",
+                      label: "Obstáculo na calçada",
+                      val: activeFicha.obstaculo_calcada_pct ?? null,
+                      abs: activeFicha.obstaculo_calcada_abs ?? 0,
+                      avg: censo.municipio.obstaculo_calcada_pct ?? null,
+                    },
+                    {
+                      key: "rampa_pct",
+                      label: "Rampa para cadeirante",
+                      val: activeFicha.rampa_pct,
+                      abs: activeFicha.rampa_abs,
+                      avg: censo.municipio.rampa_pct,
+                    },
+                    {
+                      key: "bueiro_pct",
+                      label: "Bueiro / boca de lobo",
+                      val: activeFicha.bueiro_pct,
+                      abs: activeFicha.bueiro_abs,
+                      avg: censo.municipio.bueiro_pct,
+                    },
+                    {
+                      key: "ponto_onibus_pct",
+                      label: "Ponto de ônibus / van",
+                      val: activeFicha.ponto_onibus_pct,
+                      abs: activeFicha.ponto_onibus_abs,
+                      avg: censo.municipio.ponto_onibus_pct,
+                    },
+                    {
+                      key: "ciclovia_pct",
+                      label: "Via sinalizada p/ bicicleta",
+                      val: activeFicha.ciclovia_pct,
+                      abs: activeFicha.ciclovia_abs,
+                      avg: censo.municipio.ciclovia_pct,
+                    },
+                  ].map((item) => {
+                    const diff =
+                      item.val !== null && item.avg !== null
+                        ? item.val - item.avg
+                        : null;
+                    return (
+                      <div key={item.key}>
+                        <div className="flex items-baseline justify-between gap-2 text-xs">
+                          <span className="inline-flex items-center gap-1.5 text-[var(--ink)]">
+                            <MetricIcon
+                              name={item.key}
+                              className="h-3.5 w-3.5 text-[var(--accent)]"
+                            />
+                            <span>{item.label}</span>
+                          </span>
+                          <div className="flex items-baseline gap-2">
+                            <span className="tabular-nums font-mono font-semibold text-[var(--ink)]">
+                              {formatPct(item.val, 1)}
+                            </span>
+                            {diff !== null && (
+                              <span
+                                className={`tabular-nums font-mono text-[10px] ${
+                                  diff >= 0
+                                    ? "text-[var(--accent-ink)]"
+                                    : "text-[var(--ink-muted)]"
+                                }`}
+                              >
+                                ({formatDeltaPct(diff, 1)})
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="relative mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--surface-elevated)]">
+                          <div
+                            className="h-full rounded-full bg-[var(--accent)]"
+                            style={{ width: `${Math.min(100, item.val ?? 0)}%` }}
+                          />
+                          {item.avg !== null && (
+                            <div
+                              title={`Média Teresina: ${formatPct(item.avg, 1)}`}
+                              className="absolute top-0 bottom-0 w-0.5 bg-[var(--ink)]/55"
+                              style={{ left: `${Math.min(100, item.avg)}%` }}
+                            />
+                          )}
+                        </div>
+                        <div className="mt-0.5 text-[10px] text-[var(--ink-muted)]">
+                          {formatInt(item.abs)} domicílios · Média THE:{" "}
+                          {formatPct(item.avg, 1)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="px-4 pb-3">
+                <MetricExplainTrigger
+                  metricId="indice_urbano"
+                  label="Como essas métricas são feitas?"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  updateParams({
+                    aba: "wrapped",
+                    wrapped: activeFicha.id,
+                    ficha: null,
+                  })
+                }
+                className="cursor-pointer rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              >
+                Gerar Card Wrapped
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateParams({
+                    aba: "comparador",
+                    compA: activeFicha.id,
+                    ficha: null,
+                  })
+                }
+                className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+              >
+                Comparar com outro bairro
+              </button>
+            </div>
+          </>
+        )}
+      </DetailDrawer>
+    </div>
+  );
+}
