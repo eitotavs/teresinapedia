@@ -20,7 +20,7 @@ export const MAIN_NAV: NavItem[] = [
     id: "bairros",
     label: "Raio-X dos Bairros",
     href: "/bairros",
-    description: "Mapa, 5 zonas, índice urbano, comparador e Card Wrapped",
+    description: "Mapa, 5 zonas, qualidade de vida, comparador e Card Wrapped",
   },
   {
     id: "clima",

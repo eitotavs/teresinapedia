@@ -139,18 +139,22 @@ export default function HomePage() {
           <div className="p-5">
             <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
               <MetricIcon
-                name="arborizacao_pct"
+                name="indice_urbano"
                 className="h-4 w-4 text-[var(--accent)]"
               />
-              <span>Arborização &amp; Índice Urbano</span>
+              <span>Qualidade de Vida &amp; Esgoto</span>
             </div>
             <div className="kpi-value mt-2 text-[var(--ink)]">
-              {ibge ? formatPct(ibge.municipio.arborizacao_pct, 1) : "57,7%"}
+              {ibge ? `${formatDecimal(ibge.municipio.indice_urbano, 1)}/100` : "58,7/100"}
             </div>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              Índice Urbano médio:{" "}
+              Esgoto na rede:{" "}
               <span className="tabular-nums font-mono text-[var(--ink-secondary)]">
-                {ibge ? formatDecimal(ibge.municipio.indice_urbano, 1) : "63,0"}/100
+                {ibge ? formatPct(ibge.municipio.esgoto_rede_pct, 1) : "41,1%"}
+              </span>{" "}
+              · Árvores{" "}
+              <span className="tabular-nums font-mono text-[var(--ink-secondary)]">
+                {ibge ? formatPct(ibge.municipio.arborizacao_pct, 1) : "57,7%"}
               </span>
             </p>
           </div>

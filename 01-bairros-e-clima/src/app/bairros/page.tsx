@@ -6,7 +6,7 @@ import { LoadingState } from "@/components/ui/LoadingState";
 export const metadata = {
   title: "Raio-X dos Bairros — Teresinapédia (IBGE Censo 2022)",
   description:
-    "Mapa interativo, 5 zonas, Índice Urbano, comparador e Card Wrapped dos 123 bairros de Teresina com dados oficiais do IBGE Censo 2022.",
+    "Mapa interativo, 5 zonas, Qualidade de Vida (4 pilares), comparador e Card Wrapped dos 123 bairros de Teresina com dados oficiais do IBGE Censo 2022 e Landsat 9.",
 };
 
 export default function BairrosMainPage() {

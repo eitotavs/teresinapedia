@@ -12,6 +12,7 @@ import traceback
 import fetch_ibge_teresina
 import fetch_infodengue
 import fetch_landsat_heat
+import fetch_ibge_qualidade_vida
 from common import MANIFEST_PATH
 
 
@@ -19,6 +20,7 @@ PIPELINES = [
     ("IBGE Censo 2022 + Malha de Bairros", fetch_ibge_teresina.run),
     ("InfoDengue (2211001) + Open-Meteo", fetch_infodengue.run),
     ("Landsat 9 Térmico (123 Bairros · B-R-O Bró)", fetch_landsat_heat.run),
+    ("IBGE Saneamento, Alfabetização & Qualidade de Vida", fetch_ibge_qualidade_vida.run),
 ]
 
 

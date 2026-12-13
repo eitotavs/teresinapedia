@@ -106,7 +106,7 @@ function buildGroundedContext(
     sources.push("IBGE Censo 2022 (Tabelas 9923, 9922 e 10171)");
     for (const b of matchedBairros.slice(0, 3)) {
       lines.push(
-        `• **${b.nome}** (Zona ${b.zona}, #${b.rank_indice_geral ?? "—"} de 123 no Índice Urbano: **${formatDecimal(b.indice_urbano, 1)}/100**): **${formatInt(b.populacao)} moradores** em ${formatInt(b.domicilios)} domicílios. No entorno (Censo 2022): arborização **${formatPct(b.arborizacao_pct, 1)}** (5+ árvores: ${formatPct(b.arborizacao_5plus_pct, 1)}), iluminação **${formatPct(b.iluminacao_pct, 1)}**, pavimentação **${formatPct(b.asfalto_pct, 1)}**, calçada **${formatPct(b.calcada_pct, 1)}** (obstáculos: ${formatPct(b.obstaculo_calcada_pct, 1)}), rampa **${formatPct(b.rampa_pct, 1)}** e bueiro **${formatPct(b.bueiro_pct, 1)}**.`
+        `• **${b.nome}** (Zona ${b.zona}, #${b.rank_indice_geral ?? "—"} de 123 em Qualidade de Vida: **${formatDecimal(b.indice_urbano, 1)}/100**): **${formatInt(b.populacao)} moradores** em ${formatInt(b.domicilios)} domicílios. Saneamento & Educação: água **${formatPct(b.agua_rede_pct, 1)}**, esgoto na rede **${formatPct(b.esgoto_rede_pct, 1)}**, lixo **${formatPct(b.lixo_coletado_pct, 1)}**, alfabetização 15+ **${formatPct(b.alfabetizacao_pct, 1)}**. Rua & Clima: arborização **${formatPct(b.arborizacao_pct, 1)}**, asfalto **${formatPct(b.asfalto_pct, 1)}**, rampa **${formatPct(b.rampa_pct, 1)}**, bueiro **${formatPct(b.bueiro_pct, 1)}**${b.temp_superficie_c != null ? `, calor de superfície (Landsat 9) **${formatDecimal(b.temp_superficie_c, 1)}°C**` : ""}.`
       );
       links.push({
         label: `Abrir ficha de ${b.nome}`,

@@ -11,6 +11,7 @@ import {
   MapPin,
   Search,
   TrendingUp,
+  X,
 } from "lucide-react";
 import type {
   BairroRecord,
@@ -58,7 +59,7 @@ interface MetricConfig {
 }
 
 const METRIC_GROUPS: { id: MetricGroupId; label: string }[] = [
-  { id: "essenciais", label: "Essenciais" },
+  { id: "essenciais", label: "Qualidade & Base" },
   { id: "sombra_calor", label: "Sombra & Calor" },
   { id: "mobilidade", label: "Mobilidade" },
 ];
@@ -67,32 +68,47 @@ const METRICS: MetricConfig[] = [
   {
     key: "indice_urbano",
     group: "essenciais",
-    label: "Índice Urbano (0–100)",
-    shortLabel: "Índice Urbano",
+    label: "Qualidade de Vida (0–100)",
+    shortLabel: "Qualidade de Vida",
     munKey: "indice_urbano",
     isScore: true,
+  },
+  {
+    key: "esgoto_rede_pct",
+    group: "essenciais",
+    absKey: "esgoto_rede_abs",
+    label: "Esgoto na rede",
+    shortLabel: "Esgoto",
+    munKey: "esgoto_rede_pct",
+  },
+  {
+    key: "agua_rede_pct",
+    group: "essenciais",
+    absKey: "agua_rede_abs",
+    label: "Água encanada",
+    shortLabel: "Água",
+    munKey: "agua_rede_pct",
+  },
+  {
+    key: "lixo_coletado_pct",
+    group: "essenciais",
+    absKey: "lixo_coletado_abs",
+    label: "Coleta de lixo",
+    shortLabel: "Lixo",
+    munKey: "lixo_coletado_pct",
+  },
+  {
+    key: "alfabetizacao_pct",
+    group: "essenciais",
+    label: "Alfabetização (15+)",
+    shortLabel: "Alfabetização",
+    munKey: "alfabetizacao_pct",
   },
   {
     key: "populacao",
     group: "essenciais",
     label: "População 2022",
     shortLabel: "População",
-  },
-  {
-    key: "iluminacao_pct",
-    group: "essenciais",
-    absKey: "iluminacao_abs",
-    label: "Iluminação pública",
-    shortLabel: "Iluminação",
-    munKey: "iluminacao_pct",
-  },
-  {
-    key: "asfalto_pct",
-    group: "essenciais",
-    absKey: "asfalto_abs",
-    label: "Via pavimentada",
-    shortLabel: "Asfalto",
-    munKey: "asfalto_pct",
   },
   {
     key: "temp_superficie_c",
@@ -127,12 +143,35 @@ const METRICS: MetricConfig[] = [
     munKey: "bueiro_pct",
   },
   {
+    key: "asfalto_pct",
+    group: "mobilidade",
+    absKey: "asfalto_abs",
+    label: "Via pavimentada",
+    shortLabel: "Asfalto",
+    munKey: "asfalto_pct",
+  },
+  {
+    key: "iluminacao_pct",
+    group: "mobilidade",
+    absKey: "iluminacao_abs",
+    label: "Iluminação pública",
+    shortLabel: "Iluminação",
+    munKey: "iluminacao_pct",
+  },
+  {
     key: "calcada_pct",
-    group: "sombra_calor",
+    group: "mobilidade",
     absKey: "calcada_abs",
     label: "Calçada / passeio",
     shortLabel: "Calçada",
     munKey: "calcada_pct",
+  },
+  {
+    key: "calcada_livre_pct",
+    group: "mobilidade",
+    label: "Calçada livre",
+    shortLabel: "Calçada livre",
+    munKey: "calcada_livre_pct",
   },
   {
     key: "obstaculo_calcada_pct",
@@ -169,6 +208,22 @@ const METRICS: MetricConfig[] = [
 ];
 
 const ZONAS = ["Todas", "Centro", "Norte", "Sul", "Leste", "Sudeste"];
+const POPULAR_BAIRROS = [
+  "Jóquei",
+  "Iningá",
+  "Angelim",
+  "Itararé",
+  "Centro",
+  "Mocambinho",
+];
+
+function normalizeSearch(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
 const VALID_TABS = new Set([
   "mapa",
   "zonas",
@@ -180,6 +235,9 @@ const VALID_TABS = new Set([
 
 const CORE_VERDICT_METRICS: {
   key:
+    | "esgoto_rede_pct"
+    | "agua_rede_pct"
+    | "alfabetizacao_pct"
     | "arborizacao_pct"
     | "iluminacao_pct"
     | "asfalto_pct"
@@ -188,6 +246,9 @@ const CORE_VERDICT_METRICS: {
     | "bueiro_pct";
   label: string;
 }[] = [
+  { key: "esgoto_rede_pct", label: "Esgoto na rede" },
+  { key: "agua_rede_pct", label: "Água encanada" },
+  { key: "alfabetizacao_pct", label: "Alfabetização (15+)" },
   { key: "arborizacao_pct", label: "Arborização" },
   { key: "iluminacao_pct", label: "Iluminação pública" },
   { key: "asfalto_pct", label: "Via pavimentada" },
@@ -207,7 +268,9 @@ interface VerdictEntry {
 interface BairroVerdict {
   pontoForte: VerdictEntry;
   maiorGargalo: VerdictEntry;
+  gargaloLabel: string;
   allBelowAvg: boolean;
+  allAboveAvg: boolean;
 }
 
 function computeBairroVerdict(
@@ -237,12 +300,35 @@ function computeBairroVerdict(
     ? [...entries].sort((a, b) => b.value - a.value || b.delta - a.delta)[0]
     : [...positives].sort((a, b) => b.delta - a.delta || b.value - a.value)[0];
 
-  const remainingForGargalo = entries.filter((e) => e.key !== pontoForte.key);
-  const maiorGargalo = [...remainingForGargalo].sort(
-    (a, b) => a.delta - b.delta || a.value - b.value
-  )[0];
+  const remaining = entries.filter((e) => e.key !== pontoForte.key);
+  // Nunca marcar um indicador quase completo (>= 98%) como gargalo se houver outros menores
+  const realDeficits = remaining.filter((e) => e.delta < 0 && e.value < 98);
+  const allAboveAvg = realDeficits.length === 0;
 
-  return { pontoForte, maiorGargalo, allBelowAvg };
+  let maiorGargalo: VerdictEntry;
+  if (realDeficits.length > 0) {
+    // Tem déficit real abaixo da média da capital: prioriza maior queda vs. Teresina
+    maiorGargalo = [...realDeficits].sort(
+      (a, b) => a.delta - b.delta || a.value - b.value
+    )[0];
+  } else {
+    // Bairro supera a média de Teresina nos 6 pilares: mostra o de menor cobertura absoluta real
+    const nonSaturated = remaining.filter((e) => e.value < 98);
+    const pool = nonSaturated.length > 0 ? nonSaturated : remaining;
+    maiorGargalo = [...pool].sort(
+      (a, b) => a.value - b.value || a.delta - b.delta
+    )[0];
+  }
+
+  const gargaloLabel = allAboveAvg ? "Menor cobertura" : "Maior gargalo";
+
+  return {
+    pontoForte,
+    maiorGargalo,
+    gargaloLabel,
+    allBelowAvg,
+    allAboveAvg,
+  };
 }
 
 export function BairrosModule() {
@@ -275,6 +361,8 @@ export function BairrosModule() {
     metricCfg.group
   );
   const [searchInput, setSearchInput] = useState(busca);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
   const [exportingWrapped, setExportingWrapped] = useState(false);
 
   const pageRef = useRef<HTMLDivElement>(null);
@@ -338,19 +426,44 @@ export function BairrosModule() {
 
   const filteredBairros = useMemo(() => {
     if (!censo) return [];
-    const q = busca.trim().toLowerCase();
+    const q = normalizeSearch(busca.trim());
     return censo.bairros.filter((b) => {
       if (zona !== "Todas" && b.zona !== zona) return false;
       if (
         q &&
-        !b.nome.toLowerCase().includes(q) &&
-        !b.zona.toLowerCase().includes(q)
+        !normalizeSearch(b.nome).includes(q) &&
+        !normalizeSearch(b.zona).includes(q)
       ) {
         return false;
       }
       return true;
     });
   }, [censo, zona, busca]);
+
+  const searchSuggestions = useMemo(() => {
+    if (!censo) return [];
+    const q = normalizeSearch(searchInput.trim());
+    if (!q) {
+      return POPULAR_BAIRROS.map((name) =>
+        censo.bairros.find(
+          (b) => normalizeSearch(b.nome) === normalizeSearch(name)
+        )
+      ).filter((b): b is BairroRecord => Boolean(b));
+    }
+    const matches = censo.bairros.filter(
+      (b) =>
+        normalizeSearch(b.nome).includes(q) ||
+        normalizeSearch(b.zona).includes(q)
+    );
+    // Prioriza bairros cujo nome começa com o termo digitado
+    matches.sort((a, b) => {
+      const aStarts = normalizeSearch(a.nome).startsWith(q) ? 1 : 0;
+      const bStarts = normalizeSearch(b.nome).startsWith(q) ? 1 : 0;
+      if (aStarts !== bStarts) return bStarts - aStarts;
+      return b.populacao - a.populacao;
+    });
+    return matches.slice(0, 7);
+  }, [censo, searchInput]);
 
   const sortedBairros = useMemo(() => {
     const list = [...filteredBairros];
@@ -552,7 +665,11 @@ export function BairrosModule() {
         zona: b.zona,
         populacao_2022: b.populacao,
         domicilios: b.domicilios,
-        indice_urbano: b.indice_urbano ?? "",
+        qualidade_vida: b.indice_urbano ?? "",
+        esgoto_rede_pct: b.esgoto_rede_pct ?? "",
+        agua_rede_pct: b.agua_rede_pct ?? "",
+        lixo_coletado_pct: b.lixo_coletado_pct ?? "",
+        alfabetizacao_pct: b.alfabetizacao_pct ?? "",
         temp_superficie_c: b.temp_superficie_c ?? "",
         arborizacao_pct: b.arborizacao_pct,
         arborizacao_5plus_pct: b.arborizacao_5plus_pct ?? "",
@@ -689,7 +806,7 @@ export function BairrosModule() {
             Como é o seu bairro em Teresina?
           </h1>
           <p className="max-w-2xl text-xs leading-snug text-[var(--ink-secondary)] sm:text-sm">
-            123 bairros e 5 zonas em 12 indicadores oficiais do Censo 2022.
+            123 bairros e 5 zonas em 18 indicadores oficiais (IBGE Censo 2022 + Satélite Landsat 9).
           </p>
         </div>
 
@@ -703,21 +820,169 @@ export function BairrosModule() {
       {/* 2. Barra compacta de filtros + seletor de métricas em 3 grupos */}
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-3.5">
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-          {/* Busca compacta */}
+          {/* Busca compacta com autocomplete (balões de sugestão) */}
           <div className="relative w-full lg:max-w-xs">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]" />
             <input
               id="busca-bairro"
               type="text"
+              autoComplete="off"
+              role="combobox"
+              aria-expanded={searchOpen && searchSuggestions.length > 0}
+              aria-controls="bairros-autocomplete-list"
+              aria-autocomplete="list"
               value={searchInput}
-              onChange={(e) => {
-                setSearchInput(e.target.value);
-                updateParams({ busca: e.target.value });
+              onFocus={() => {
+                setSearchOpen(true);
+                setActiveSuggestionIdx(-1);
               }}
-              placeholder="Buscar bairro (ex.: Iningá, Angelim…)"
+              onBlur={() => {
+                setTimeout(() => setSearchOpen(false), 150);
+              }}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSearchInput(val);
+                setSearchOpen(true);
+                setActiveSuggestionIdx(-1);
+                updateParams({ busca: val });
+              }}
+              onKeyDown={(e) => {
+                if (!searchSuggestions.length) return;
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setSearchOpen(true);
+                  setActiveSuggestionIdx((prev) =>
+                    prev < searchSuggestions.length - 1 ? prev + 1 : 0
+                  );
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActiveSuggestionIdx((prev) =>
+                    prev > 0 ? prev - 1 : searchSuggestions.length - 1
+                  );
+                } else if (e.key === "Enter") {
+                  const chosen =
+                    activeSuggestionIdx >= 0
+                      ? searchSuggestions[activeSuggestionIdx]
+                      : searchInput.trim()
+                      ? searchSuggestions[0]
+                      : null;
+                  if (chosen) {
+                    e.preventDefault();
+                    setSearchInput(chosen.nome);
+                    setSearchOpen(false);
+                    updateParams({ busca: chosen.nome, ficha: chosen.id });
+                  }
+                } else if (e.key === "Escape") {
+                  setSearchOpen(false);
+                }
+              }}
+              placeholder="Buscar bairro (ex.: Iningá, Vale, Jóquei…)"
               aria-label="Buscar bairro"
-              className="w-full rounded-full border border-[var(--border)] bg-[var(--bg)] py-1.5 pr-3 pl-9 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
+              className="w-full rounded-full border border-[var(--border)] bg-[var(--bg)] py-1.5 pr-8 pl-9 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
             />
+
+            {searchInput && (
+              <button
+                type="button"
+                aria-label="Limpar busca"
+                onClick={() => {
+                  setSearchInput("");
+                  setActiveSuggestionIdx(-1);
+                  updateParams({ busca: null });
+                }}
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-full p-0.5 text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+
+            {searchOpen && (
+              <div
+                id="bairros-autocomplete-list"
+                role="listbox"
+                className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] shadow-2xl"
+              >
+                <div className="flex items-center justify-between border-b border-[var(--border)] px-3 py-1.5 text-[10px] font-medium text-[var(--ink-muted)]">
+                  <span>
+                    {searchInput.trim()
+                      ? `${searchSuggestions.length} sugestão${searchSuggestions.length === 1 ? "" : "ões"} encontrada${searchSuggestions.length === 1 ? "" : "s"}`
+                      : "Bairros populares — clique para abrir"}
+                  </span>
+                  <span className="font-mono">Enter ↵</span>
+                </div>
+
+                {searchSuggestions.length === 0 ? (
+                  <div className="px-3.5 py-3 text-xs text-[var(--ink-muted)]">
+                    Nenhum bairro encontrado para &ldquo;{searchInput}&rdquo;.
+                  </div>
+                ) : !searchInput.trim() ? (
+                  <div className="flex flex-wrap gap-1.5 p-2.5">
+                    {searchSuggestions.map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        role="option"
+                        aria-selected={false}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setSearchInput(b.nome);
+                          setSearchOpen(false);
+                          updateParams({ busca: b.nome, ficha: b.id });
+                        }}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)]"
+                      >
+                        <MapPin className="h-3 w-3 text-[var(--accent-ink)]" />
+                        <span>{b.nome}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="max-h-72 overflow-y-auto py-1">
+                    {searchSuggestions.map((b, idx) => {
+                      const highlighted = idx === activeSuggestionIdx;
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          role="option"
+                          aria-selected={highlighted}
+                          onMouseEnter={() => setActiveSuggestionIdx(idx)}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setSearchInput(b.nome);
+                            setSearchOpen(false);
+                            updateParams({ busca: b.nome, ficha: b.id });
+                          }}
+                          className={`flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left transition-colors ${
+                            highlighted
+                              ? "bg-[var(--accent-soft)]"
+                              : "hover:bg-[var(--surface)]"
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent-ink)]" />
+                            <div className="min-w-0">
+                              <div className="truncate text-xs font-semibold text-[var(--ink)]">
+                                {b.nome}
+                              </div>
+                              <div className="text-[10px] text-[var(--ink-muted)]">
+                                Zona {b.zona} · {formatInt(b.populacao)} hab.
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <span className="tabular-nums rounded-full border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--accent-ink)]">
+                              {formatMetricValue(b)}
+                            </span>
+                            <ArrowUpRight className="h-3 w-3 text-[var(--ink-muted)]" />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Zonas */}
@@ -1016,7 +1281,7 @@ export function BairrosModule() {
                           {formatDecimal(z.indice_urbano, 1)}
                         </div>
                         <div className="text-[11px] text-[var(--ink-muted)]">
-                          Índice / 100
+                          Qualidade / 100
                         </div>
                       </div>
                       <div className="text-right">
@@ -1483,7 +1748,7 @@ export function BairrosModule() {
                     hab.
                   </span>
                   <span>
-                    Índice:{" "}
+                    Qualidade de Vida:{" "}
                     <strong className="tabular-nums font-mono text-[var(--accent-ink)]">
                       {formatDecimal(bairroA.indice_urbano, 1)}/100
                     </strong>
@@ -1506,7 +1771,7 @@ export function BairrosModule() {
                     hab.
                   </span>
                   <span>
-                    Índice:{" "}
+                    Qualidade de Vida:{" "}
                     <strong className="tabular-nums font-mono text-[var(--ink)]">
                       {formatDecimal(bairroB.indice_urbano, 1)}/100
                     </strong>
@@ -1695,7 +1960,7 @@ export function BairrosModule() {
 
                     <div className="shrink-0 rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-3.5 py-2.5 text-center">
                       <div className="font-mono text-[10px] font-semibold tracking-wider text-[var(--accent-ink)] uppercase">
-                        Índice
+                        Qualidade
                       </div>
                       <div className="font-display tabular-nums mt-0.5 text-3xl font-bold leading-none text-[var(--accent-ink)]">
                         {formatDecimal(wrappedBairro.indice_urbano, 1)}
@@ -1726,7 +1991,7 @@ export function BairrosModule() {
                       <div className="rounded-xl border border-amber-500/25 bg-amber-500/8 px-3 py-2">
                         <div className="flex items-center gap-1 font-mono text-[10px] font-semibold tracking-wide text-amber-700 uppercase dark:text-amber-400">
                           <AlertTriangle className="h-3 w-3" />
-                          <span>Maior gargalo</span>
+                          <span>{wrappedVerdict.gargaloLabel}</span>
                         </div>
                         <div className="mt-0.5 truncate font-semibold text-[var(--ink)]">
                           {wrappedVerdict.maiorGargalo.label}
@@ -1867,7 +2132,7 @@ export function BairrosModule() {
                       População
                     </th>
                     <th className="px-3 py-2.5 text-right font-medium">
-                      Índice
+                      Qualidade
                     </th>
                     <th className="px-3 py-2.5 text-right font-medium">
                       Árvores
@@ -2047,7 +2312,7 @@ export function BairrosModule() {
       <MethodologyBox
         points={[
           "Os dados de população (Tabela 9923), domicílios (Tabela 9922) e Pesquisa Urbanística do Entorno (Tabela 10171, somando variáveis 13544 + 13545 para 100% de cobertura urbana) vêm diretamente da API oficial do IBGE (Censo 2022).",
-          "O Índice Urbano THE (0 a 100) é a média simples de 6 indicadores percentuais do entorno: arborização, iluminação pública, pavimentação, calçada, rampa para cadeirante e bueiro.",
+          "A nota de Qualidade de Vida (0 a 100) combina 4 pilares de peso igual (25% cada): Saneamento & Educação (água, esgoto na rede, lixo e alfabetização 15+), Infraestrutura (asfalto, iluminação e bueiros), Caminhabilidade (calçada, calçada livre de obstáculos e rampas) e Clima & Verde (arborização, sombra densa 5+ e conforto térmico Landsat 9).",
           "Os 123 polígonos oficiais foram extraídos do GeoPackage PI_bairros_CD2022.gpkg publicado pelo IBGE.",
         ]}
         limitations="A Pesquisa Urbanística do Entorno observa a existência do equipamento na face da quadra durante a coleta do Censo 2022, não a conservação atual. A diferença entre a soma dos 123 bairros urbanos e os 866.300 habitantes do município corresponde à zona rural de Teresina."
@@ -2135,7 +2400,7 @@ export function BairrosModule() {
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
                       <span className="truncate text-[var(--ink)]">
                         <strong className="text-amber-700 dark:text-amber-400">
-                          Maior gargalo:
+                          {activeFichaVerdict.gargaloLabel}:
                         </strong>{" "}
                         {activeFichaVerdict.maiorGargalo.label}
                       </span>
@@ -2156,7 +2421,7 @@ export function BairrosModule() {
             <div className="grid grid-cols-3 gap-2.5">
               <KpiCard
                 compact
-                label="Índice Urbano"
+                label="Qualidade de Vida"
                 value={formatDecimal(activeFicha.indice_urbano, 1)}
                 sublabel={`#${activeFicha.rank_indice_geral ?? "—"} de 123`}
                 accent="cobalt"
@@ -2180,11 +2445,54 @@ export function BairrosModule() {
               />
             </div>
 
+            {/* 4 Pilares da Qualidade de Vida */}
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--ink)]">
+                  Os 4 pilares da Qualidade de Vida
+                </span>
+                <span className="font-mono text-[10px] text-[var(--ink-muted)]">
+                  Peso igual (25% cada)
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {[
+                  ["Saneamento & Educação", activeFicha.pilar_saneamento, censo.municipio.pilar_saneamento],
+                  ["Infraestrutura da Rua", activeFicha.pilar_infra, censo.municipio.pilar_infra],
+                  ["Caminhabilidade", activeFicha.pilar_caminhabilidade, censo.municipio.pilar_caminhabilidade],
+                  ["Clima & Verde", activeFicha.pilar_clima_verde, censo.municipio.pilar_clima_verde],
+                ].map(([lbl, val, avg]) => (
+                  <div
+                    key={String(lbl)}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5"
+                  >
+                    <div className="text-[10px] text-[var(--ink-muted)]">
+                      {String(lbl)}
+                    </div>
+                    <div className="mt-1 flex items-baseline justify-between gap-1">
+                      <strong className="font-display tabular-nums text-base font-bold text-[var(--ink)]">
+                        {formatDecimal(val as number | null | undefined, 1)}
+                      </strong>
+                      <span className="tabular-nums font-mono text-[10px] text-[var(--ink-muted)]">
+                        THE {formatDecimal(avg as number | null | undefined, 1)}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--accent)]"
+                        style={{ width: `${Math.min(100, Number(val ?? 0))}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
               <div className="p-4">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[var(--ink)]">
-                    Todos os 10 indicadores vs. média de Teresina
+                    Todos os 14 indicadores vs. média de Teresina
                   </span>
                   <span className="font-mono text-[11px] text-[var(--ink-muted)]">
                     Censo 2022
@@ -2193,6 +2501,34 @@ export function BairrosModule() {
 
                 <div className="space-y-3">
                   {[
+                    {
+                      key: "esgoto_rede_pct",
+                      label: "Esgoto ligado à rede geral",
+                      val: activeFicha.esgoto_rede_pct ?? null,
+                      abs: activeFicha.esgoto_rede_abs ?? 0,
+                      avg: censo.municipio.esgoto_rede_pct ?? null,
+                    },
+                    {
+                      key: "agua_rede_pct",
+                      label: "Água encanada (rede geral)",
+                      val: activeFicha.agua_rede_pct ?? null,
+                      abs: activeFicha.agua_rede_abs ?? 0,
+                      avg: censo.municipio.agua_rede_pct ?? null,
+                    },
+                    {
+                      key: "lixo_coletado_pct",
+                      label: "Coleta regular de lixo",
+                      val: activeFicha.lixo_coletado_pct ?? null,
+                      abs: activeFicha.lixo_coletado_abs ?? 0,
+                      avg: censo.municipio.lixo_coletado_pct ?? null,
+                    },
+                    {
+                      key: "alfabetizacao_pct",
+                      label: "Alfabetização (15 anos ou mais)",
+                      val: activeFicha.alfabetizacao_pct ?? null,
+                      abs: 0,
+                      avg: censo.municipio.alfabetizacao_pct ?? null,
+                    },
                     {
                       key: "arborizacao_pct",
                       label: "Arborização (com árvores)",

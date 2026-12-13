@@ -18,17 +18,92 @@ const OPEN_METEO_URL = "https://open-meteo.com/en/docs";
 export const METRIC_DOCS: Record<string, MetricDoc> = {
   indice_urbano: {
     id: "indice_urbano",
-    title: "Índice Urbano (0–100)",
+    title: "Qualidade de Vida (0–100)",
     shortDefinition:
-      "Nota sintética de 0 a 100 que resume a oferta básica de infraestrutura na rua em frente aos domicílios de cada bairro.",
+      "Nota sintética de 0 a 100 que mede a qualidade de vida urbana de cada bairro em 4 pilares de peso igual (25% cada): Saneamento & Educação, Infraestrutura da Rua, Caminhabilidade e Clima & Verde.",
     formula:
-      "(arborização + iluminação + via pavimentada + calçada + rampa para cadeirante + bueiro) ÷ 6",
-    source: "Teresinapédia sobre IBGE Censo Demográfico 2022",
-    tableCode: "Tabela 10171 (vars. 13544 + 13545, class. 3[59998] e 14)",
+      "(Saneamento & Educação + Infraestrutura + Caminhabilidade + Clima & Verde) ÷ 4",
+    source: "Teresinapédia sobre IBGE Censo 2022 (Domicílios, Alfabetização e Entorno) + Satélite Landsat 9",
+    tableCode: "Agregados por Bairro Censo 2022 (Domicílio 2 + Alfabetização) + Tabela 10171 + Landsat 9 ST_B10",
     whatCounts:
-      "Média aritmética simples dos 6 pilares de entorno urbano medidos pelo IBGE em 263.747 domicílios particulares permanentes ocupados de Teresina (somando áreas dentro e fora de favelas/comunidades urbanas).",
+      "1) Saneamento & Educação: água encanada, esgoto na rede, coleta de lixo e alfabetização (15+). 2) Infraestrutura: asfalto, iluminação e bueiros. 3) Caminhabilidade: calçada, calçada livre de obstáculos e rampas. 4) Clima & Verde: arborização, sombra densa (5+ árvores) e conforto térmico real por satélite.",
     limitations:
-      "Os 6 pilares têm peso igual; itens de baixa cobertura municipal (rampa e bueiro) puxam a nota geral para baixo mesmo em bairros com 99% de asfalto e luz. Não avalia conservação, segurança ou transporte.",
+      "Combina indicadores oficiais do Censo 2022 e passagem térmica limpa do Landsat 9 (10/09/2025); ainda não inclui renda domiciliar ou indicadores de segurança pública por bairro.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  esgoto_rede_pct: {
+    id: "esgoto_rede_pct",
+    title: "Esgoto ligado à rede geral (%)",
+    shortDefinition:
+      "Percentual de domicílios ocupados com esgotamento sanitário ligado à rede geral, rede pluvial ou fossa ligada à rede.",
+    formula: "(V00309 + V00310) ÷ domicílios ocupados × 100",
+    source: "IBGE — Censo Demográfico 2022 (Agregados por Bairro)",
+    tableCode: "Domicílios Parte 2 · Variáveis V00309 + V00310",
+    whatCounts:
+      "Domicílios atendidos efetivamente por rede coletora pública de esgoto. Com média de 41,1% em Teresina, é um dos maiores indicadores de desigualdade entre bairros.",
+    limitations:
+      "Não soma fossas sépticas não ligadas à rede nem fossas rudimentares.",
+    sourceUrl: "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Bairro_csv/",
+  },
+
+  agua_rede_pct: {
+    id: "agua_rede_pct",
+    title: "Água encanada · Rede geral (%)",
+    shortDefinition:
+      "Percentual de domicílios particulares permanentes ocupados abastecidos principalmente pela rede geral de distribuição de água.",
+    formula: "V00111 ÷ domicílios ocupados × 100",
+    source: "IBGE — Censo Demográfico 2022 (Agregados por Bairro)",
+    tableCode: "Domicílios Parte 2 · Variável V00111",
+    whatCounts:
+      "Domicílios cuja fonte principal de abastecimento é a rede pública geral de água.",
+    limitations:
+      "Mede conexão à rede, mas não capta intermitência ou faltas pontuais de água.",
+    sourceUrl: "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Bairro_csv/",
+  },
+
+  lixo_coletado_pct: {
+    id: "lixo_coletado_pct",
+    title: "Coleta regular de lixo (%)",
+    shortDefinition:
+      "Percentual de domicílios cujo lixo é coletado diretamente no imóvel ou em caçamba de serviço de limpeza.",
+    formula: "(V00397 + V00398) ÷ domicílios ocupados × 100",
+    source: "IBGE — Censo Demográfico 2022 (Agregados por Bairro)",
+    tableCode: "Domicílios Parte 2 · Variáveis V00397 + V00398",
+    whatCounts:
+      "Domicílios atendidos por coleta regular pública ou contratada.",
+    limitations:
+      "Não mede frequência semanal da coleta nem coleta seletiva.",
+    sourceUrl: "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Bairro_csv/",
+  },
+
+  alfabetizacao_pct: {
+    id: "alfabetizacao_pct",
+    title: "Taxa de Alfabetização — 15 anos ou mais (%)",
+    shortDefinition:
+      "Percentual de moradores com 15 anos ou mais que declararam saber ler e escrever no Censo 2022.",
+    formula: "V00900 ÷ (V00900 + V00901) × 100",
+    source: "IBGE — Censo Demográfico 2022 (Agregados por Bairro · Alfabetização)",
+    tableCode: "Alfabetização · V00900 (sabe ler/escrever) e V00901 (não sabe)",
+    whatCounts:
+      "População residente de 15 anos ou mais capaz de ler e escrever pelo menos um bilhete simples.",
+    limitations:
+      "Não mede escolaridade completa; em bairros muito pequenos o dado pode ser suprimido por sigilo estatístico do IBGE.",
+    sourceUrl: "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Bairro_csv/",
+  },
+
+  calcada_livre_pct: {
+    id: "calcada_livre_pct",
+    title: "Calçada livre de obstáculos (%)",
+    shortDefinition:
+      "Percentual de domicílios cuja face de quadra NÃO apresenta obstáculos na calçada (degraus, postes no meio, buracos ou barreiras).",
+    formula: "100% − obstaculo_calcada_pct (IBGE Tabela 10171 · cat. 72270)",
+    source: "IBGE — Censo Demográfico 2022 (Entorno dos Domicílios)",
+    tableCode: "Tabela 10171 · inverso da categoria 72270",
+    whatCounts:
+      "Mede a caminhabilidade real do passeio — diferenciando bairros com calçada utilizável daqueles tomados por barreiras.",
+    limitations:
+      "Baseado na observação visual do recenseador em 2022 na face da quadra.",
     sourceUrl: IBGE_10171_URL,
   },
 

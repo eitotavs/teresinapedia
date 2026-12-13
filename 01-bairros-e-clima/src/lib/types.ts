@@ -55,6 +55,21 @@ export interface BairroRecord {
   temp_superficie_c?: number | null;
   temp_superficie_p90_c?: number | null;
   delta_ilha_calor_c?: number | null;
+  agua_rede_abs?: number;
+  agua_rede_pct?: number | null;
+  esgoto_rede_abs?: number;
+  esgoto_rede_pct?: number | null;
+  esgoto_adequado_pct?: number | null;
+  lixo_coletado_abs?: number;
+  lixo_coletado_pct?: number | null;
+  alfabetizacao_pct?: number | null;
+  calcada_livre_pct?: number | null;
+  conforto_termico_score?: number | null;
+  pilar_saneamento?: number | null;
+  pilar_infra?: number | null;
+  pilar_caminhabilidade?: number | null;
+  pilar_clima_verde?: number | null;
+  qualidade_vida?: number | null;
 }
 
 export interface ZonaSummary {
@@ -76,7 +91,12 @@ export interface ZonaSummary {
   bueiro_abs: number;
   bueiro_pct: number | null;
   indice_urbano?: number | null;
+  qualidade_vida?: number | null;
   temp_superficie_c?: number | null;
+  agua_rede_pct?: number | null;
+  esgoto_rede_pct?: number | null;
+  lixo_coletado_pct?: number | null;
+  alfabetizacao_pct?: number | null;
 }
 
 export interface IbgeCensoDataset {
@@ -103,8 +123,20 @@ export interface IbgeCensoDataset {
     ponto_onibus_pct: number | null;
     ciclovia_pct: number | null;
     indice_urbano?: number | null;
+    qualidade_vida?: number | null;
     temp_superficie_c?: number | null;
     temp_superficie_data?: string | null;
+    agua_rede_pct?: number | null;
+    esgoto_rede_pct?: number | null;
+    esgoto_adequado_pct?: number | null;
+    lixo_coletado_pct?: number | null;
+    alfabetizacao_pct?: number | null;
+    calcada_livre_pct?: number | null;
+    conforto_termico_score?: number | null;
+    pilar_saneamento?: number | null;
+    pilar_infra?: number | null;
+    pilar_caminhabilidade?: number | null;
+    pilar_clima_verde?: number | null;
   };
   zonas: ZonaSummary[];
   bairros: BairroRecord[];

@@ -9,6 +9,11 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 
 export type BairroMetricKey =
   | "indice_urbano"
+  | "esgoto_rede_pct"
+  | "agua_rede_pct"
+  | "lixo_coletado_pct"
+  | "alfabetizacao_pct"
+  | "calcada_livre_pct"
   | "temp_superficie_c"
   | "arborizacao_pct"
   | "arborizacao_5plus_pct"
@@ -121,19 +126,14 @@ function computeZoneValue(items: BairroRecord[], metricKey: BairroMetricKey): nu
   if (totalEntorno <= 0) return null;
 
   if (metricKey === "indice_urbano") {
-    const sixAbsFields: (keyof BairroRecord)[] = [
-      "arborizacao_abs",
-      "iluminacao_abs",
-      "asfalto_abs",
-      "calcada_abs",
-      "rampa_abs",
-      "bueiro_abs",
-    ];
-    const sumPct = sixAbsFields.reduce((acc, field) => {
-      const total = items.reduce((s, b) => s + Number(b[field] ?? 0), 0);
-      return acc + (total / totalEntorno) * 100;
-    }, 0);
-    return Number((sumPct / 6).toFixed(1));
+    const weighted = items.filter((b) => typeof b.indice_urbano === "number");
+    if (!weighted.length) return null;
+    const wSum = weighted.reduce(
+      (acc, b) => acc + Number(b.indice_urbano) * Math.max(1, b.populacao),
+      0
+    );
+    const wTot = weighted.reduce((acc, b) => acc + Math.max(1, b.populacao), 0);
+    return Number((wSum / wTot).toFixed(1));
   }
 
   const absField = ABS_FIELD_BY_METRIC[metricKey];

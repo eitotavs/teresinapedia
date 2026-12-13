@@ -2,7 +2,7 @@
   "project": "Teresinapédia (THE em Dados)",
   "municipality": "Teresina - PI",
   "ibge_code": "2211001",
-  "updated_at": "2026-12-13T06:24:52Z",
+  "updated_at": "2026-12-13T06:53:43Z",
   "datasets": {
     "ibge_censo_2022": {
       "title": "IBGE Censo 2022 — Bairros e Entorno dos Domicílios",
@@ -37,6 +37,17 @@
       ],
       "notes": "Temperatura de superfície real de 122 bairros na passagem limpa (0% nuvem) de 10/09/2025: de 38.8°C a 51.4°C (mediana 45.9°C).",
       "updated_at": "2026-12-13T06:24:52Z"
+    },
+    "ibge_qualidade_vida": {
+      "title": "Qualidade de Vida (4 Pilares: Saneamento, Infra, Caminhabilidade e Clima)",
+      "source": "IBGE Censo 2022 (Domicílios + Alfabetização + Entorno) + NASA/USGS Landsat 9",
+      "status": "real",
+      "records": 123,
+      "files": [
+        "public/data/ibge_censo_2022.json"
+      ],
+      "notes": "Qualidade de Vida média de Teresina: 58.7/100 | Água rede: 97.48% | Esgoto rede: 41.09% | Lixo: 98.65% | Alfabetização 15+: 93.62%.",
+      "updated_at": "2026-12-13T06:53:43Z"
     }
   }
 }

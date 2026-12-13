@@ -34,9 +34,15 @@ interface QuickMetric {
 const HOME_METRICS: QuickMetric[] = [
   {
     key: "indice_urbano",
-    label: "Índice Urbano",
-    shortLabel: "Índice Urbano",
+    label: "Qualidade de Vida",
+    shortLabel: "Qualidade de Vida",
     getSummary: (m) => `${formatDecimal(m.indice_urbano, 1)} / 100 em Teresina`,
+  },
+  {
+    key: "esgoto_rede_pct",
+    label: "Esgoto na rede",
+    shortLabel: "Esgoto",
+    getSummary: (m) => `${formatPct(m.esgoto_rede_pct, 1)} dos domicílios`,
   },
   {
     key: "temp_superficie_c",
@@ -52,12 +58,6 @@ const HOME_METRICS: QuickMetric[] = [
     label: "Arborização",
     shortLabel: "Arborização",
     getSummary: (m) => `${formatPct(m.arborizacao_pct, 1)} dos domicílios`,
-  },
-  {
-    key: "bueiro_pct",
-    label: "Bueiro / drenagem",
-    shortLabel: "Bueiros",
-    getSummary: (m) => `${formatPct(m.bueiro_pct, 1)} dos domicílios`,
   },
 ];
 
@@ -146,7 +146,7 @@ export function HomeInteractiveMap({
           href={`/bairros?metrica=${activeMetric.key}`}
           className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-ink)] transition-colors hover:underline"
         >
-          <span>Explorar 13 indicadores</span>
+          <span>Explorar 18 indicadores</span>
           <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       </div>

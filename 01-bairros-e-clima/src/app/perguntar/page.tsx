@@ -19,7 +19,7 @@ const SUGGESTIONS = [
   "Quais bairros sofrem mais com déficit de sombra no B-R-O Bró?",
   "Onde há mais risco de alagamento (asfalto sem bueiro) em Teresina?",
   "Quais bairros têm calçada ilusória (obstáculos e pouca rampa)?",
-  "Como está o bairro Jóquei no Índice Urbano e no Censo 2022?",
+  "Como está o bairro Jóquei em Qualidade de Vida, esgoto e arborização?",
   "Como está o B-R-O Bró e a dengue em Teresina?",
 ];
 
