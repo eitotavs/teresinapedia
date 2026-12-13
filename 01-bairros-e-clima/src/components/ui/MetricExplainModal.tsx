@@ -82,7 +82,7 @@ export function MetricExplainTrigger({
               aria-modal="true"
               aria-labelledby={`metric-doc-title-${doc.id}`}
               onClick={(e) => e.stopPropagation()}
-              className="relative flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink)] shadow-2xl"
+              className="relative flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] text-[var(--ink)] shadow-2xl backdrop-blur-xl"
             >
               {/* Cabeçalho */}
               <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-4">

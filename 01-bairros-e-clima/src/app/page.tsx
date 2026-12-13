@@ -7,6 +7,7 @@ import { Header } from "@/components/layout/Header";
 import { FloatingDock } from "@/components/layout/FloatingDock";
 import { BairroQuickSearch } from "@/components/home/BairroQuickSearch";
 import { HomeInteractiveMap } from "@/components/home/HomeInteractiveMap";
+import { PonteEstaiadaBg } from "@/components/home/PonteEstaiadaBg";
 import { CornerCard } from "@/components/ui/CornerCard";
 import { MetricIcon } from "@/components/ui/MetricIcons";
 import { ACTIVE_SOURCES } from "@/lib/catalog";
@@ -45,10 +46,13 @@ export default function HomePage() {
   }));
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-[var(--bg)] text-[var(--ink)]">
-      <Header />
+    <div className="atlas-mesh-bg relative flex min-h-screen flex-col justify-between text-[var(--ink)]">
+      <PonteEstaiadaBg />
 
-      <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-10 px-4 py-8 sm:px-6 lg:py-12">
+      <div className="relative z-10 flex min-h-screen flex-col justify-between">
+        <Header />
+
+        <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-10 px-4 py-8 sm:px-6 lg:py-12">
         {/* Hero Editorial + Mapa Interativo de Teresina */}
         <section className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
           <CornerCard
@@ -79,7 +83,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="[&_input]:bg-[var(--bg)]">
+            <div className="[&_input]:bg-[var(--glass-inner)]">
               <BairroQuickSearch bairros={searchItems} />
             </div>
 
@@ -121,7 +125,7 @@ export default function HomePage() {
         {/* Faixa limpa de 3 números oficiais */}
         <section
           aria-label="Resumo da capital"
-          className="grid divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+          className="grid divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--glass-highlight)] backdrop-blur-md sm:grid-cols-3 sm:divide-x sm:divide-y-0"
         >
           <div className="p-5">
             <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
@@ -144,15 +148,8 @@ export default function HomePage() {
               />
               <span>IQV-THE v1.0 · Qualidade de Vida</span>
             </div>
-            <div className="mt-2 flex flex-wrap items-baseline gap-2">
-              <div className="kpi-value text-[var(--ink)]">
-                {ibge ? `${formatDecimal(ibge.municipio.indice_urbano, 1)}/100` : "51,6/100"}
-              </div>
-              {ibge?.municipio.iqv_faixa && (
-                <span className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--ink-secondary)]">
-                  {ibge.municipio.iqv_faixa}
-                </span>
-              )}
+            <div className="kpi-value mt-2 text-[var(--ink)]">
+              {ibge ? `${formatDecimal(ibge.municipio.indice_urbano, 1)}/100` : "51,6/100"}
             </div>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
               {ibge?.municipio.bairros_elegiveis_count ?? 121} bairros elegíveis · Esgoto rede{" "}
@@ -192,7 +189,7 @@ export default function HomePage() {
         >
           <Link
             href="/bairros?aba=analises"
-            className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent)]"
+            className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--glass-highlight)] backdrop-blur-md transition-colors hover:border-[var(--accent)]"
           >
             <div>
               <div className="flex items-center justify-between">
@@ -213,7 +210,7 @@ export default function HomePage() {
 
           <Link
             href="/clima"
-            className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent)]"
+            className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--glass-highlight)] backdrop-blur-md transition-colors hover:border-[var(--accent)]"
           >
             <div>
               <div className="flex items-center justify-between">
@@ -234,7 +231,7 @@ export default function HomePage() {
 
           <Link
             href="/perguntar"
-            className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent)]"
+            className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--glass-highlight)] backdrop-blur-md transition-colors hover:border-[var(--accent)]"
           >
             <div>
               <div className="flex items-center justify-between">
@@ -325,6 +322,7 @@ export default function HomePage() {
       </footer>
 
       <FloatingDock />
+      </div>
     </div>
   );
 }

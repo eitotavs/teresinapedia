@@ -109,7 +109,7 @@ function buildGroundedContext(
       const iqvText =
         b.iqv_elegivel === false
           ? `fora do ranking IQV-THE v1.0 (${b.iqv_motivo_inelegivel ?? "amostra insuficiente"})`
-          : `#${b.rank_indice_geral ?? "—"} de ${eligibleTotal} elegíveis no IQV-THE v1.0: **${formatDecimal(b.indice_urbano, 1)}/100** (${b.iqv_faixa ?? "—"}${b.iqv_cobertura_parcial ? ", clima parcial" : ""})`;
+          : `#${b.rank_indice_geral ?? "—"} de ${eligibleTotal} elegíveis no IQV-THE v1.0: **${formatDecimal(b.indice_urbano, 1)}/100**${b.iqv_cobertura_parcial ? " (clima parcial)" : ""}`;
       lines.push(
         `• **${b.nome}** (Zona ${b.zona}, ${iqvText}): **${formatInt(b.populacao)} moradores** em ${formatInt(b.domicilios)} domicílios. Pilares: Saneamento **${formatDecimal(b.pilar_saneamento, 1)}**, Clima **${formatDecimal(b.pilar_clima_verde, 1)}**, Acessibilidade **${formatDecimal(b.pilar_caminhabilidade, 1)}**, Infra **${formatDecimal(b.pilar_infra, 1)}**, Educação **${formatDecimal(b.pilar_educacao, 1)}**. Indicadores-chave: esgoto na rede **${formatPct(b.esgoto_rede_pct, 1)}**, água **${formatPct(b.agua_rede_pct, 1)}**, alfabetização 15+ **${formatPct(b.alfabetizacao_pct, 1)}**, arborização **${formatPct(b.arborizacao_pct, 1)}**, rampa **${formatPct(b.rampa_pct, 1)}**, bueiro **${formatPct(b.bueiro_pct, 1)}**${b.temp_superficie_c != null ? `, calor de superfície (Landsat 9) **${formatDecimal(b.temp_superficie_c, 1)}°C**` : ""}.`
       );
@@ -340,7 +340,7 @@ function buildGroundedContext(
           .join(", ")}.`
       );
       lines.push(
-        `• **Média oficial de Teresina**: IQV-THE v1.0 **${formatDecimal(ibge.municipio.indice_urbano, 1)}/100** (${ibge.municipio.iqv_faixa ?? "Médio-Baixo"}) · ${formatInt(ibge.municipio.populacao)} hab. · Esgoto rede ${formatPct(ibge.municipio.esgoto_rede_pct, 1)} · Arborização ${formatPct(ibge.municipio.arborizacao_pct, 1)} · Rampa ${formatPct(ibge.municipio.rampa_pct, 1)}.`
+        `• **Média oficial de Teresina**: IQV-THE v1.0 **${formatDecimal(ibge.municipio.indice_urbano, 1)}/100** · ${formatInt(ibge.municipio.populacao)} hab. · Esgoto rede ${formatPct(ibge.municipio.esgoto_rede_pct, 1)} · Arborização ${formatPct(ibge.municipio.arborizacao_pct, 1)} · Rampa ${formatPct(ibge.municipio.rampa_pct, 1)}.`
       );
     }
 

@@ -82,7 +82,7 @@ export function BairroQuickSearch({ bairros }: BairroQuickSearchProps) {
 
       {/* Sugestões instantâneas */}
       {focused && matches.length > 0 && (
-        <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] shadow-lg">
+        <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface-solid)] shadow-xl backdrop-blur-xl">
           {matches.map((b) => (
             <button
               key={b.id}

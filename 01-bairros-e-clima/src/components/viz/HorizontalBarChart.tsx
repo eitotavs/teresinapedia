@@ -19,72 +19,67 @@ interface HorizontalBarChartProps {
   onSelect?: (id: string) => void;
 }
 
+/**
+ * Gráfico de barras horizontais editorial (jornalismo de dados):
+ * - Rótulo nítido à esquerda
+ * - Barra retangular sólida e espessa sem trilho cinza de fundo
+ * - Valor tabular em negrito colado imediatamente na ponta da barra
+ */
 export function HorizontalBarChart({
   items,
   maxValue,
-  referenceLine,
-  referenceLabel,
   onSelect,
 }: HorizontalBarChartProps) {
-  const max =
-    maxValue ?? Math.max(...items.map((i) => i.value), referenceLine ?? 0, 1);
+  const positiveMax = Math.max(
+    ...items.map((i) => (Number.isFinite(i.value) ? Math.max(0, i.value) : 0)),
+    1
+  );
+  // Usa o máximo do recorte para dar contraste visual real entre as barras (estilo editorial),
+  // respeitando teto explícito apenas se for menor ou próximo
+  const scaleMax =
+    maxValue !== undefined && maxValue > 0 && positiveMax > maxValue * 0.85
+      ? maxValue
+      : positiveMax;
 
   return (
-    <div className="space-y-1.5">
-      {referenceLine !== undefined && referenceLabel && (
-        <div className="mb-2 flex items-center justify-end gap-2 text-[11px] text-[var(--ink-muted)]">
-          <span className="inline-block h-2.5 w-0.5 rounded-full bg-[var(--ink)]/50" />
-          <span>{referenceLabel}</span>
-        </div>
-      )}
-
-      {items.map((item, idx) => {
-        const pctWidth = Math.max(2, Math.min(100, (item.value / max) * 100));
-        const refPos =
-          referenceLine !== undefined
-            ? Math.max(0, Math.min(100, (referenceLine / max) * 100))
-            : null;
+    <div className="space-y-1">
+      {items.map((item) => {
+        const ratio = Math.max(0.04, Math.min(1, item.value / scaleMax));
+        // Reserva ~22% da coluna direita para o rótulo numérico colado à ponta da barra
+        const barPct = +(ratio * 76).toFixed(2);
 
         return (
           <button
             key={item.id}
             type="button"
             onClick={() => onSelect?.(item.id)}
-            className="group flex w-full cursor-pointer flex-col gap-1.5 rounded-xl border border-transparent px-2.5 py-2 text-left transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-elevated)]"
+            title={`${item.label}${item.sublabel ? ` (${item.sublabel})` : ""}: ${item.displayValue} — clique para abrir a ficha`}
+            className="group flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-[var(--surface-elevated)]"
           >
-            <div className="flex items-baseline justify-between gap-3">
-              <div className="flex min-w-0 items-baseline gap-2">
-                <span className="tabular-nums font-mono text-[11px] text-[var(--ink-muted)]">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
-                <span className="truncate text-sm font-medium text-[var(--ink)] group-hover:text-[var(--accent-ink)]">
-                  {item.label}
-                </span>
-                {item.sublabel && (
-                  <span className="hidden truncate text-[11px] text-[var(--ink-muted)] sm:inline">
-                    {item.sublabel}
-                  </span>
-                )}
-              </div>
-              <span className="tabular-nums shrink-0 font-mono text-xs font-semibold text-[var(--ink)]">
-                {item.displayValue}
+            {/* Coluna esquerda: Nome do bairro + zona compacta */}
+            <div className="w-[42%] shrink-0 truncate text-[13px] leading-tight">
+              <span className="font-bold text-[var(--ink)] transition-colors group-hover:text-[var(--accent-ink)]">
+                {item.label}
               </span>
+              {item.sublabel && (
+                <span className="ml-1 text-[11px] font-normal text-[var(--ink-muted)]">
+                  ({item.sublabel})
+                </span>
+              )}
             </div>
 
-            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-elevated)]">
+            {/* Coluna direita: Barra retangular grossa + número colado na ponta */}
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <div
-                className="h-full rounded-full transition-all duration-300"
+                className="h-[18px] shrink-0 rounded-[3px] transition-all duration-300 group-hover:brightness-110"
                 style={{
-                  width: `${pctWidth}%`,
+                  width: `${barPct}%`,
                   backgroundColor: item.accent ?? "var(--accent)",
                 }}
               />
-              {refPos !== null && (
-                <div
-                  className="pointer-events-none absolute top-0 bottom-0 w-[1.5px] bg-[var(--ink)]/55"
-                  style={{ left: `${refPos}%` }}
-                />
-              )}
+              <span className="tabular-nums shrink-0 font-mono text-xs font-bold text-[var(--ink)]">
+                {item.displayValue}
+              </span>
             </div>
           </button>
         );

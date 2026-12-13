@@ -360,7 +360,7 @@ export function TeresinaChoropleth({
   const hoverContrastFill = isThermal ? "#22D3EE" : "#F59E0B";
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)]">
+    <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--glass-inner)]">
       {/* Barra superior interna: Toggle Bairros / Zonas + Zoom */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2">
         <div
@@ -431,7 +431,7 @@ export function TeresinaChoropleth({
       {/* Área do mapa + HUD flutuante */}
       <div className="relative">
         {/* Selo editorial MAPA TERESINA no topo direito */}
-        <div className="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)]/90 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+        <div className="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-solid)] px-3 py-1.5 shadow-sm backdrop-blur-md">
           <span
             className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
             aria-hidden="true"
@@ -441,7 +441,7 @@ export function TeresinaChoropleth({
           </span>
         </div>
 
-        <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[248px] rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 px-3 py-2.5 shadow-sm backdrop-blur-sm">
+        <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[248px] rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] px-3 py-2.5 shadow-sm backdrop-blur-md">
           {activeMode === "bairros" && hoveredBairro ? (
             <>
               <div className="text-[11px] font-medium text-[var(--accent-ink)]">
@@ -462,14 +462,6 @@ export function TeresinaChoropleth({
                     : formatMetric(hoveredBairro[metricKey])}
                 </span>
               </div>
-              {metricKey === "indice_urbano" && hoveredBairro.iqv_faixa && (
-                <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[11px] text-[var(--ink-muted)]">
-                  <span>Faixa IQV-THE</span>
-                  <span className="font-medium text-[var(--ink-secondary)]">
-                    {hoveredBairro.iqv_faixa}
-                  </span>
-                </div>
-              )}
               {hoveredBairro.iqv_cobertura_parcial && (
                 <div className="mt-1 text-[10px] text-amber-600 dark:text-amber-400">
                   Clima parcial (sem pixel Landsat)

@@ -36,8 +36,7 @@ const HOME_METRICS: QuickMetric[] = [
     key: "indice_urbano",
     label: "Qualidade de Vida (IQV-THE v1.0)",
     shortLabel: "Qualidade de Vida",
-    getSummary: (m) =>
-      `${formatDecimal(m.indice_urbano, 1)} / 100${m.iqv_faixa ? ` · ${m.iqv_faixa}` : ""}`,
+    getSummary: (m) => `${formatDecimal(m.indice_urbano, 1)} / 100 em Teresina`,
   },
   {
     key: "esgoto_rede_pct",
@@ -75,7 +74,7 @@ export function HomeInteractiveMap({
     HOME_METRICS.find((m) => m.key === metricKey) ?? HOME_METRICS[0];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--glass-highlight)] backdrop-blur-md">
       {/* Cabeçalho compacto + 4 pílulas de métrica */}
       <div className="flex flex-col gap-3 border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

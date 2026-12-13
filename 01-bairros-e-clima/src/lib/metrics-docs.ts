@@ -20,7 +20,7 @@ export const METRIC_DOCS: Record<string, MetricDoc> = {
     id: "indice_urbano",
     title: "IQV-THE v1.0 — Qualidade de Vida de Teresina (0–100 · 5 Pilares)",
     shortDefinition:
-      "Índice territorializado construído pelo protocolo OCDE/JRC (2008) com 16 indicadores reais e não-redundantes em 5 pilares independentes: Saneamento & Saúde Ambiental (30%), Clima B-R-O Bró (25%), Acessibilidade (15%), Infra & Mobilidade (15%) e Educação (15%). Faixas: Alto (≥ 65), Médio-Alto (55–64,9), Médio-Baixo (45–54,9) e Crítico (< 45).",
+      "Nota numérica de 0 a 100 construída pelo protocolo OCDE/JRC (2008) com 16 indicadores reais e não-redundantes em 5 pilares independentes: Saneamento & Saúde Ambiental (30%), Clima B-R-O Bró (25%), Acessibilidade (15%), Infra & Mobilidade (15%) e Educação (15%).",
     formula:
       "Intra-pilar: média aritmética ponderada com balizas fixas (goalposts: esgoto 0,65×rede+0,35×adequado; LST 38–52 °C inv.; moradores 2,5–4,5 inv.; ônibus 0–25%; ciclovia 0–15%; alfabetização 75–100%). Inter-pilares: média geométrica ponderada P1^0,30 × P2^0,25 × P3^0,15 × P4^0,15 × P5^0,15 (piso ε = 1,0).",
     source: "IBGE Censo 2022 (Domicílios, Alfabetização, Entorno 10171) + NASA/USGS Landsat 9",

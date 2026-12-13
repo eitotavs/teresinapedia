@@ -23,16 +23,19 @@
 :root {
   color-scheme: light;
   --bg: #F4EFE6;
-  --surface: #FAF7F1;
-  --surface-elevated: #ECE5D8;
-  --border: #DDD4C3;
-  --border-strong: #C7B9A2;
+  --surface: rgba(250, 247, 241, 0.56);
+  --surface-solid: rgba(250, 247, 241, 0.96);
+  --surface-elevated: rgba(236, 229, 216, 0.66);
+  --glass-inner: rgba(244, 239, 230, 0.48);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --border: rgba(17, 24, 39, 0.13);
+  --border-strong: rgba(17, 24, 39, 0.22);
   --ink: #111827;
   --ink-secondary: #263042;
   --ink-muted: #475569;
   --accent: #2563EB;
   --accent-hover: #1D4ED8;
-  --accent-soft: rgba(37, 99, 235, 0.11);
+  --accent-soft: rgba(37, 99, 235, 0.13);
   --accent-ink: #1D4ED8;
   --chart-grid: rgba(17, 24, 39, 0.08);
   --overlay: rgba(17, 24, 39, 0.48);
@@ -41,16 +44,19 @@
 .dark {
   color-scheme: dark;
   --bg: #09090B;
-  --surface: #111113;
-  --surface-elevated: #18181B;
-  --border: #26262C;
-  --border-strong: #383842;
+  --surface: rgba(17, 17, 21, 0.50);
+  --surface-solid: rgba(17, 17, 21, 0.95);
+  --surface-elevated: rgba(28, 28, 35, 0.66);
+  --glass-inner: rgba(9, 9, 13, 0.44);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
   --ink: #FFFFFF;
   --ink-secondary: #E4E4E7;
   --ink-muted: #C4C4CC;
   --accent: #3B82F6;
   --accent-hover: #2563EB;
-  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-soft: rgba(59, 130, 246, 0.18);
   --accent-ink: #60A5FA;
   --chart-grid: rgba(255, 255, 255, 0.10);
   --overlay: rgba(0, 0, 0, 0.74);
@@ -76,10 +82,26 @@ body {
   outline-offset: 2px;
 }
 
-/* Superfície base neutra (sem lavagem azul) */
-.cobalt-ambient {
+/* Superfície base com Mesh Estático B — Cobalto + Solar (subpáginas e base da Home) */
+.cobalt-ambient,
+.atlas-mesh-bg {
   background-color: var(--bg);
+  background-image:
+    radial-gradient(52% 58% at 14% 12%, rgba(37, 99, 235, 0.14), transparent 72%),
+    radial-gradient(46% 54% at 88% 14%, rgba(245, 158, 11, 0.16), transparent 70%),
+    radial-gradient(48% 50% at 55% 96%, rgba(234, 88, 12, 0.07), transparent 74%);
+  background-attachment: fixed;
   color: var(--ink);
+}
+
+.dark .cobalt-ambient,
+.dark .atlas-mesh-bg {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(52% 58% at 14% 12%, rgba(37, 99, 235, 0.24), transparent 72%),
+    radial-gradient(46% 54% at 88% 14%, rgba(245, 158, 11, 0.18), transparent 70%),
+    radial-gradient(48% 50% at 55% 96%, rgba(30, 64, 175, 0.14), transparent 74%);
+  background-attachment: fixed;
 }
 
 /* Tipografia editorial e de dados */
@@ -117,10 +139,13 @@ body {
   text-underline-offset: 3px;
 }
 
-/* Card minimalista neutro com borda 1px precisa */
+/* Card translúcido 50% com vidro fosco e borda 1px precisa */
 .atlas-card {
   position: relative;
   background-color: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--glass-highlight);
   border: 1px solid var(--border);
   border-radius: 16px;
 }

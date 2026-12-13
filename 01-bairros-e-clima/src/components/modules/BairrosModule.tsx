@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
@@ -16,7 +15,6 @@ import {
 import type {
   BairroRecord,
   IbgeCensoDataset,
-  IqvFaixa,
   TeresinaGeoDataset,
 } from "@/lib/types";
 import {
@@ -257,29 +255,6 @@ function normalizeSearch(s: string): string {
     .toLowerCase();
 }
 
-function classifyIqvFaixa(score: number | null | undefined): IqvFaixa | null {
-  if (typeof score !== "number" || Number.isNaN(score)) return null;
-  if (score >= 65) return "Alto";
-  if (score >= 55) return "Médio-Alto";
-  if (score >= 45) return "Médio-Baixo";
-  return "Crítico";
-}
-
-function getFaixaBadgeClass(faixa: IqvFaixa | null | undefined): string {
-  switch (faixa) {
-    case "Alto":
-      return "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
-    case "Médio-Alto":
-      return "border-[var(--accent)]/35 bg-[var(--accent-soft)] text-[var(--accent-ink)]";
-    case "Médio-Baixo":
-      return "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400";
-    case "Crítico":
-      return "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400";
-    default:
-      return "border-[var(--border)] bg-[var(--bg)] text-[var(--ink-muted)]";
-  }
-}
-
 const VALID_TABS = new Set([
   "mapa",
   "zonas",
@@ -421,9 +396,11 @@ export function BairrosModule() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
   const [exportingWrapped, setExportingWrapped] = useState(false);
+  const [exportingRanking, setExportingRanking] = useState(false);
 
   const pageRef = useRef<HTMLDivElement>(null);
   const mapCardRef = useRef<HTMLDivElement>(null);
+  const rankingCardRef = useRef<HTMLDivElement>(null);
   const zonasCardRef = useRef<HTMLDivElement>(null);
   const compCardRef = useRef<HTMLDivElement>(null);
   const wrappedCardRef = useRef<HTMLDivElement>(null);
@@ -803,7 +780,6 @@ export function BairrosModule() {
         populacao_2022: b.populacao,
         domicilios: b.domicilios,
         iqv_the_v1: b.indice_urbano ?? "",
-        iqv_faixa: b.iqv_faixa ?? "",
         iqv_elegivel: b.iqv_elegivel === false ? "nao" : "sim",
         iqv_cobertura_parcial: b.iqv_cobertura_parcial ? "sim" : "nao",
         p1_saneamento: b.pilar_saneamento ?? "",
@@ -893,9 +869,6 @@ export function BairrosModule() {
       : null;
 
   const eligibleTotalCount = censo.municipio.bairros_elegiveis_count ?? 121;
-  const activeRecorteFaixa = metricCfg.isScore
-    ? classifyIqvFaixa(avgRecortePct ?? municipioAvg)
-    : null;
 
   const hasCustomFilters =
     zona !== "Todas" ||
@@ -976,7 +949,7 @@ export function BairrosModule() {
       </div>
 
       {/* 2. Barra compacta de filtros + seletor de métricas em 3 grupos */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-3.5">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[var(--glass-highlight)] backdrop-blur-md sm:p-3.5">
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
           {/* Busca compacta com autocomplete (balões de sugestão) */}
           <div className="relative w-full lg:max-w-xs">
@@ -1058,7 +1031,7 @@ export function BairrosModule() {
               <div
                 id="bairros-autocomplete-list"
                 role="listbox"
-                className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] shadow-2xl"
+                className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] shadow-2xl backdrop-blur-xl"
               >
                 <div className="flex items-center justify-between border-b border-[var(--border)] px-3 py-1.5 text-[10px] font-medium text-[var(--ink-muted)]">
                   <span>
@@ -1289,7 +1262,7 @@ export function BairrosModule() {
       {/* ABA 1: MAPA */}
       {aba === "mapa" && (
         <div className="grid gap-5 lg:grid-cols-12">
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 lg:col-span-8">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--glass-highlight)] backdrop-blur-md sm:p-5 lg:col-span-7">
             <div ref={mapCardRef}>
               <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -1328,68 +1301,103 @@ export function BairrosModule() {
             />
           </div>
 
-          <CornerCard className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-4">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-display text-base font-bold text-[var(--ink)]">
-                    Top 8 no recorte
-                  </h2>
-                  <p className="text-xs text-[var(--ink-muted)]">
-                    {ordem === "desc" ? "Maiores marcas" : "Menores marcas"}
-                  </p>
+          <CornerCard className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-5">
+            <div ref={rankingCardRef} className="flex flex-1 flex-col justify-between">
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="font-display text-lg font-extrabold leading-tight tracking-[-0.025em] text-[var(--ink)] sm:text-xl">
+                      {ordem === "desc"
+                        ? `Quais bairros lideram em ${metricCfg.shortLabel.toLowerCase()}?`
+                        : `Quais bairros têm menor ${metricCfg.shortLabel.toLowerCase()}?`}
+                    </h2>
+                    <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                      {zona === "Todas" ? "Teresina" : `Zona ${zona}`} ·{" "}
+                      {metricCfg.isScore
+                        ? "IQV-THE v1.0 (0–100), bairros elegíveis"
+                        : metricCfg.isTemp
+                        ? "Satélite Landsat 9 (°C), 50+ dom."
+                        : "IBGE Censo 2022, bairros com 50+ dom."}
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateParams({ ordem: ordem === "desc" ? "asc" : "desc" })
+                      }
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+                    >
+                      <ArrowDownUp className="h-3 w-3" />
+                      <span>{ordem === "desc" ? "Menores" : "Maiores"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={exportingRanking}
+                      onClick={async () => {
+                        setExportingRanking(true);
+                        await exportElementAsPng(
+                          rankingCardRef.current,
+                          `ranking-${metricCfg.key}-${ordem}.png`,
+                          "IBGE Censo 2022 + Landsat 9 · Teresinapédia"
+                        );
+                        setExportingRanking(false);
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] disabled:opacity-50"
+                    >
+                      <Download className="h-3 w-3" />
+                      <span>{exportingRanking ? "…" : "Imagem"}</span>
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateParams({ ordem: ordem === "desc" ? "asc" : "desc" })
-                  }
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
-                >
-                  <ArrowDownUp className="h-3 w-3" />
-                  <span>{ordem === "desc" ? "Menores" : "Maiores"}</span>
-                </button>
+
+                <div className="mt-4">
+                  <HorizontalBarChart
+                    items={[...bairrosWithMetric]
+                      .sort((a, b) =>
+                        ordem === "desc"
+                          ? Number(b[metricCfg.key] ?? 0) - Number(a[metricCfg.key] ?? 0)
+                          : Number(a[metricCfg.key] ?? 0) - Number(b[metricCfg.key] ?? 0)
+                      )
+                      .slice(0, 10)
+                      .map((b) => ({
+                        id: b.id,
+                        label: b.nome,
+                        sublabel:
+                          b.zona === "Sudeste"
+                            ? "SE"
+                            : b.zona.slice(0, 1).toUpperCase(),
+                        value: Number(b[metricCfg.key] ?? 0),
+                        displayValue: formatMetricValue(b)
+                          .replace(" pts", "")
+                          .replace(" hab.", ""),
+                        accent: metricCfg.isTemp ? "#F59E0B" : undefined,
+                      }))}
+                    maxValue={metricCfg.key === "populacao" ? undefined : 100}
+                    onSelect={(id) => updateParams({ ficha: id })}
+                  />
+                </div>
               </div>
 
-              <div className="mt-4">
-                <HorizontalBarChart
-                  items={sortedBairros
-                    .filter((b) => typeof b[metricCfg.key] === "number")
-                    .slice(0, 8)
-                    .map((b) => ({
-                      id: b.id,
-                      label: b.nome,
-                      sublabel:
-                        metricCfg.isScore && b.iqv_faixa
-                          ? `${b.zona} · ${b.iqv_faixa}${b.iqv_cobertura_parcial ? "*" : ""}`
-                          : b.zona,
-                      value: Number(b[metricCfg.key] ?? 0),
-                      displayValue: formatMetricValue(b),
-                    }))}
-                  maxValue={metricCfg.key === "populacao" ? undefined : 100}
-                  referenceLine={
-                    metricCfg.key === "populacao"
-                      ? undefined
-                      : municipioAvg ?? undefined
-                  }
-                  referenceLabel={
-                    municipioAvg !== null
-                      ? `Média THE (${formatRawStat(municipioAvg)})`
-                      : undefined
-                  }
-                  onSelect={(id) => updateParams({ ficha: id })}
-                />
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3 font-mono text-[11px] text-[var(--ink-muted)]">
+                <span>
+                  <strong className="text-[var(--ink)]">Fonte:</strong>{" "}
+                  {metricCfg.isTemp
+                    ? "NASA/USGS Landsat 9"
+                    : metricCfg.isScore
+                    ? "IBGE 2022 + Landsat 9"
+                    : "IBGE Censo 2022"}
+                </span>
+                {municipioAvg !== null ? (
+                  <span>
+                    <strong className="text-[var(--ink)]">Média THE:</strong>{" "}
+                    {formatRawStat(municipioAvg)}
+                  </span>
+                ) : (
+                  <span>Clique no bairro para abrir a ficha</span>
+                )}
               </div>
-            </div>
-
-            <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--ink-muted)]">
-              <span>Clique para abrir a ficha</span>
-              <Link
-                href="/clima"
-                className="font-medium text-[var(--accent-ink)] hover:underline"
-              >
-                Ver B-R-O Bró
-              </Link>
             </div>
           </CornerCard>
         </div>
@@ -1453,19 +1461,8 @@ export function BairrosModule() {
 
                     <div className="mt-3 flex items-baseline justify-between border-b border-[var(--border)] pb-3">
                       <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-display tabular-nums text-2xl font-bold text-[var(--accent-ink)]">
-                            {formatDecimal(z.indice_urbano, 1)}
-                          </span>
-                          {z.iqv_faixa && (
-                            <span
-                              className={`rounded-full border px-1.5 py-0.5 font-mono text-[9px] font-medium ${getFaixaBadgeClass(
-                                z.iqv_faixa
-                              )}`}
-                            >
-                              {z.iqv_faixa}
-                            </span>
-                          )}
+                        <div className="font-display tabular-nums text-2xl font-bold text-[var(--accent-ink)]">
+                          {formatDecimal(z.indice_urbano, 1)}
                         </div>
                         <div className="text-[11px] text-[var(--ink-muted)]">
                           IQV-THE v1.0 / 100
@@ -1702,19 +1699,19 @@ export function BairrosModule() {
                           <MetricIcon name="alfabetizacao_pct" className="h-4 w-4" />
                         </span>
                         <h2 className="font-display text-lg font-bold text-[var(--ink)]">
-                          IQV-THE Crítico &amp; Defasagem Educacional
+                          Menores Notas no IQV-THE &amp; Educação
                         </h2>
                       </div>
                       <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
-                        Bairros elegíveis na ponta mais vulnerável do IQV-THE
-                        v1.0 (especialmente na faixa Crítico &lt; 45), cruzando
-                        nota geral com o Pilar Educação e a alfabetização real.
+                        Bairros elegíveis com as menores pontuações no IQV-THE
+                        v1.0 (abaixo de 45 pts na escala 0–100), cruzando a nota
+                        geral com o Pilar Educação e a alfabetização real.
                       </p>
                     </div>
 
                     <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
                       <div className="tabular-nums font-mono text-lg font-bold text-rose-600 dark:text-rose-400">
-                        {analisesData.iqvCriticoCount} críticos
+                        {analisesData.iqvCriticoCount} bairros
                       </div>
                       <div className="text-[11px] text-[var(--ink-muted)]">
                         {formatInt(analisesData.iqvCriticoPop)} moradores (&lt; 45 pts)
@@ -2552,7 +2549,7 @@ export function BairrosModule() {
                       <div className="mt-1 font-mono text-[10px] text-[var(--ink-muted)]">
                         {wrappedBairro.iqv_elegivel === false
                           ? "Amostra insuf."
-                          : wrappedBairro.iqv_faixa ?? "de 100"}
+                          : "de 100"}
                       </div>
                     </div>
                   </div>
@@ -2773,14 +2770,7 @@ export function BairrosModule() {
                             Inelegível
                           </span>
                         ) : (
-                          <span>
-                            {formatDecimal(b.indice_urbano, 1)}
-                            {b.iqv_faixa ? (
-                              <span className="ml-1.5 text-[10px] font-normal text-[var(--ink-muted)]">
-                                {b.iqv_faixa}
-                              </span>
-                            ) : null}
-                          </span>
+                          formatDecimal(b.indice_urbano, 1)
                         )}
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
@@ -2826,21 +2816,10 @@ export function BairrosModule() {
                   : `Zona ${zona} · ${metricCfg.shortLabel}`}
               </span>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
-              <div className="kpi-value text-[var(--accent-ink)]">
-                {metricCfg.key === "populacao"
-                  ? formatInt(totalPopRecorte)
-                  : formatRawStat(avgRecortePct ?? municipioAvg)}
-              </div>
-              {activeRecorteFaixa && (
-                <span
-                  className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${getFaixaBadgeClass(
-                    activeRecorteFaixa
-                  )}`}
-                >
-                  {activeRecorteFaixa}
-                </span>
-              )}
+            <div className="kpi-value mt-2.5 text-[var(--accent-ink)]">
+              {metricCfg.key === "populacao"
+                ? formatInt(totalPopRecorte)
+                : formatRawStat(avgRecortePct ?? municipioAvg)}
             </div>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
               {metricCfg.key === "populacao"
@@ -2933,7 +2912,7 @@ export function BairrosModule() {
         points={[
           "Os dados censitários por bairro (Tabelas 9923, 9922 e 10171 somando variáveis 13544 + 13545, além dos Agregados por Bairro de Domicílios, Alfabetização e Demografia) vêm diretamente do IBGE (Censo 2022), cruzados com a temperatura real de superfície (LST) do satélite NASA/USGS Landsat 9 (10/09/2025, 0% nuvens).",
           "O IQV-THE v1.0 segue o protocolo OCDE/JRC (2008) com 16 indicadores não-redundantes em 5 pilares independentes: Saneamento & Saúde Ambiental (30%), Clima B-R-O Bró (25%), Acessibilidade (15%), Infra & Mobilidade (15%) e Educação (15%). A agregação usa média aritmética ponderada intra-pilar com balizas fixas (goalposts) e média geométrica ponderada inter-pilares (ε = 1,0).",
-          "Elegibilidade e faixas: entram no ranking os 121 bairros com >= 50 domicílios e cobertura sem sigilo IBGE nos 5 pilares (Santa Rosa e Redonda aparecem no mapa como amostra insuficiente; Árvores Verdes tem selo de clima parcial). Faixas: Alto (>= 65), Médio-Alto (55–64,9), Médio-Baixo (45–54,9) e Crítico (< 45).",
+          "Elegibilidade: entram no ranking numérico (0 a 100) os 121 bairros com >= 50 domicílios e cobertura sem sigilo IBGE nos 5 pilares (Santa Rosa e Redonda aparecem no mapa como amostra insuficiente; Árvores Verdes tem selo de clima parcial).",
         ]}
         limitations="Os dados censitários retratam 2022 e a cena Landsat 9 é um instantâneo térmico limpo de manhã no B-R-O Bró. Equipamentos de saúde (CNES completo auditado), escolas/IDEB e renda domiciliar por bairro estão no roadmap do IQV-THE v2.0. A diferença entre a soma dos 123 bairros urbanos e os 866.300 habitantes do município corresponde à zona rural de Teresina."
         sourceLinks={[
@@ -3107,9 +3086,7 @@ export function BairrosModule() {
                 sublabel={
                   activeFicha.iqv_elegivel === false
                     ? "Inelegível"
-                    : `#${activeFicha.rank_indice_geral ?? "—"} de ${eligibleTotalCount}${
-                        activeFicha.iqv_faixa ? ` · ${activeFicha.iqv_faixa}` : ""
-                      }`
+                    : `#${activeFicha.rank_indice_geral ?? "—"} de ${eligibleTotalCount}`
                 }
                 accent="cobalt"
               />

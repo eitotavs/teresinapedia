@@ -8,7 +8,7 @@ interface ModuleShellProps {
 
 export function ModuleShell({ children }: ModuleShellProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]">
+    <div className="atlas-mesh-bg flex min-h-screen flex-col text-[var(--ink)]">
       <Header />
 
       <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-7 pb-24 sm:px-6 sm:pt-9 md:pb-14">
