@@ -142,19 +142,22 @@ export default function HomePage() {
                 name="indice_urbano"
                 className="h-4 w-4 text-[var(--accent)]"
               />
-              <span>Qualidade de Vida &amp; Esgoto</span>
+              <span>IQV-THE v1.0 · Qualidade de Vida</span>
             </div>
-            <div className="kpi-value mt-2 text-[var(--ink)]">
-              {ibge ? `${formatDecimal(ibge.municipio.indice_urbano, 1)}/100` : "58,7/100"}
+            <div className="mt-2 flex flex-wrap items-baseline gap-2">
+              <div className="kpi-value text-[var(--ink)]">
+                {ibge ? `${formatDecimal(ibge.municipio.indice_urbano, 1)}/100` : "51,6/100"}
+              </div>
+              {ibge?.municipio.iqv_faixa && (
+                <span className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--ink-secondary)]">
+                  {ibge.municipio.iqv_faixa}
+                </span>
+              )}
             </div>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              Esgoto na rede:{" "}
+              {ibge?.municipio.bairros_elegiveis_count ?? 121} bairros elegíveis · Esgoto rede{" "}
               <span className="tabular-nums font-mono text-[var(--ink-secondary)]">
                 {ibge ? formatPct(ibge.municipio.esgoto_rede_pct, 1) : "41,1%"}
-              </span>{" "}
-              · Árvores{" "}
-              <span className="tabular-nums font-mono text-[var(--ink-secondary)]">
-                {ibge ? formatPct(ibge.municipio.arborizacao_pct, 1) : "57,7%"}
               </span>
             </p>
           </div>

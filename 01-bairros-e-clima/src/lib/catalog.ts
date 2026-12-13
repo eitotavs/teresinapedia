@@ -37,8 +37,9 @@ export const MAIN_NAV: NavItem[] = [
 ];
 
 export const ACTIVE_SOURCES = [
-  "IBGE Censo 2022 (Tabelas 9923, 9922 e 10171)",
+  "IBGE Censo 2022 (Domicílios, Alfabetização e Entorno 10171)",
   "IBGE Malha Oficial de Bairros (CD2022)",
+  "NASA/USGS Landsat 9 (Térmico B-R-O Bró)",
   "InfoDengue (Fiocruz / FGV — 2211001)",
   "Open-Meteo Histórico & Tempo Real",
 ];

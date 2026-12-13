@@ -20,7 +20,7 @@ PIPELINES = [
     ("IBGE Censo 2022 + Malha de Bairros", fetch_ibge_teresina.run),
     ("InfoDengue (2211001) + Open-Meteo", fetch_infodengue.run),
     ("Landsat 9 Térmico (123 Bairros · B-R-O Bró)", fetch_landsat_heat.run),
-    ("IBGE Saneamento, Alfabetização & Qualidade de Vida", fetch_ibge_qualidade_vida.run),
+    ("IQV-THE v1.0 — Qualidade de Vida (5 Pilares · OCDE/JRC)", fetch_ibge_qualidade_vida.run),
 ]
 
 

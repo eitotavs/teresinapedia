@@ -126,7 +126,9 @@ function computeZoneValue(items: BairroRecord[], metricKey: BairroMetricKey): nu
   if (totalEntorno <= 0) return null;
 
   if (metricKey === "indice_urbano") {
-    const weighted = items.filter((b) => typeof b.indice_urbano === "number");
+    const weighted = items.filter(
+      (b) => b.iqv_elegivel !== false && typeof b.indice_urbano === "number"
+    );
     if (!weighted.length) return null;
     const wSum = weighted.reduce(
       (acc, b) => acc + Number(b.indice_urbano) * Math.max(1, b.populacao),
@@ -289,6 +291,11 @@ export function TeresinaChoropleth({
     return { paths: computedPaths, zoneCentroids: centroids };
   }, [geo]);
 
+  const eligibleCount = useMemo(
+    () => bairros.filter((b) => b.iqv_elegivel !== false).length,
+    [bairros]
+  );
+
   const hoveredBairro = hoveredId ? bairroById.get(hoveredId) ?? null : null;
   const hoveredZoneAgg = hoveredZona ? zoneAggregates.get(hoveredZona) ?? null : null;
 
@@ -426,8 +433,10 @@ export function TeresinaChoropleth({
           {activeMode === "bairros" && hoveredBairro ? (
             <>
               <div className="text-[11px] font-medium text-[var(--accent-ink)]">
-                Zona {hoveredBairro.zona} · #{hoveredBairro.rank_indice_geral ?? "—"} de{" "}
-                {bairros.length}
+                Zona {hoveredBairro.zona} ·{" "}
+                {hoveredBairro.iqv_elegivel === false
+                  ? "Fora do ranking"
+                  : `#${hoveredBairro.rank_indice_geral ?? "—"} de ${eligibleCount}`}
               </div>
               <div className="font-display mt-0.5 truncate text-sm font-bold text-[var(--ink)]">
                 {hoveredBairro.nome}
@@ -435,9 +444,25 @@ export function TeresinaChoropleth({
               <div className="mt-1.5 flex items-baseline justify-between gap-3 text-xs">
                 <span className="text-[var(--ink-secondary)]">{metricLabel}</span>
                 <span className="tabular-nums font-mono font-semibold text-[var(--accent-ink)]">
-                  {formatMetric(hoveredBairro[metricKey])}
+                  {metricKey === "indice_urbano" &&
+                  hoveredBairro.iqv_elegivel === false
+                    ? "Amostra insuf."
+                    : formatMetric(hoveredBairro[metricKey])}
                 </span>
               </div>
+              {metricKey === "indice_urbano" && hoveredBairro.iqv_faixa && (
+                <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[11px] text-[var(--ink-muted)]">
+                  <span>Faixa IQV-THE</span>
+                  <span className="font-medium text-[var(--ink-secondary)]">
+                    {hoveredBairro.iqv_faixa}
+                  </span>
+                </div>
+              )}
+              {hoveredBairro.iqv_cobertura_parcial && (
+                <div className="mt-1 text-[10px] text-amber-600 dark:text-amber-400">
+                  Clima parcial (sem pixel Landsat)
+                </div>
+              )}
               <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[11px] text-[var(--ink-muted)]">
                 <span>População</span>
                 <span className="tabular-nums font-mono text-[var(--ink-secondary)]">

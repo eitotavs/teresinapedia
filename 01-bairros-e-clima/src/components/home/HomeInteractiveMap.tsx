@@ -34,9 +34,10 @@ interface QuickMetric {
 const HOME_METRICS: QuickMetric[] = [
   {
     key: "indice_urbano",
-    label: "Qualidade de Vida",
+    label: "Qualidade de Vida (IQV-THE v1.0)",
     shortLabel: "Qualidade de Vida",
-    getSummary: (m) => `${formatDecimal(m.indice_urbano, 1)} / 100 em Teresina`,
+    getSummary: (m) =>
+      `${formatDecimal(m.indice_urbano, 1)} / 100${m.iqv_faixa ? ` · ${m.iqv_faixa}` : ""}`,
   },
   {
     key: "esgoto_rede_pct",

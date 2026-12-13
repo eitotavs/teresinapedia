@@ -16,6 +16,7 @@ import {
 import type {
   BairroRecord,
   IbgeCensoDataset,
+  IqvFaixa,
   TeresinaGeoDataset,
 } from "@/lib/types";
 import {
@@ -222,6 +223,29 @@ function normalizeSearch(s: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+}
+
+function classifyIqvFaixa(score: number | null | undefined): IqvFaixa | null {
+  if (typeof score !== "number" || Number.isNaN(score)) return null;
+  if (score >= 65) return "Alto";
+  if (score >= 55) return "Médio-Alto";
+  if (score >= 45) return "Médio-Baixo";
+  return "Crítico";
+}
+
+function getFaixaBadgeClass(faixa: IqvFaixa | null | undefined): string {
+  switch (faixa) {
+    case "Alto":
+      return "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
+    case "Médio-Alto":
+      return "border-[var(--accent)]/35 bg-[var(--accent-soft)] text-[var(--accent-ink)]";
+    case "Médio-Baixo":
+      return "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400";
+    case "Crítico":
+      return "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400";
+    default:
+      return "border-[var(--border)] bg-[var(--bg)] text-[var(--ink-muted)]";
+  }
 }
 
 const VALID_TABS = new Set([
@@ -470,18 +494,26 @@ export function BairrosModule() {
     list.sort((a, b) => {
       const va = a[metricCfg.key];
       const vb = b[metricCfg.key];
-      const na = typeof va === "number" ? va : -Infinity;
-      const nb = typeof vb === "number" ? vb : -Infinity;
-      return ordem === "desc" ? nb - na : na - nb;
+      const aValid = typeof va === "number" && !Number.isNaN(va);
+      const bValid = typeof vb === "number" && !Number.isNaN(vb);
+      if (aValid && !bValid) return -1;
+      if (!aValid && bValid) return 1;
+      if (!aValid && !bValid) return b.populacao - a.populacao;
+      return ordem === "desc"
+        ? Number(vb) - Number(va)
+        : Number(va) - Number(vb);
     });
     return list;
   }, [filteredBairros, metricCfg.key, ordem]);
 
   const bairrosWithMetric = useMemo(
     () =>
-      filteredBairros.filter(
-        (b) => typeof b[metricCfg.key] === "number" && b.domicilios_entorno >= 50
-      ),
+      filteredBairros.filter((b) => {
+        const v = b[metricCfg.key];
+        if (typeof v !== "number" || Number.isNaN(v)) return false;
+        if (metricCfg.key === "indice_urbano") return b.iqv_elegivel !== false;
+        return b.domicilios >= 50;
+      }),
     [filteredBairros, metricCfg.key]
   );
 
@@ -660,13 +692,22 @@ export function BairrosModule() {
     () =>
       sortedBairros.map((b) => ({
         codigo_ibge: b.id,
-        rank_indice: b.rank_indice_geral ?? "",
+        rank_iqv: b.rank_indice_geral ?? "",
         bairro: b.nome,
         zona: b.zona,
         populacao_2022: b.populacao,
         domicilios: b.domicilios,
-        qualidade_vida: b.indice_urbano ?? "",
+        iqv_the_v1: b.indice_urbano ?? "",
+        iqv_faixa: b.iqv_faixa ?? "",
+        iqv_elegivel: b.iqv_elegivel === false ? "nao" : "sim",
+        iqv_cobertura_parcial: b.iqv_cobertura_parcial ? "sim" : "nao",
+        p1_saneamento: b.pilar_saneamento ?? "",
+        p2_clima_bro_bro: b.pilar_clima_verde ?? "",
+        p3_acessibilidade: b.pilar_caminhabilidade ?? "",
+        p4_infra_mobilidade: b.pilar_infra ?? "",
+        p5_educacao: b.pilar_educacao ?? "",
         esgoto_rede_pct: b.esgoto_rede_pct ?? "",
+        esgoto_adequado_pct: b.esgoto_adequado_pct ?? "",
         agua_rede_pct: b.agua_rede_pct ?? "",
         lixo_coletado_pct: b.lixo_coletado_pct ?? "",
         alfabetizacao_pct: b.alfabetizacao_pct ?? "",
@@ -730,14 +771,26 @@ export function BairrosModule() {
         })()
       : metricCfg.isScore
       ? (() => {
-          const vals = filteredBairros
-            .map((b) => b.indice_urbano)
-            .filter((v): v is number => typeof v === "number");
-          return vals.length
-            ? vals.reduce((a, b) => a + b, 0) / vals.length
-            : null;
+          const eligible = filteredBairros.filter(
+            (b) =>
+              b.iqv_elegivel !== false &&
+              typeof b.indice_urbano === "number" &&
+              b.populacao > 0
+          );
+          if (!eligible.length) return null;
+          const wSum = eligible.reduce(
+            (acc, b) => acc + Number(b.indice_urbano) * b.populacao,
+            0
+          );
+          const wTot = eligible.reduce((acc, b) => acc + b.populacao, 0);
+          return wTot > 0 ? wSum / wTot : null;
         })()
       : null;
+
+  const eligibleTotalCount = censo.municipio.bairros_elegiveis_count ?? 121;
+  const activeRecorteFaixa = metricCfg.isScore
+    ? classifyIqvFaixa(avgRecortePct ?? municipioAvg)
+    : null;
 
   const hasCustomFilters =
     zona !== "Todas" ||
@@ -1183,13 +1236,19 @@ export function BairrosModule() {
 
               <div className="mt-4">
                 <HorizontalBarChart
-                  items={sortedBairros.slice(0, 8).map((b) => ({
-                    id: b.id,
-                    label: b.nome,
-                    sublabel: b.zona,
-                    value: Number(b[metricCfg.key] ?? 0),
-                    displayValue: formatMetricValue(b),
-                  }))}
+                  items={sortedBairros
+                    .filter((b) => typeof b[metricCfg.key] === "number")
+                    .slice(0, 8)
+                    .map((b) => ({
+                      id: b.id,
+                      label: b.nome,
+                      sublabel:
+                        metricCfg.isScore && b.iqv_faixa
+                          ? `${b.zona} · ${b.iqv_faixa}${b.iqv_cobertura_parcial ? "*" : ""}`
+                          : b.zona,
+                      value: Number(b[metricCfg.key] ?? 0),
+                      displayValue: formatMetricValue(b),
+                    }))}
                   maxValue={metricCfg.key === "populacao" ? undefined : 100}
                   referenceLine={
                     metricCfg.key === "populacao"
@@ -1277,11 +1336,22 @@ export function BairrosModule() {
 
                     <div className="mt-3 flex items-baseline justify-between border-b border-[var(--border)] pb-3">
                       <div>
-                        <div className="font-display tabular-nums text-2xl font-bold text-[var(--accent-ink)]">
-                          {formatDecimal(z.indice_urbano, 1)}
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-display tabular-nums text-2xl font-bold text-[var(--accent-ink)]">
+                            {formatDecimal(z.indice_urbano, 1)}
+                          </span>
+                          {z.iqv_faixa && (
+                            <span
+                              className={`rounded-full border px-1.5 py-0.5 font-mono text-[9px] font-medium ${getFaixaBadgeClass(
+                                z.iqv_faixa
+                              )}`}
+                            >
+                              {z.iqv_faixa}
+                            </span>
+                          )}
                         </div>
                         <div className="text-[11px] text-[var(--ink-muted)]">
-                          Qualidade / 100
+                          IQV-THE v1.0 / 100
                         </div>
                       </div>
                       <div className="text-right">
@@ -1960,13 +2030,17 @@ export function BairrosModule() {
 
                     <div className="shrink-0 rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-3.5 py-2.5 text-center">
                       <div className="font-mono text-[10px] font-semibold tracking-wider text-[var(--accent-ink)] uppercase">
-                        Qualidade
+                        IQV-THE v1.0
                       </div>
                       <div className="font-display tabular-nums mt-0.5 text-3xl font-bold leading-none text-[var(--accent-ink)]">
-                        {formatDecimal(wrappedBairro.indice_urbano, 1)}
+                        {wrappedBairro.iqv_elegivel === false
+                          ? "—"
+                          : formatDecimal(wrappedBairro.indice_urbano, 1)}
                       </div>
-                      <div className="mt-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
-                        de 100
+                      <div className="mt-1 font-mono text-[10px] text-[var(--ink-muted)]">
+                        {wrappedBairro.iqv_elegivel === false
+                          ? "Amostra insuf."
+                          : wrappedBairro.iqv_faixa ?? "de 100"}
                       </div>
                     </div>
                   </div>
@@ -2165,7 +2239,15 @@ export function BairrosModule() {
                         {b.rank_indice_geral ?? "—"}
                       </td>
                       <td className="px-3 py-2.5 font-medium text-[var(--ink)]">
-                        {b.nome}
+                        <span>{b.nome}</span>
+                        {b.iqv_cobertura_parcial && (
+                          <span
+                            title="Cobertura parcial no Pilar Clima (sem pixel térmico Landsat)"
+                            className="ml-1.5 rounded border border-amber-500/30 bg-amber-500/10 px-1 py-0.5 font-mono text-[9px] text-amber-700 dark:text-amber-400"
+                          >
+                            parcial
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
                         {b.zona}
@@ -2174,7 +2256,20 @@ export function BairrosModule() {
                         {formatInt(b.populacao)}
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono font-semibold text-[var(--accent-ink)]">
-                        {formatDecimal(b.indice_urbano, 1)}
+                        {b.iqv_elegivel === false ? (
+                          <span className="text-[10px] font-normal text-[var(--ink-muted)]">
+                            Inelegível
+                          </span>
+                        ) : (
+                          <span>
+                            {formatDecimal(b.indice_urbano, 1)}
+                            {b.iqv_faixa ? (
+                              <span className="ml-1.5 text-[10px] font-normal text-[var(--ink-muted)]">
+                                {b.iqv_faixa}
+                              </span>
+                            ) : null}
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
                         {formatPct(b.arborizacao_pct, 1)}
@@ -2219,14 +2314,27 @@ export function BairrosModule() {
                   : `Zona ${zona} · ${metricCfg.shortLabel}`}
               </span>
             </div>
-            <div className="kpi-value mt-2.5 text-[var(--accent-ink)]">
-              {metricCfg.key === "populacao"
-                ? formatInt(totalPopRecorte)
-                : formatRawStat(avgRecortePct ?? municipioAvg)}
+            <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
+              <div className="kpi-value text-[var(--accent-ink)]">
+                {metricCfg.key === "populacao"
+                  ? formatInt(totalPopRecorte)
+                  : formatRawStat(avgRecortePct ?? municipioAvg)}
+              </div>
+              {activeRecorteFaixa && (
+                <span
+                  className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${getFaixaBadgeClass(
+                    activeRecorteFaixa
+                  )}`}
+                >
+                  {activeRecorteFaixa}
+                </span>
+              )}
             </div>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
               {metricCfg.key === "populacao"
                 ? `Em ${filteredBairros.length} bairros filtrados`
+                : metricCfg.isScore
+                ? `Média ponderada THE: ${formatRawStat(municipioAvg)} · ${eligibleTotalCount} elegíveis`
                 : `Média de Teresina: ${formatRawStat(municipioAvg)}`}
             </p>
           </div>
@@ -2311,11 +2419,11 @@ export function BairrosModule() {
       {/* Metodologia */}
       <MethodologyBox
         points={[
-          "Os dados de população (Tabela 9923), domicílios (Tabela 9922) e Pesquisa Urbanística do Entorno (Tabela 10171, somando variáveis 13544 + 13545 para 100% de cobertura urbana) vêm diretamente da API oficial do IBGE (Censo 2022).",
-          "A nota de Qualidade de Vida (0 a 100) combina 4 pilares de peso igual (25% cada): Saneamento & Educação (água, esgoto na rede, lixo e alfabetização 15+), Infraestrutura (asfalto, iluminação e bueiros), Caminhabilidade (calçada, calçada livre de obstáculos e rampas) e Clima & Verde (arborização, sombra densa 5+ e conforto térmico Landsat 9).",
-          "Os 123 polígonos oficiais foram extraídos do GeoPackage PI_bairros_CD2022.gpkg publicado pelo IBGE.",
+          "Os dados censitários por bairro (Tabelas 9923, 9922 e 10171 somando variáveis 13544 + 13545, além dos Agregados por Bairro de Domicílios, Alfabetização e Demografia) vêm diretamente do IBGE (Censo 2022), cruzados com a temperatura real de superfície (LST) do satélite NASA/USGS Landsat 9 (10/09/2025, 0% nuvens).",
+          "O IQV-THE v1.0 segue o protocolo OCDE/JRC (2008) com 16 indicadores não-redundantes em 5 pilares independentes: Saneamento & Saúde Ambiental (30%), Clima B-R-O Bró (25%), Acessibilidade (15%), Infra & Mobilidade (15%) e Educação (15%). A agregação usa média aritmética ponderada intra-pilar com balizas fixas (goalposts) e média geométrica ponderada inter-pilares (ε = 1,0).",
+          "Elegibilidade e faixas: entram no ranking os 121 bairros com >= 50 domicílios e cobertura sem sigilo IBGE nos 5 pilares (Santa Rosa e Redonda aparecem no mapa como amostra insuficiente; Árvores Verdes tem selo de clima parcial). Faixas: Alto (>= 65), Médio-Alto (55–64,9), Médio-Baixo (45–54,9) e Crítico (< 45).",
         ]}
-        limitations="A Pesquisa Urbanística do Entorno observa a existência do equipamento na face da quadra durante a coleta do Censo 2022, não a conservação atual. A diferença entre a soma dos 123 bairros urbanos e os 866.300 habitantes do município corresponde à zona rural de Teresina."
+        limitations="Os dados censitários retratam 2022 e a cena Landsat 9 é um instantâneo térmico limpo de manhã no B-R-O Bró. Equipamentos de saúde (CNES completo auditado), escolas/IDEB e renda domiciliar por bairro estão no roadmap do IQV-THE v2.0. A diferença entre a soma dos 123 bairros urbanos e os 866.300 habitantes do município corresponde à zona rural de Teresina."
         sourceLinks={[
           {
             label: "IBGE Tabela 10171 (Entorno)",
@@ -2362,6 +2470,38 @@ export function BairrosModule() {
       >
         {activeFicha && (
           <>
+            {/* Avisos de elegibilidade ou cobertura parcial (honestidade epistêmica) */}
+            {activeFicha.iqv_elegivel === false && (
+              <div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-300">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <div>
+                  <strong className="font-semibold">
+                    Fora do ranking competitivo IQV-THE v1.0
+                  </strong>
+                  <p className="mt-0.5 leading-relaxed opacity-90">
+                    {activeFicha.iqv_motivo_inelegivel ??
+                      "Bairro com menos de 50 domicílios ou sigilo estatístico IBGE."}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {activeFicha.iqv_cobertura_parcial && (
+              <div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-300">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <div>
+                  <strong className="font-semibold">
+                    Cobertura parcial no Pilar Clima (B-R-O Bró)
+                  </strong>
+                  <p className="mt-0.5 leading-relaxed opacity-90">
+                    Sem pixel térmico válido na cena Landsat 9 de 10/09/2025; o
+                    Pilar 2 usa arborização densa (60%) e arborização básica
+                    (40%).
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Veredito automático do bairro (Ponto forte vs. Maior gargalo) */}
             {activeFichaVerdict && (
               <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-3.5">
@@ -2421,9 +2561,19 @@ export function BairrosModule() {
             <div className="grid grid-cols-3 gap-2.5">
               <KpiCard
                 compact
-                label="Qualidade de Vida"
-                value={formatDecimal(activeFicha.indice_urbano, 1)}
-                sublabel={`#${activeFicha.rank_indice_geral ?? "—"} de 123`}
+                label="IQV-THE v1.0"
+                value={
+                  activeFicha.iqv_elegivel === false
+                    ? "—"
+                    : formatDecimal(activeFicha.indice_urbano, 1)
+                }
+                sublabel={
+                  activeFicha.iqv_elegivel === false
+                    ? "Inelegível"
+                    : `#${activeFicha.rank_indice_geral ?? "—"} de ${eligibleTotalCount}${
+                        activeFicha.iqv_faixa ? ` · ${activeFicha.iqv_faixa}` : ""
+                      }`
+                }
                 accent="cobalt"
               />
               <KpiCard
@@ -2439,50 +2589,103 @@ export function BairrosModule() {
               <KpiCard
                 compact
                 label="Na Zona"
-                value={`#${activeFicha.rank_indice_zona ?? "—"}`}
+                value={
+                  activeFicha.iqv_elegivel === false
+                    ? "—"
+                    : `#${activeFicha.rank_indice_zona ?? "—"}`
+                }
                 sublabel={`Zona ${activeFicha.zona}`}
                 accent="emerald"
               />
             </div>
 
-            {/* 4 Pilares da Qualidade de Vida */}
+            {/* 5 Pilares Independentes do IQV-THE v1.0 (OCDE/JRC) */}
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
               <div className="mb-2.5 flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-[var(--ink)]">
-                  Os 4 pilares da Qualidade de Vida
+                  Os 5 pilares do IQV-THE v1.0
                 </span>
                 <span className="font-mono text-[10px] text-[var(--ink-muted)]">
-                  Peso igual (25% cada)
+                  IBGE · Landsat 9 · OCDE/JRC
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 {[
-                  ["Saneamento & Educação", activeFicha.pilar_saneamento, censo.municipio.pilar_saneamento],
-                  ["Infraestrutura da Rua", activeFicha.pilar_infra, censo.municipio.pilar_infra],
-                  ["Caminhabilidade", activeFicha.pilar_caminhabilidade, censo.municipio.pilar_caminhabilidade],
-                  ["Clima & Verde", activeFicha.pilar_clima_verde, censo.municipio.pilar_clima_verde],
-                ].map(([lbl, val, avg]) => (
+                  {
+                    lbl: "Saneamento & Saúde Amb. (30%)",
+                    val: activeFicha.pilar_saneamento,
+                    avg: censo.municipio.pilar_saneamento,
+                    note:
+                      activeFicha.esgoto_rede_pct != null
+                        ? `Esgoto rede ${formatPct(activeFicha.esgoto_rede_pct, 1)}`
+                        : undefined,
+                  },
+                  {
+                    lbl: `Clima B-R-O Bró (25%)${activeFicha.iqv_cobertura_parcial ? "*" : ""}`,
+                    val: activeFicha.pilar_clima_verde,
+                    avg: censo.municipio.pilar_clima_verde,
+                    note:
+                      activeFicha.temp_superficie_c != null
+                        ? `Satélite ${formatDecimal(activeFicha.temp_superficie_c, 1)}°C`
+                        : "Apenas arborização",
+                  },
+                  {
+                    lbl: "Acessibilidade (15%)",
+                    val: activeFicha.pilar_caminhabilidade,
+                    avg: censo.municipio.pilar_caminhabilidade,
+                    note:
+                      activeFicha.calcada_livre_pct != null
+                        ? `Calçada livre ${formatPct(activeFicha.calcada_livre_pct, 1)}`
+                        : undefined,
+                  },
+                  {
+                    lbl: "Infra & Mobilidade (15%)",
+                    val: activeFicha.pilar_infra,
+                    avg: censo.municipio.pilar_infra,
+                    note:
+                      activeFicha.bueiro_pct != null
+                        ? `Bueiro ${formatPct(activeFicha.bueiro_pct, 1)}`
+                        : undefined,
+                  },
+                  {
+                    lbl: "Educação & Cap. Humano (15%)",
+                    val: activeFicha.pilar_educacao,
+                    avg: censo.municipio.pilar_educacao,
+                    note:
+                      activeFicha.alfabetizacao_pct != null
+                        ? `Alfab. 15+: ${formatPct(activeFicha.alfabetizacao_pct, 1)} (régua 75–100%)`
+                        : "Sigilo estatístico IBGE",
+                    wide: true,
+                  },
+                ].map((p) => (
                   <div
-                    key={String(lbl)}
-                    className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5"
+                    key={p.lbl}
+                    className={`rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5 ${
+                      p.wide ? "col-span-2" : ""
+                    }`}
                   >
                     <div className="text-[10px] text-[var(--ink-muted)]">
-                      {String(lbl)}
+                      {p.lbl}
                     </div>
                     <div className="mt-1 flex items-baseline justify-between gap-1">
                       <strong className="font-display tabular-nums text-base font-bold text-[var(--ink)]">
-                        {formatDecimal(val as number | null | undefined, 1)}
+                        {formatDecimal(p.val, 1)}
                       </strong>
                       <span className="tabular-nums font-mono text-[10px] text-[var(--ink-muted)]">
-                        THE {formatDecimal(avg as number | null | undefined, 1)}
+                        THE {formatDecimal(p.avg, 1)}
                       </span>
                     </div>
                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
                       <div
                         className="h-full rounded-full bg-[var(--accent)]"
-                        style={{ width: `${Math.min(100, Number(val ?? 0))}%` }}
+                        style={{ width: `${Math.min(100, Number(p.val ?? 0))}%` }}
                       />
                     </div>
+                    {p.note && (
+                      <div className="mt-1 text-[10px] text-[var(--ink-muted)]">
+                        {p.note}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -2645,8 +2848,9 @@ export function BairrosModule() {
                           )}
                         </div>
                         <div className="mt-0.5 text-[10px] text-[var(--ink-muted)]">
-                          {formatInt(item.abs)} domicílios · Média THE:{" "}
-                          {formatPct(item.avg, 1)}
+                          {item.key === "alfabetizacao_pct"
+                            ? `População 15+ anos · Média THE: ${formatPct(item.avg, 1)}`
+                            : `${formatInt(item.abs)} domicílios · Média THE: ${formatPct(item.avg, 1)}`}
                         </div>
                       </div>
                     );

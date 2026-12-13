@@ -18,6 +18,8 @@ export interface DataManifest {
   datasets: Record<string, ManifestDataset>;
 }
 
+export type IqvFaixa = "Alto" | "Médio-Alto" | "Médio-Baixo" | "Crítico";
+
 export interface BairroRecord {
   id: string;
   nome: string;
@@ -49,27 +51,36 @@ export interface BairroRecord {
   ciclovia_abs: number;
   ciclovia_pct: number | null;
   indice_urbano?: number | null;
-  rank_indice_geral?: number;
-  rank_indice_zona?: number;
+  rank_indice_geral?: number | null;
+  rank_indice_zona?: number | null;
   densidade_hab_km2: number | null;
   temp_superficie_c?: number | null;
   temp_superficie_p90_c?: number | null;
   delta_ilha_calor_c?: number | null;
-  agua_rede_abs?: number;
+  agua_rede_abs?: number | null;
   agua_rede_pct?: number | null;
-  esgoto_rede_abs?: number;
+  esgoto_rede_abs?: number | null;
   esgoto_rede_pct?: number | null;
   esgoto_adequado_pct?: number | null;
-  lixo_coletado_abs?: number;
+  lixo_coletado_abs?: number | null;
   lixo_coletado_pct?: number | null;
   alfabetizacao_pct?: number | null;
+  alfabetizacao_resp_pct?: number | null;
+  banheiro_exclusivo_pct?: number | null;
+  pct_idosos_60plus?: number | null;
   calcada_livre_pct?: number | null;
   conforto_termico_score?: number | null;
   pilar_saneamento?: number | null;
-  pilar_infra?: number | null;
-  pilar_caminhabilidade?: number | null;
   pilar_clima_verde?: number | null;
+  pilar_caminhabilidade?: number | null;
+  pilar_infra?: number | null;
+  pilar_educacao?: number | null;
   qualidade_vida?: number | null;
+  iqv_versao?: string;
+  iqv_elegivel?: boolean;
+  iqv_motivo_inelegivel?: string | null;
+  iqv_cobertura_parcial?: boolean;
+  iqv_faixa?: IqvFaixa | null;
 }
 
 export interface ZonaSummary {
@@ -90,11 +101,19 @@ export interface ZonaSummary {
   rampa_pct: number | null;
   bueiro_abs: number;
   bueiro_pct: number | null;
+  bairros_elegiveis_count?: number;
   indice_urbano?: number | null;
   qualidade_vida?: number | null;
+  iqv_faixa?: IqvFaixa | null;
+  pilar_saneamento?: number | null;
+  pilar_clima_verde?: number | null;
+  pilar_caminhabilidade?: number | null;
+  pilar_infra?: number | null;
+  pilar_educacao?: number | null;
   temp_superficie_c?: number | null;
   agua_rede_pct?: number | null;
   esgoto_rede_pct?: number | null;
+  esgoto_adequado_pct?: number | null;
   lixo_coletado_pct?: number | null;
   alfabetizacao_pct?: number | null;
 }
@@ -124,19 +143,27 @@ export interface IbgeCensoDataset {
     ciclovia_pct: number | null;
     indice_urbano?: number | null;
     qualidade_vida?: number | null;
+    iqv_versao?: string;
+    iqv_faixa?: IqvFaixa | null;
+    bairros_elegiveis_count?: number;
+    bairros_inelegiveis_count?: number;
     temp_superficie_c?: number | null;
     temp_superficie_data?: string | null;
     agua_rede_pct?: number | null;
     esgoto_rede_pct?: number | null;
     esgoto_adequado_pct?: number | null;
     lixo_coletado_pct?: number | null;
+    banheiro_exclusivo_pct?: number | null;
     alfabetizacao_pct?: number | null;
+    alfabetizacao_resp_pct?: number | null;
+    pct_idosos_60plus?: number | null;
     calcada_livre_pct?: number | null;
     conforto_termico_score?: number | null;
     pilar_saneamento?: number | null;
-    pilar_infra?: number | null;
-    pilar_caminhabilidade?: number | null;
     pilar_clima_verde?: number | null;
+    pilar_caminhabilidade?: number | null;
+    pilar_infra?: number | null;
+    pilar_educacao?: number | null;
   };
   zonas: ZonaSummary[];
   bairros: BairroRecord[];

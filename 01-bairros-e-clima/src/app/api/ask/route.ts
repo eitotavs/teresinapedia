@@ -103,10 +103,15 @@ function buildGroundedContext(
   }
 
   if (matchedBairros.length > 0 && ibge) {
-    sources.push("IBGE Censo 2022 (Tabelas 9923, 9922 e 10171)");
+    sources.push("IBGE Censo 2022 + NASA/USGS Landsat 9 (IQV-THE v1.0)");
+    const eligibleTotal = ibge.municipio.bairros_elegiveis_count ?? 121;
     for (const b of matchedBairros.slice(0, 3)) {
+      const iqvText =
+        b.iqv_elegivel === false
+          ? `fora do ranking IQV-THE v1.0 (${b.iqv_motivo_inelegivel ?? "amostra insuficiente"})`
+          : `#${b.rank_indice_geral ?? "—"} de ${eligibleTotal} elegíveis no IQV-THE v1.0: **${formatDecimal(b.indice_urbano, 1)}/100** (${b.iqv_faixa ?? "—"}${b.iqv_cobertura_parcial ? ", clima parcial" : ""})`;
       lines.push(
-        `• **${b.nome}** (Zona ${b.zona}, #${b.rank_indice_geral ?? "—"} de 123 em Qualidade de Vida: **${formatDecimal(b.indice_urbano, 1)}/100**): **${formatInt(b.populacao)} moradores** em ${formatInt(b.domicilios)} domicílios. Saneamento & Educação: água **${formatPct(b.agua_rede_pct, 1)}**, esgoto na rede **${formatPct(b.esgoto_rede_pct, 1)}**, lixo **${formatPct(b.lixo_coletado_pct, 1)}**, alfabetização 15+ **${formatPct(b.alfabetizacao_pct, 1)}**. Rua & Clima: arborização **${formatPct(b.arborizacao_pct, 1)}**, asfalto **${formatPct(b.asfalto_pct, 1)}**, rampa **${formatPct(b.rampa_pct, 1)}**, bueiro **${formatPct(b.bueiro_pct, 1)}**${b.temp_superficie_c != null ? `, calor de superfície (Landsat 9) **${formatDecimal(b.temp_superficie_c, 1)}°C**` : ""}.`
+        `• **${b.nome}** (Zona ${b.zona}, ${iqvText}): **${formatInt(b.populacao)} moradores** em ${formatInt(b.domicilios)} domicílios. Pilares: Saneamento **${formatDecimal(b.pilar_saneamento, 1)}**, Clima **${formatDecimal(b.pilar_clima_verde, 1)}**, Acessibilidade **${formatDecimal(b.pilar_caminhabilidade, 1)}**, Infra **${formatDecimal(b.pilar_infra, 1)}**, Educação **${formatDecimal(b.pilar_educacao, 1)}**. Indicadores-chave: esgoto na rede **${formatPct(b.esgoto_rede_pct, 1)}**, água **${formatPct(b.agua_rede_pct, 1)}**, alfabetização 15+ **${formatPct(b.alfabetizacao_pct, 1)}**, arborização **${formatPct(b.arborizacao_pct, 1)}**, rampa **${formatPct(b.rampa_pct, 1)}**, bueiro **${formatPct(b.bueiro_pct, 1)}**${b.temp_superficie_c != null ? `, calor de superfície (Landsat 9) **${formatDecimal(b.temp_superficie_c, 1)}°C**` : ""}.`
       );
       links.push({
         label: `Abrir ficha de ${b.nome}`,
@@ -251,22 +256,35 @@ function buildGroundedContext(
     ibge &&
     !handledSpecialAnalysis &&
     (matchedBairros.length === 0 ||
-      /(ilumin|asfalt|paviment|calcad|popul|maior|menor|ranking|zona|indice)/.test(
+      /(qualidade|iqv|esgoto|agua|alfabetiz|ilumin|asfalt|paviment|calcad|popul|maior|menor|ranking|zona|indice|melhor|pior)/.test(
         q
       ))
   ) {
-    sources.push("IBGE Censo 2022 (123 bairros de Teresina)");
+    sources.push("IBGE Censo 2022 + NASA/USGS Landsat 9 (IQV-THE v1.0 · 121 elegíveis)");
     let metricKey:
+      | "indice_urbano"
+      | "esgoto_rede_pct"
+      | "agua_rede_pct"
+      | "alfabetizacao_pct"
       | "arborizacao_pct"
       | "iluminacao_pct"
       | "asfalto_pct"
       | "calcada_pct"
       | "rampa_pct"
       | "bueiro_pct"
-      | "populacao" = "arborizacao_pct";
-    let metricName = "arborização";
+      | "populacao" = "indice_urbano";
+    let metricName = "Qualidade de Vida (IQV-THE v1.0)";
 
-    if (/ilumin/.test(q)) {
+    if (/esgoto|saneam/.test(q)) {
+      metricKey = "esgoto_rede_pct";
+      metricName = "esgoto na rede";
+    } else if (/agua/.test(q)) {
+      metricKey = "agua_rede_pct";
+      metricName = "água encanada";
+    } else if (/alfabetiz|educac/.test(q)) {
+      metricKey = "alfabetizacao_pct";
+      metricName = "alfabetização (15+)";
+    } else if (/ilumin/.test(q)) {
       metricKey = "iluminacao_pct";
       metricName = "iluminação pública";
     } else if (/asfalt|paviment/.test(q)) {
@@ -284,10 +302,17 @@ function buildGroundedContext(
     } else if (/popul|morador|gente|habitan/.test(q)) {
       metricKey = "populacao";
       metricName = "população";
+    } else if (/arvor|arboriz/.test(q)) {
+      metricKey = "arborizacao_pct";
+      metricName = "arborização";
     }
 
     const valid = ibge.bairros.filter(
-      (b) => typeof b[metricKey] === "number" && b.domicilios_entorno >= 50
+      (b) =>
+        typeof b[metricKey] === "number" &&
+        (metricKey === "indice_urbano"
+          ? b.iqv_elegivel !== false
+          : b.domicilios >= 50)
     );
     const top3 = [...valid]
       .sort((a, b) => Number(b[metricKey] ?? 0) - Number(a[metricKey] ?? 0))
@@ -299,11 +324,13 @@ function buildGroundedContext(
     const fmt = (b: BairroRecord) =>
       metricKey === "populacao"
         ? `${formatInt(b.populacao)} hab.`
+        : metricKey === "indice_urbano"
+        ? `${formatDecimal(Number(b[metricKey]), 1)}/100`
         : formatPct(Number(b[metricKey]), 1);
 
     if (matchedBairros.length === 0) {
       lines.push(
-        `• **Top 3 bairros em ${metricName}** (50+ domicílios): ${top3
+        `• **Top 3 bairros em ${metricName}** (elegíveis, 50+ domicílios): ${top3
           .map((b) => `${b.nome} (${fmt(b)})`)
           .join(", ")}.`
       );
@@ -313,7 +340,7 @@ function buildGroundedContext(
           .join(", ")}.`
       );
       lines.push(
-        `• **Média oficial de Teresina**: ${formatInt(ibge.municipio.populacao)} habitantes · Arborização ${formatPct(ibge.municipio.arborizacao_pct, 1)} · Asfalto ${formatPct(ibge.municipio.asfalto_pct, 1)} · Iluminação ${formatPct(ibge.municipio.iluminacao_pct, 1)} · Rampa ${formatPct(ibge.municipio.rampa_pct, 1)}.`
+        `• **Média oficial de Teresina**: IQV-THE v1.0 **${formatDecimal(ibge.municipio.indice_urbano, 1)}/100** (${ibge.municipio.iqv_faixa ?? "Médio-Baixo"}) · ${formatInt(ibge.municipio.populacao)} hab. · Esgoto rede ${formatPct(ibge.municipio.esgoto_rede_pct, 1)} · Arborização ${formatPct(ibge.municipio.arborizacao_pct, 1)} · Rampa ${formatPct(ibge.municipio.rampa_pct, 1)}.`
       );
     }
 

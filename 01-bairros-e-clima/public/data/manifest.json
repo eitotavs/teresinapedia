@@ -2,7 +2,7 @@
   "project": "Teresinapédia (THE em Dados)",
   "municipality": "Teresina - PI",
   "ibge_code": "2211001",
-  "updated_at": "2026-12-13T06:53:43Z",
+  "updated_at": "2026-12-13T16:39:47Z",
   "datasets": {
     "ibge_censo_2022": {
       "title": "IBGE Censo 2022 — Bairros e Entorno dos Domicílios",
@@ -39,15 +39,15 @@
       "updated_at": "2026-12-13T06:24:52Z"
     },
     "ibge_qualidade_vida": {
-      "title": "Qualidade de Vida (4 Pilares: Saneamento, Infra, Caminhabilidade e Clima)",
-      "source": "IBGE Censo 2022 (Domicílios + Alfabetização + Entorno) + NASA/USGS Landsat 9",
+      "title": "IQV-THE v1.0 — Índice de Qualidade de Vida de Teresina (5 Pilares · OCDE/JRC)",
+      "source": "IBGE Censo 2022 (Domicílios, Alfabetização, Demografia e Entorno 10171) + NASA/USGS Landsat 9",
       "status": "real",
-      "records": 123,
+      "records": 121,
       "files": [
         "public/data/ibge_censo_2022.json"
       ],
-      "notes": "Qualidade de Vida média de Teresina: 58.7/100 | Água rede: 97.48% | Esgoto rede: 41.09% | Lixo: 98.65% | Alfabetização 15+: 93.62%.",
-      "updated_at": "2026-12-13T06:53:43Z"
+      "notes": "IQV-THE v1.0 (média ponderada): 51.6/100 (Médio-Baixo) em 121/123 bairros elegíveis | P1 Saneamento 75.6 · P2 Clima 39.1 · P3 Acessib. 29.3 · P4 Infra 52.8 · P5 Educação 71.1.",
+      "updated_at": "2026-12-13T16:39:47Z"
     }
   }
 }
