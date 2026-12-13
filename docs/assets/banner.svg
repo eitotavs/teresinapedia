@@ -86,9 +86,9 @@
 
       <!-- Card 2 -->
       <rect x="182" y="0" width="168" height="88" rx="12" fill="#111113" stroke="#242429"/>
-      <text x="198" y="24" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="0.6">QUALIDADE DE VIDA</text>
-      <text x="198" y="56" fill="#60A5FA" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="26" font-weight="700">58,7<tspan font-size="14" fill="#71717A">/100</tspan></text>
-      <text x="198" y="74" fill="#A1A1AA" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">média · 4 pilares</text>
+      <text x="198" y="24" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="0.6">IQV-THE v1.0</text>
+      <text x="198" y="56" fill="#60A5FA" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="26" font-weight="700">51,6<tspan font-size="14" fill="#71717A">/100</tspan></text>
+      <text x="198" y="74" fill="#A1A1AA" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">média · 5 pilares</text>
 
       <!-- Card 3 -->
       <rect x="364" y="0" width="168" height="88" rx="12" fill="#111113" stroke="#242429"/>

@@ -21,6 +21,7 @@
 </p>
 
 <p>
+  <a href="./iqv-the"><strong>IQV-THE v1.0</strong></a> •
   <a href="#-especial-1-em-destaque">Especial #1 no Ar</a> •
   <a href="#-mapa-dos-6-especiais">Mapa dos Especiais</a> •
   <a href="#-fontes-oficiais--integridade-de-dados">Fontes Oficiais</a> •
@@ -69,13 +70,15 @@ A **Rede Teresinapédia** transforma esses registros oficiais em **Especiais edi
 
 O [**Especial #1 — Raio-X dos Bairros & Clima (`01-bairros-e-clima/`)**](./01-bairros-e-clima) já está rodando com **4 pipelines de dados reais**:
 
-### 1. Raio-X dos 123 Bairros & Qualidade de Vida (`/bairros`)
+### 1. Raio-X dos 123 Bairros & `IQV-THE v1.0` (`/bairros`)
 - **Mapa coroplético interativo** com a malha oficial dos 123 bairros do IBGE (`CD2022`).
-- **Índice de Qualidade de Vida (0–100)** transparente em **4 pilares (25% cada)**:
-  1. **Saneamento & Educação:** água na rede (`97,48%`), esgoto na rede (`41,09%`), coleta de lixo (`98,65%`) e alfabetização 15+ (`93,62%`).
-  2. **Infraestrutura da Rua:** pavimentação, iluminação pública e drenagem/bueiro.
-  3. **Caminhabilidade:** calçada, calçada livre de obstáculos e rampa para cadeirante.
-  4. **Clima & Verde:** arborização, sombra densa (5+ árvores) e conforto térmico real via **Landsat 9**.
+- **Índice de Qualidade de Vida de Teresina — [`IQV-THE v1.0`](./iqv-the)** (`0–100`, protocolo **OCDE/JRC 2008**, média ponderada `51,6/100` em `121` bairros elegíveis) com **5 pilares independentes** agregados por média geométrica ponderada:
+  1. **Saneamento & Saúde Ambiental (30%):** esgoto escalonado (rede `41,1%` + fossa séptica), água na rede (`97,5%`), coleta de lixo (`98,7%`), banheiro exclusivo e conforto habitacional.
+  2. **Clima & Conforto Térmico — B-R-O Bró (25%):** calor real de superfície via **Landsat 9** (`38,8 °C–51,4 °C`), sombra densa (`5+` árvores) e arborização (`1+`).
+  3. **Acessibilidade & Caminhabilidade (15%):** calçada livre de obstáculos, rampa para cadeirante e existência de calçada.
+  4. **Infraestrutura & Mobilidade (15%):** bueiro/drenagem, pavimentação, iluminação pública, ponto de ônibus e ciclovia.
+  5. **Educação & Capital Humano (15%):** alfabetização 15+ geral e dos responsáveis (régua normativa `75–100%`).
+- 👉 **Pasta dedicada do índice ([`iqv-the/`](./iqv-the)):** metodologia completa, dicionário de dados, CSV/JSON prontos e calculadora standalone em Python (`iqv_the.py`) para auditar, simular cenários ou adaptar a outras cidades.
 - **6 visões integradas:** Mapa Coroplético, Radiografia das 5 Zonas (`Centro`, `Leste`, `Norte`, `Sul`, `Sudeste`), Ranking, Comparador A vs B, **Card Wrapped** exportável em PNG e Tabela Completa em CSV.
 
 ### 2. Calor de Satélite, B-R-O Bró & Dengue (`/clima`)
@@ -123,6 +126,7 @@ teresinapedia/
 ├── .agents/                          # Skills compartilhadas (UI, React, Tailwind v4, SEO)
 ├── .github/                          # Templates de Issues e contribuição
 ├── docs/assets/                      # Banners vetoriais e assets de documentação
+├── iqv-the/                          # Documentação oficial, dados CSV/JSON e CLI Python do IQV-THE v1.0
 ├── DESIGN-SYSTEM.md                  # Tokens Light/Dark, tipografia e contrato editorial
 ├── ROADMAP.md                        # Planejamento vivo dos 6 Especiais + Portal Central
 ├── CONTRIBUTING.md                   # Guia de contribuição e integridade de dados
@@ -147,7 +151,7 @@ Todos os datasets ativos estão registrados em [`01-bairros-e-clima/public/data/
 | Dataset | Origem Oficial | Cobertura | Status |
 | :--- | :--- | :--- | :---: |
 | `ibge_censo_2022` | IBGE Censo Demográfico 2022 + Malha CD2022 | **123 bairros** com polígonos e entorno urbano | 🟢 Real |
-| `ibge_qualidade_vida` | IBGE Domicílios + Alfabetização + Entorno + Landsat 9 | **123 bairros** · média THE `58,7/100` | 🟢 Real |
+| `ibge_qualidade_vida` | IBGE Domicílios + Alfabetização + Entorno + Landsat 9 | **121/123 bairros elegíveis** · `IQV-THE v1.0` média `51,6/100` ([`iqv-the/`](./iqv-the)) | 🟢 Real |
 | `landsat_calor_teresina` | NASA/USGS Landsat 9 C2L2 (Planetary Computer STAC) | **122 bairros** · passagem `0%` nuvens (`38,8°C–51,4°C`) | 🟢 Real |
 | `infodengue_teresina` | InfoDengue (Fiocruz/FGV `2211001`) + Open-Meteo | **205 semanas** (`SE 01/23` a `SE 48/26`) | 🟢 Real |
 

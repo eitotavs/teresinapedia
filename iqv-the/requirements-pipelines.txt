@@ -1,0 +1,9 @@
+# Dependências Python para reexecutar os pipelines completos de coleta oficial
+# (Necessário APENAS para re-baixar e processar as imagens térmicas de satélite NASA/USGS Landsat 9.
+# Os scripts do IBGE e a calculadora standalone iqv_the.py usam apenas a biblioteca padrão do Python 3.10+.)
+
+numpy>=1.26
+planetary-computer>=1.0
+pyproj>=3.6
+rasterio>=1.3
+shapely>=2.0
