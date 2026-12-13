@@ -1,0 +1,91 @@
+<svg width="1280" height="224" viewBox="0 0 1280 224" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa dos 6 Especiais da Rede Teresinapédia">
+  <rect x="0.5" y="0.5" width="1279" height="223" rx="16" fill="#09090B" stroke="#242429"/>
+
+  <!-- Cabeçalho -->
+  <text x="28" y="34" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1">
+    ARQUITETURA DO MONOREPO · 6 ESPECIAIS INDEPENDENTES + PORTAL CENTRAL
+  </text>
+  <text x="1252" y="34" text-anchor="end" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">
+    teresinapedia.com
+  </text>
+
+  <!-- 6 Cartões dos Especiais -->
+  <!-- 01 -->
+  <g transform="translate(28, 52)">
+    <rect x="0" y="0" width="194" height="146" rx="12" fill="#111113" stroke="#3B82F6" stroke-width="1.4"/>
+    <rect x="14" y="14" width="76" height="20" rx="10" fill="#10B981" fill-opacity="0.16" stroke="#10B981" stroke-opacity="0.45"/>
+    <circle cx="25" cy="24" r="3" fill="#10B981"/>
+    <text x="33" y="27.5" fill="#34D399" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600">PRONTO V1</text>
+    <text x="180" y="28" text-anchor="end" fill="#60A5FA" font-family="ui-monospace, monospace" font-size="11" font-weight="700">#01</text>
+    <text x="14" y="60" fill="#FAFAFA" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="700">Bairros &amp; Clima</text>
+    <text x="14" y="80" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">123 bairros, Qualidade</text>
+    <text x="14" y="96" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">de Vida, Landsat 9,</text>
+    <text x="14" y="112" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">B-R-O Bró &amp; Dengue</text>
+    <text x="14" y="134" fill="#60A5FA" font-family="ui-monospace, monospace" font-size="10">01-bairros-e-clima/</text>
+  </g>
+
+  <!-- 02 -->
+  <g transform="translate(234, 52)">
+    <rect x="0" y="0" width="194" height="146" rx="12" fill="#111113" stroke="#242429"/>
+    <rect x="14" y="14" width="76" height="20" rx="10" fill="#3B82F6" fill-opacity="0.14" stroke="#3B82F6" stroke-opacity="0.4"/>
+    <text x="23" y="27.5" fill="#60A5FA" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600">PRÓXIMO</text>
+    <text x="180" y="28" text-anchor="end" fill="#71717A" font-family="ui-monospace, monospace" font-size="11" font-weight="700">#02</text>
+    <text x="14" y="60" fill="#FAFAFA" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="700">Bolso Teresina</text>
+    <text x="14" y="80" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">Gasolina (ANP),</text>
+    <text x="14" y="96" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">Voos SBTE (ANAC) &amp;</text>
+    <text x="14" y="112" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">Energia Solar (INPE)</text>
+    <text x="14" y="134" fill="#71717A" font-family="ui-monospace, monospace" font-size="10">02-bolso-teresina/</text>
+  </g>
+
+  <!-- 03 -->
+  <g transform="translate(440, 52)">
+    <rect x="0" y="0" width="194" height="146" rx="12" fill="#111113" stroke="#242429"/>
+    <rect x="14" y="14" width="66" height="20" rx="10" fill="#18181B" stroke="#32323A"/>
+    <text x="24" y="27.5" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="9.5">NA FILA</text>
+    <text x="180" y="28" text-anchor="end" fill="#71717A" font-family="ui-monospace, monospace" font-size="11" font-weight="700">#03</text>
+    <text x="14" y="60" fill="#FAFAFA" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="700">Energia &amp; Ônibus</text>
+    <text x="14" y="80" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">Apagões DEC/FEC</text>
+    <text x="14" y="96" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">(ANEEL) &amp; Mobilidade</text>
+    <text x="14" y="112" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">(Inthegra / TCE-PI)</text>
+    <text x="14" y="134" fill="#71717A" font-family="ui-monospace, monospace" font-size="10">03-energia-e-onibus/</text>
+  </g>
+
+  <!-- 04 -->
+  <g transform="translate(646, 52)">
+    <rect x="0" y="0" width="194" height="146" rx="12" fill="#111113" stroke="#242429"/>
+    <rect x="14" y="14" width="66" height="20" rx="10" fill="#18181B" stroke="#32323A"/>
+    <text x="24" y="27.5" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="9.5">NA FILA</text>
+    <text x="180" y="28" text-anchor="end" fill="#71717A" font-family="ui-monospace, monospace" font-size="11" font-weight="700">#04</text>
+    <text x="14" y="60" fill="#FAFAFA" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="700">Calor &amp; 40 Anos</text>
+    <text x="14" y="80" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">Ilhas de Calor,</text>
+    <text x="14" y="96" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">Queimadas (INPE) &amp;</text>
+    <text x="14" y="112" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">MapBiomas 1985–26</text>
+    <text x="14" y="134" fill="#71717A" font-family="ui-monospace, monospace" font-size="10">04-calor-queimadas/</text>
+  </g>
+
+  <!-- 05 -->
+  <g transform="translate(852, 52)">
+    <rect x="0" y="0" width="194" height="146" rx="12" fill="#111113" stroke="#242429"/>
+    <rect x="14" y="14" width="66" height="20" rx="10" fill="#18181B" stroke="#32323A"/>
+    <text x="24" y="27.5" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="9.5">NA FILA</text>
+    <text x="180" y="28" text-anchor="end" fill="#71717A" font-family="ui-monospace, monospace" font-size="11" font-weight="700">#05</text>
+    <text x="14" y="60" fill="#FAFAFA" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="700">Desertos &amp; CNPJ</text>
+    <text x="14" y="80" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">Serviços por 10k hab.</text>
+    <text x="14" y="96" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">(Receita Federal +</text>
+    <text x="14" y="112" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">População IBGE)</text>
+    <text x="14" y="134" fill="#71717A" font-family="ui-monospace, monospace" font-size="10">05-desertos-cnpj/</text>
+  </g>
+
+  <!-- 06 -->
+  <g transform="translate(1058, 52)">
+    <rect x="0" y="0" width="194" height="146" rx="12" fill="#111113" stroke="#242429"/>
+    <rect x="14" y="14" width="66" height="20" rx="10" fill="#18181B" stroke="#32323A"/>
+    <text x="24" y="27.5" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="9.5">NA FILA</text>
+    <text x="180" y="28" text-anchor="end" fill="#71717A" font-family="ui-monospace, monospace" font-size="11" font-weight="700">#06</text>
+    <text x="14" y="60" fill="#FAFAFA" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="700">Política &amp; Obras</text>
+    <text x="14" y="80" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">Câmara (29 vereadores),</text>
+    <text x="14" y="96" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">DOM / TCE-PI &amp;</text>
+    <text x="14" y="112" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">Consumidor.gov.br</text>
+    <text x="14" y="134" fill="#71717A" font-family="ui-monospace, monospace" font-size="10">06-politica-obras/</text>
+  </g>
+</svg>
