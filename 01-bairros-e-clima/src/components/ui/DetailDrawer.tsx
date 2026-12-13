@@ -12,6 +12,7 @@ interface DetailDrawerProps {
   subtitle?: string;
   exportFilename: string;
   watermarkSource: string;
+  leftPanel?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -23,6 +24,7 @@ export function DetailDrawer({
   subtitle,
   exportFilename,
   watermarkSource,
+  leftPanel,
   children,
 }: DetailDrawerProps) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -60,12 +62,23 @@ export function DetailDrawer({
       style={{ backgroundColor: "var(--overlay)" }}
       onClick={onClose}
     >
+      {leftPanel && (
+        <div className="hidden flex-1 items-center justify-center p-5 lg:flex xl:p-8">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="h-[min(86vh,760px)] w-full max-w-3xl"
+          >
+            {leftPanel}
+          </div>
+        </div>
+      )}
+
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="relative flex h-full w-full max-w-xl flex-col border-l border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] shadow-2xl"
+        className="relative flex h-full w-full max-w-xl shrink-0 flex-col border-l border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] p-5">
           <div className="min-w-0">

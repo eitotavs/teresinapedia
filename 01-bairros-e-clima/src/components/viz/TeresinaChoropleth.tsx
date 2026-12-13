@@ -352,11 +352,12 @@ export function TeresinaChoropleth({
     ? "linear-gradient(90deg, #18181B 0%, #1E3A8A 35%, #2563EB 70%, #60A5FA 100%)"
     : "linear-gradient(90deg, #E2E8F0 0%, #93C5FD 35%, #3B82F6 70%, #1D4ED8 100%)";
 
-  const missingFill = isDark ? "#141417" : "#F1F5F9";
-  const baseStroke = isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(15, 23, 42, 0.14)";
-  const fadedStroke = isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(15, 23, 42, 0.06)";
-  const zoneInnerStroke = isDark ? "rgba(255, 255, 255, 0.07)" : "rgba(255, 255, 255, 0.35)";
-  const hoverStroke = isDark ? "#FAFAFA" : "#09090B";
+  const missingFill = isDark ? "#18181B" : "#E5DFD3";
+  const baseStroke = isDark ? "rgba(9, 9, 11, 0.82)" : "rgba(250, 247, 241, 0.94)";
+  const fadedStroke = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.08)";
+  const zoneInnerStroke = isDark ? "rgba(9, 9, 11, 0.45)" : "rgba(255, 255, 255, 0.55)";
+  const hoverStroke = isDark ? "#FFFFFF" : "#09090B";
+  const hoverContrastFill = isThermal ? "#22D3EE" : "#F59E0B";
 
   return (
     <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)]">
@@ -429,6 +430,17 @@ export function TeresinaChoropleth({
 
       {/* Área do mapa + HUD flutuante */}
       <div className="relative">
+        {/* Selo editorial MAPA TERESINA no topo direito */}
+        <div className="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)]/90 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+          <span
+            className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
+            aria-hidden="true"
+          />
+          <span className="font-display text-[11px] font-bold tracking-[0.14em] text-[var(--ink)] uppercase">
+            MAPA TERESINA
+          </span>
+        </div>
+
         <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[248px] rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 px-3 py-2.5 shadow-sm backdrop-blur-sm">
           {activeMode === "bairros" && hoveredBairro ? (
             <>
@@ -530,7 +542,25 @@ export function TeresinaChoropleth({
               height / 2 + pan.y
             }) scale(${zoom}) translate(${-width / 2}, ${-height / 2})`}
           >
-            {paths.map((item) => {
+            {[...paths]
+              .sort((a, b) => {
+                const aTop =
+                  (activeMode === "zonas"
+                    ? hoveredZona === a.zona
+                    : hoveredId === a.id) ||
+                  (activeMode === "bairros" && selectedBairroId === a.id)
+                    ? 1
+                    : 0;
+                const bTop =
+                  (activeMode === "zonas"
+                    ? hoveredZona === b.zona
+                    : hoveredId === b.id) ||
+                  (activeMode === "bairros" && selectedBairroId === b.id)
+                    ? 1
+                    : 0;
+                return aTop - bTop;
+              })
+              .map((item) => {
               const rec = bairroById.get(item.id);
               const zoneAgg = zoneAggregates.get(item.zona);
               const rawVal =
@@ -556,10 +586,12 @@ export function TeresinaChoropleth({
                   ? hoveredZona === item.zona
                   : hoveredId === item.id;
 
-              const fill =
+              const baseFill =
                 rawVal === null || rawVal === undefined
                   ? missingFill
                   : interpolateScaleColor(norm, isDark, isThermal);
+
+              const fill = isHovered ? hoverContrastFill : baseFill;
 
               const stroke = isSelected
                 ? hoverStroke
@@ -571,23 +603,26 @@ export function TeresinaChoropleth({
                 ? baseStroke
                 : fadedStroke;
 
-              const strokeWidth = isSelected
-                ? 1.8 / zoom
-                : isHovered
-                ? 1.3 / zoom
+              const strokeWidth = isHovered
+                ? 2.1 / zoom
+                : isSelected
+                ? 2.0 / zoom
                 : activeMode === "zonas"
-                ? 0.45 / zoom
-                : 0.65 / zoom;
+                ? 0.7 / zoom
+                : 1.15 / zoom;
 
               return (
                 <path
                   key={item.id}
                   d={item.d}
                   fill={fill}
-                  fillOpacity={inZona ? (isHovered ? 1 : 0.94) : 0.18}
+                  fillOpacity={
+                    isHovered ? 1 : inZona ? 0.94 : 0.18
+                  }
                   stroke={stroke}
                   strokeWidth={strokeWidth}
-                  className="cursor-pointer transition-[fill,fill-opacity] duration-200"
+                  strokeLinejoin="round"
+                  className="cursor-pointer transition-[fill,fill-opacity,stroke] duration-150"
                   onMouseEnter={() => {
                     if (activeMode === "zonas") setHoveredZona(item.zona);
                     else setHoveredId(item.id);

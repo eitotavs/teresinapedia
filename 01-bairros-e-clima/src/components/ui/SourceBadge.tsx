@@ -14,7 +14,7 @@ export function SourceBadge({ source, updatedAt, status }: SourceBadgeProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--ink-secondary)]">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--ink)]">
         <Database className="h-3.5 w-3.5 text-[var(--accent-ink)]" />
         <span>{source}</span>
       </span>

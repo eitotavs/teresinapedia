@@ -43,6 +43,7 @@ import {
   TeresinaChoropleth,
   type BairroMetricKey,
 } from "@/components/viz/TeresinaChoropleth";
+import { BairroZoomMap } from "@/components/viz/BairroZoomMap";
 import { HorizontalBarChart } from "@/components/viz/HorizontalBarChart";
 
 type DisplayMode = "pct" | "abs" | "vs_media";
@@ -59,10 +60,41 @@ interface MetricConfig {
   isTemp?: boolean;
 }
 
-const METRIC_GROUPS: { id: MetricGroupId; label: string }[] = [
-  { id: "essenciais", label: "Qualidade & Base" },
-  { id: "sombra_calor", label: "Sombra & Calor" },
-  { id: "mobilidade", label: "Mobilidade" },
+const METRIC_GROUPS: {
+  id: MetricGroupId;
+  label: string;
+  icon: string;
+  activeClass: string;
+  idleDotClass: string;
+  idleIconClass: string;
+}[] = [
+  {
+    id: "essenciais",
+    label: "Qualidade & Base",
+    icon: "indice_urbano",
+    activeClass:
+      "bg-blue-600 text-white shadow-[0_0_18px_-4px_rgba(37,99,235,0.75)] dark:bg-blue-500",
+    idleDotClass: "bg-blue-500",
+    idleIconClass: "text-blue-600 dark:text-blue-400",
+  },
+  {
+    id: "sombra_calor",
+    label: "Sombra & Calor",
+    icon: "calor",
+    activeClass:
+      "bg-amber-500 text-zinc-950 shadow-[0_0_18px_-4px_rgba(245,158,11,0.75)]",
+    idleDotClass: "bg-amber-500",
+    idleIconClass: "text-amber-600 dark:text-amber-400",
+  },
+  {
+    id: "mobilidade",
+    label: "Mobilidade",
+    icon: "ponto_onibus_pct",
+    activeClass:
+      "bg-emerald-500 text-zinc-950 shadow-[0_0_18px_-4px_rgba(16,185,129,0.7)]",
+    idleDotClass: "bg-emerald-500",
+    idleIconClass: "text-emerald-600 dark:text-emerald-400",
+  },
 ];
 
 const METRICS: MetricConfig[] = [
@@ -384,6 +416,7 @@ export function BairrosModule() {
   const [selectedGroup, setSelectedGroup] = useState<MetricGroupId>(
     metricCfg.group
   );
+  const [showAllAnalyses, setShowAllAnalyses] = useState(false);
   const [searchInput, setSearchInput] = useState(busca);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
@@ -531,16 +564,23 @@ export function BairrosModule() {
     )[0];
   }, [bairrosWithMetric, metricCfg.key]);
 
-  // 3 novas análises reais de alto valor (baseadas nos campos oficiais do IBGE Censo 2022)
+  // 6 análises reais organizadas pelos 3 blocos (2 por bloco: Qualidade & Base, Sombra & Calor, Mobilidade)
   const analisesData = useMemo(() => {
     if (!censo) {
       return {
+        abismoEsgoto: [] as BairroRecord[],
+        abismoEsgotoPop: 0,
+        iqvCritico: [] as BairroRecord[],
+        iqvCriticoCount: 0,
+        iqvCriticoPop: 0,
         deficitSombra: [] as BairroRecord[],
         deficitSombraCriticosPop: 0,
         asfaltoSemBueiro: [] as BairroRecord[],
         asfaltoSemBueiroPop: 0,
         calcadaIlusoria: [] as BairroRecord[],
         calcadaIlusoriaPop: 0,
+        desertoMobilidade: [] as BairroRecord[],
+        desertoMobilidadePop: 0,
       };
     }
 
@@ -549,7 +589,46 @@ export function BairrosModule() {
         ? censo.bairros
         : censo.bairros.filter((b) => b.zona === zona);
 
-    // 1. Déficit de Sombra no B-R-O Bró: bairros populosos (>= 2.000 hab.) com menor arborização
+    // 1A. Qualidade & Base — Abismo do Esgoto na Rede (água >= 85% e esgoto rede < 20% em bairros >= 2.000 hab.)
+    const abismoEsgoto = [...base]
+      .filter(
+        (b) =>
+          b.populacao >= 2000 &&
+          typeof b.agua_rede_pct === "number" &&
+          typeof b.esgoto_rede_pct === "number" &&
+          b.agua_rede_pct >= 85 &&
+          b.esgoto_rede_pct < 20
+      )
+      .sort(
+        (a, b) =>
+          (a.esgoto_rede_pct ?? 100) - (b.esgoto_rede_pct ?? 100) ||
+          b.populacao - a.populacao
+      );
+    const abismoEsgotoPop = abismoEsgoto.reduce(
+      (acc, b) => acc + b.populacao,
+      0
+    );
+
+    // 1B. Qualidade & Base — IQV-THE Crítico & Defasagem Educacional
+    const iqvCritico = [...base]
+      .filter(
+        (b) => b.iqv_elegivel !== false && typeof b.indice_urbano === "number"
+      )
+      .sort(
+        (a, b) =>
+          (a.indice_urbano ?? 100) - (b.indice_urbano ?? 100) ||
+          (a.pilar_educacao ?? 100) - (b.pilar_educacao ?? 100)
+      );
+    const criticosReais = iqvCritico.filter(
+      (b) => (b.indice_urbano ?? 100) < 45
+    );
+    const iqvCriticoCount = criticosReais.length;
+    const iqvCriticoPop = criticosReais.reduce(
+      (acc, b) => acc + b.populacao,
+      0
+    );
+
+    // 2A. Sombra & Calor — Déficit de Sombra & Calor no B-R-O Bró
     const deficitSombra = [...base]
       .filter(
         (b) => b.populacao >= 2000 && typeof b.arborizacao_pct === "number"
@@ -563,7 +642,7 @@ export function BairrosModule() {
       .filter((b) => (b.arborizacao_pct ?? 100) < 40)
       .reduce((acc, b) => acc + b.populacao, 0);
 
-    // 2. Risco de Alagamento Urbano (Asfalto sem Bueiro): asfalto >= 85% e bueiro <= 10%
+    // 2B. Sombra & Calor — Risco de Alagamento Urbano (Asfalto sem Bueiro)
     const asfaltoSemBueiro = [...base]
       .filter(
         (b) =>
@@ -583,7 +662,7 @@ export function BairrosModule() {
       0
     );
 
-    // 3. Calçada Ilusória (Acessibilidade): calçada >= 85%, rampa <= 5%, ordenado por obstáculo
+    // 3A. Mobilidade — Calçada Ilusória (Acessibilidade)
     const calcadaIlusoria = [...base]
       .filter(
         (b) =>
@@ -601,13 +680,39 @@ export function BairrosModule() {
       0
     );
 
+    // 3B. Mobilidade — Deserto de Transporte & Bicicleta (>= 2.000 hab.)
+    const desertoMobilidade = [...base]
+      .filter(
+        (b) =>
+          b.populacao >= 2000 &&
+          typeof b.ponto_onibus_pct === "number" &&
+          typeof b.ciclovia_pct === "number"
+      )
+      .sort(
+        (a, b) =>
+          (a.ponto_onibus_pct ?? 100) +
+            (a.ciclovia_pct ?? 100) -
+            ((b.ponto_onibus_pct ?? 100) + (b.ciclovia_pct ?? 100)) ||
+          b.populacao - a.populacao
+      );
+    const desertoMobilidadePop = desertoMobilidade
+      .filter((b) => (b.ponto_onibus_pct ?? 100) < 5)
+      .reduce((acc, b) => acc + b.populacao, 0);
+
     return {
+      abismoEsgoto,
+      abismoEsgotoPop,
+      iqvCritico,
+      iqvCriticoCount,
+      iqvCriticoPop,
       deficitSombra,
       deficitSombraCriticosPop,
       asfaltoSemBueiro,
       asfaltoSemBueiroPop,
       calcadaIlusoria,
       calcadaIlusoriaPop,
+      desertoMobilidade,
+      desertoMobilidadePop,
     };
   }, [censo, zona]);
 
@@ -1090,9 +1195,13 @@ export function BairrosModule() {
           </div>
         </div>
 
-        {/* Seletor de indicadores agrupado em 3 categorias */}
-        <div className="mt-2.5 flex flex-col gap-2 border-t border-[var(--border)] pt-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex shrink-0 self-start rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs">
+        {/* Seletor de indicadores agrupado em 3 blocos principais vibrantes */}
+        <div className="mt-2.5 flex flex-col gap-2.5 border-t border-[var(--border)] pt-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            role="group"
+            aria-label="Blocos principais de indicadores"
+            className="inline-flex shrink-0 flex-wrap items-center gap-1 self-start rounded-full border border-[var(--border-strong)] bg-[var(--bg)] p-1 text-xs"
+          >
             {METRIC_GROUPS.map((g) => {
               const isOpen = selectedGroup === g.id;
               const containsActive = metricCfg.group === g.id;
@@ -1100,16 +1209,24 @@ export function BairrosModule() {
                 <button
                   key={g.id}
                   type="button"
-                  onClick={() => setSelectedGroup(g.id)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-medium transition-colors ${
+                  onClick={() => {
+                    setSelectedGroup(g.id);
+                    setShowAllAnalyses(false);
+                  }}
+                  aria-pressed={isOpen}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-all ${
                     isOpen
-                      ? "bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs"
-                      : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                      ? g.activeClass
+                      : "text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
                   }`}
                 >
+                  <MetricIcon
+                    name={g.icon}
+                    className={`h-3.5 w-3.5 ${isOpen ? "" : g.idleIconClass}`}
+                  />
                   <span>{g.label}</span>
                   {containsActive && !isOpen && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                    <span className={`h-1.5 w-1.5 rounded-full ${g.idleDotClass}`} />
                   )}
                 </button>
               );
@@ -1162,7 +1279,7 @@ export function BairrosModule() {
         tabs={[
           { id: "mapa", label: "Mapa" },
           { id: "zonas", label: "Zonas", count: censo.zonas.length },
-          { id: "analises", label: "Análises", count: 3 },
+          { id: "analises", label: "Análises", count: 6 },
           { id: "comparador", label: "Comparador" },
           { id: "wrapped", label: "Card Wrapped" },
           { id: "tabela", label: "Tabela", count: filteredBairros.length },
@@ -1412,305 +1529,700 @@ export function BairrosModule() {
         </CornerCard>
       )}
 
-      {/* ABA 3: ANÁLISES PROFUNDAS (3 LENTES REAIS DO CENSO 2022) */}
+      {/* ABA 3: ANÁLISES PROFUNDAS — SINCRONIZADAS COM OS 3 BLOCOS (6 LENTES REAIS) */}
       {aba === "analises" && (
-        <div className="space-y-6">
-          {/* Lente 1: Déficit de Sombra no B-R-O Bró */}
-          <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-            <div className="p-5 sm:p-6">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-ink)]">
-                      <MetricIcon name="sombra" className="h-4 w-4" />
-                    </span>
-                    <h2 className="font-display text-lg font-bold text-[var(--ink)]">
-                      Déficit de Sombra no B-R-O Bró
-                    </h2>
-                  </div>
-                  <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
-                    Bairros populosos (2.000+ moradores) com menor cobertura de
-                    árvores na face de quadra — onde mais teresinenses enfrentam
-                    o calor sem sombra.
-                  </p>
-                </div>
+        <div className="space-y-5">
+          {/* Barra de controle das análises sincronizada com os 3 blocos principais */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {METRIC_GROUPS.map((g) => {
+                const active = !showAllAnalyses && selectedGroup === g.id;
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedGroup(g.id);
+                      setShowAllAnalyses(false);
+                    }}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
+                      active
+                        ? `${g.activeClass} border-transparent`
+                        : "border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                    }`}
+                  >
+                    <MetricIcon
+                      name={g.icon}
+                      className={`h-3.5 w-3.5 ${active ? "" : g.idleIconClass}`}
+                    />
+                    <span>{g.label}</span>
+                    <span className="font-mono text-[10px] opacity-80">2</span>
+                  </button>
+                );
+              })}
 
-                <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
-                  <div className="tabular-nums font-mono text-lg font-bold text-[var(--accent-ink)]">
-                    {formatInt(analisesData.deficitSombraCriticosPop)}
-                  </div>
-                  <div className="text-[11px] text-[var(--ink-muted)]">
-                    moradores com &lt;40% arborização
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 overflow-x-auto">
-                <table className="w-full min-w-[560px] border-collapse text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
-                      <th className="py-2 pr-3 font-medium">Bairro</th>
-                      <th className="px-3 py-2 font-medium">Zona</th>
-                      <th className="px-3 py-2 text-right font-medium">
-                        População
-                      </th>
-                      <th className="px-3 py-2 text-right font-medium">
-                        Arborização
-                      </th>
-                      <th className="py-2 pl-3 text-right font-medium">
-                        Densa (5+ árv.)
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border)] tabular-nums">
-                    {analisesData.deficitSombra.slice(0, 8).map((b) => (
-                      <tr
-                        key={b.id}
-                        onClick={() => updateParams({ ficha: b.id })}
-                        className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
-                      >
-                        <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
-                          {b.nome}
-                        </td>
-                        <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
-                          {b.zona}
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
-                          {formatInt(b.populacao)}
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-mono font-semibold text-[var(--accent-ink)]">
-                          {formatPct(b.arborizacao_pct, 1)}
-                        </td>
-                        <td className="py-2.5 pl-3 text-right font-mono text-[var(--ink-secondary)]">
-                          {formatPct(b.arborizacao_5plus_pct ?? null, 1)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
-              <MetricExplainTrigger
-                metricId="deficit_sombra"
-                label="Como essa métrica é feita?"
-                compact
-              />
               <button
                 type="button"
-                onClick={() =>
-                  updateParams({
-                    aba: "mapa",
-                    metrica: "arborizacao_pct",
-                    ordem: "asc",
-                  })
-                }
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                onClick={() => setShowAllAnalyses(true)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                  showAllAnalyses
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
+                    : "border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                }`}
               >
-                <span>Ver arborização no mapa</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
+                <span>Ver todas</span>
+                <span className="font-mono text-[10px] opacity-80">6</span>
               </button>
             </div>
-          </section>
 
-          {/* Lente 2: Risco de Alagamento Urbano (Asfalto sem Bueiro) */}
-          <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-            <div className="p-5 sm:p-6">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-ink)]">
-                      <MetricIcon name="alagamento" className="h-4 w-4" />
-                    </span>
-                    <h2 className="font-display text-lg font-bold text-[var(--ink)]">
-                      Risco de Alagamento Urbano (Asfalto sem Bueiro)
-                    </h2>
+            <span className="text-[11px] text-[var(--ink-muted)]">
+              {showAllAnalyses
+                ? "Mostrando todas as 6 análises dos 3 blocos"
+                : `Sincronizado com o bloco ${
+                    METRIC_GROUPS.find((g) => g.id === selectedGroup)?.label ?? ""
+                  }`}
+            </span>
+          </div>
+
+          {/* BLOCO 1: QUALIDADE & BASE (2 lentes) */}
+          {(showAllAnalyses || selectedGroup === "essenciais") && (
+            <>
+              {/* Lente 1A: Abismo do Esgoto na Rede */}
+              <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+                <div className="p-5 sm:p-6">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                          <MetricIcon name="esgoto_rede_pct" className="h-4 w-4" />
+                        </span>
+                        <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                          Abismo do Esgoto na Rede (Água vs. Esgoto)
+                        </h2>
+                      </div>
+                      <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
+                        Bairros populosos (2.000+ moradores) onde a água encanada
+                        já chega a quase todas as casas (85%+), mas menos de 20%
+                        têm esgoto ligado à rede geral.
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
+                      <div className="tabular-nums font-mono text-lg font-bold text-blue-600 dark:text-blue-400">
+                        {analisesData.abismoEsgoto.length} bairros
+                      </div>
+                      <div className="text-[11px] text-[var(--ink-muted)]">
+                        {formatInt(analisesData.abismoEsgotoPop)} moradores
+                      </div>
+                    </div>
                   </div>
-                  <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
-                    Bairros com solo altamente impermeabilizado (85%+ de via
-                    pavimentada) e drenagem quase inexistente (10% ou menos de
-                    bueiros).
-                  </p>
-                </div>
 
-                <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
-                  <div className="tabular-nums font-mono text-lg font-bold text-[var(--accent-ink)]">
-                    {analisesData.asfaltoSemBueiro.length} bairros
-                  </div>
-                  <div className="text-[11px] text-[var(--ink-muted)]">
-                    {formatInt(analisesData.asfaltoSemBueiroPop)} moradores
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 overflow-x-auto">
-                <table className="w-full min-w-[560px] border-collapse text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
-                      <th className="py-2 pr-3 font-medium">Bairro</th>
-                      <th className="px-3 py-2 font-medium">Zona</th>
-                      <th className="px-3 py-2 text-right font-medium">
-                        População
-                      </th>
-                      <th className="px-3 py-2 text-right font-medium">
-                        Asfalto
-                      </th>
-                      <th className="py-2 pl-3 text-right font-medium">
-                        Bueiros
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border)] tabular-nums">
-                    {analisesData.asfaltoSemBueiro.slice(0, 8).map((b) => (
-                      <tr
-                        key={b.id}
-                        onClick={() => updateParams({ ficha: b.id })}
-                        className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
-                      >
-                        <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
-                          {b.nome}
-                        </td>
-                        <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
-                          {b.zona}
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
-                          {formatInt(b.populacao)}
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-mono text-[var(--ink)]">
-                          {formatPct(b.asfalto_pct, 1)}
-                        </td>
-                        <td className="py-2.5 pl-3 text-right font-mono font-semibold text-[var(--accent-ink)]">
-                          {formatPct(b.bueiro_pct, 1)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
-              <MetricExplainTrigger
-                metricId="asfalto_sem_bueiro"
-                label="Como essa métrica é feita?"
-                compact
-              />
-              <button
-                type="button"
-                onClick={() =>
-                  updateParams({
-                    aba: "mapa",
-                    metrica: "bueiro_pct",
-                    ordem: "asc",
-                  })
-                }
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
-              >
-                <span>Ver bueiros no mapa</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </section>
-
-          {/* Lente 3: Calçada Ilusória (Acessibilidade) */}
-          <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-            <div className="p-5 sm:p-6">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-ink)]">
-                      <MetricIcon name="acessibilidade" className="h-4 w-4" />
-                    </span>
-                    <h2 className="font-display text-lg font-bold text-[var(--ink)]">
-                      Calçada Ilusória (Acessibilidade)
-                    </h2>
-                  </div>
-                  <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
-                    Bairros onde quase toda rua tem calçada (85%+), mas com alta
-                    presença de obstáculos e quase nenhuma rampa para cadeirante
-                    (5% ou menos).
-                  </p>
-                </div>
-
-                <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
-                  <div className="tabular-nums font-mono text-lg font-bold text-[var(--accent-ink)]">
-                    {analisesData.calcadaIlusoria.length} bairros
-                  </div>
-                  <div className="text-[11px] text-[var(--ink-muted)]">
-                    {formatInt(analisesData.calcadaIlusoriaPop)} moradores
+                  <div className="mt-5 overflow-x-auto">
+                    <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
+                          <th className="py-2 pr-3 font-medium">Bairro</th>
+                          <th className="px-3 py-2 font-medium">Zona</th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            População
+                          </th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            Água rede
+                          </th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            Esgoto rede
+                          </th>
+                          <th className="py-2 pl-3 text-right font-medium">
+                            Adequado (c/ fossa)
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                        {analisesData.abismoEsgoto.slice(0, 8).map((b) => (
+                          <tr
+                            key={b.id}
+                            onClick={() => updateParams({ ficha: b.id })}
+                            className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
+                          >
+                            <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                              {b.nome}
+                            </td>
+                            <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
+                              {b.zona}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                              {formatInt(b.populacao)}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono text-[var(--ink)]">
+                              {formatPct(b.agua_rede_pct ?? null, 1)}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono font-semibold text-blue-600 dark:text-blue-400">
+                              {formatPct(b.esgoto_rede_pct ?? null, 1)}
+                            </td>
+                            <td className="py-2.5 pl-3 text-right font-mono text-[var(--ink-secondary)]">
+                              {formatPct(b.esgoto_adequado_pct ?? null, 1)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
-              </div>
 
-              <div className="mt-5 overflow-x-auto">
-                <table className="w-full min-w-[560px] border-collapse text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
-                      <th className="py-2 pr-3 font-medium">Bairro</th>
-                      <th className="px-3 py-2 font-medium">Zona</th>
-                      <th className="px-3 py-2 text-right font-medium">
-                        Calçada
-                      </th>
-                      <th className="px-3 py-2 text-right font-medium">
-                        Obstáculo
-                      </th>
-                      <th className="py-2 pl-3 text-right font-medium">
-                        Rampa
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border)] tabular-nums">
-                    {analisesData.calcadaIlusoria.slice(0, 8).map((b) => (
-                      <tr
-                        key={b.id}
-                        onClick={() => updateParams({ ficha: b.id })}
-                        className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
-                      >
-                        <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
-                          {b.nome}
-                        </td>
-                        <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
-                          {b.zona}
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
-                          {formatPct(b.calcada_pct, 1)}
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-mono font-semibold text-[var(--accent-ink)]">
-                          {formatPct(b.obstaculo_calcada_pct ?? null, 1)}
-                        </td>
-                        <td className="py-2.5 pl-3 text-right font-mono text-[var(--ink)]">
-                          {formatPct(b.rampa_pct, 1)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
+                  <MetricExplainTrigger
+                    metricId="abismo_esgoto"
+                    label="Como essa métrica é feita?"
+                    compact
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateParams({
+                        aba: "mapa",
+                        metrica: "esgoto_rede_pct",
+                        ordem: "asc",
+                      })
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                  >
+                    <span>Ver esgoto no mapa</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </section>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
-              <MetricExplainTrigger
-                metricId="calcada_ilusoria"
-                label="Como essa métrica é feita?"
-                compact
-              />
-              <button
-                type="button"
-                onClick={() =>
-                  updateParams({
-                    aba: "mapa",
-                    metrica: "rampa_pct",
-                    ordem: "asc",
-                  })
-                }
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
-              >
-                <span>Ver rampas no mapa</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </section>
+              {/* Lente 1B: IQV-THE Crítico & Defasagem Educacional */}
+              <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+                <div className="p-5 sm:p-6">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                          <MetricIcon name="alfabetizacao_pct" className="h-4 w-4" />
+                        </span>
+                        <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                          IQV-THE Crítico &amp; Defasagem Educacional
+                        </h2>
+                      </div>
+                      <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
+                        Bairros elegíveis na ponta mais vulnerável do IQV-THE
+                        v1.0 (especialmente na faixa Crítico &lt; 45), cruzando
+                        nota geral com o Pilar Educação e a alfabetização real.
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
+                      <div className="tabular-nums font-mono text-lg font-bold text-rose-600 dark:text-rose-400">
+                        {analisesData.iqvCriticoCount} críticos
+                      </div>
+                      <div className="text-[11px] text-[var(--ink-muted)]">
+                        {formatInt(analisesData.iqvCriticoPop)} moradores (&lt; 45 pts)
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 overflow-x-auto">
+                    <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
+                          <th className="py-2 pr-3 font-medium">Bairro</th>
+                          <th className="px-3 py-2 font-medium">Zona</th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            IQV-THE
+                          </th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            P5 Educação
+                          </th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            Alfab. 15+
+                          </th>
+                          <th className="py-2 pl-3 text-right font-medium">
+                            Alfab. Resp.
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                        {analisesData.iqvCritico.slice(0, 8).map((b) => (
+                          <tr
+                            key={b.id}
+                            onClick={() => updateParams({ ficha: b.id })}
+                            className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
+                          >
+                            <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                              <span>{b.nome}</span>
+                              {b.iqv_cobertura_parcial && (
+                                <span className="ml-1.5 rounded border border-amber-500/30 bg-amber-500/10 px-1 py-0.5 font-mono text-[9px] text-amber-700 dark:text-amber-400">
+                                  parcial
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
+                              {b.zona}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono font-semibold text-rose-600 dark:text-rose-400">
+                              {formatDecimal(b.indice_urbano, 1)}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono text-[var(--ink)]">
+                              {formatDecimal(b.pilar_educacao, 1)}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                              {formatPct(b.alfabetizacao_pct ?? null, 1)}
+                            </td>
+                            <td className="py-2.5 pl-3 text-right font-mono text-[var(--ink-secondary)]">
+                              {formatPct(b.alfabetizacao_resp_pct ?? null, 1)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
+                  <MetricExplainTrigger
+                    metricId="desigualdade_iqv_educacao"
+                    label="Como essa métrica é feita?"
+                    compact
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateParams({
+                        aba: "mapa",
+                        metrica: "alfabetizacao_pct",
+                        ordem: "asc",
+                      })
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                  >
+                    <span>Ver alfabetização no mapa</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </section>
+            </>
+          )}
+
+          {/* BLOCO 2: SOMBRA & CALOR (2 lentes) */}
+          {(showAllAnalyses || selectedGroup === "sombra_calor") && (
+            <>
+              {/* Lente 2A: Déficit de Sombra & Calor no B-R-O Bró */}
+              <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+                <div className="p-5 sm:p-6">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                          <MetricIcon name="sombra" className="h-4 w-4" />
+                        </span>
+                        <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                          Déficit de Sombra &amp; Calor no B-R-O Bró
+                        </h2>
+                      </div>
+                      <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
+                        Bairros populosos (2.000+ moradores) com menor cobertura
+                        de árvores na face de quadra, cruzados com o calor real
+                        de superfície medido pelo satélite Landsat 9.
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
+                      <div className="tabular-nums font-mono text-lg font-bold text-amber-600 dark:text-amber-400">
+                        {formatInt(analisesData.deficitSombraCriticosPop)}
+                      </div>
+                      <div className="text-[11px] text-[var(--ink-muted)]">
+                        moradores com &lt;40% arborização
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 overflow-x-auto">
+                    <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
+                          <th className="py-2 pr-3 font-medium">Bairro</th>
+                          <th className="px-3 py-2 font-medium">Zona</th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            População
+                          </th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            Arborização
+                          </th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            Densa (5+ árv.)
+                          </th>
+                          <th className="py-2 pl-3 text-right font-medium">
+                            Satélite (LST)
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                        {analisesData.deficitSombra.slice(0, 8).map((b) => (
+                          <tr
+                            key={b.id}
+                            onClick={() => updateParams({ ficha: b.id })}
+                            className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
+                          >
+                            <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                              {b.nome}
+                            </td>
+                            <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
+                              {b.zona}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                              {formatInt(b.populacao)}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono font-semibold text-amber-600 dark:text-amber-400">
+                              {formatPct(b.arborizacao_pct, 1)}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                              {formatPct(b.arborizacao_5plus_pct ?? null, 1)}
+                            </td>
+                            <td className="py-2.5 pl-3 text-right font-mono text-[var(--ink)]">
+                              {b.temp_superficie_c != null
+                                ? `${formatDecimal(b.temp_superficie_c, 1)}°C`
+                                : "—"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
+                  <MetricExplainTrigger
+                    metricId="deficit_sombra"
+                    label="Como essa métrica é feita?"
+                    compact
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateParams({
+                        aba: "mapa",
+                        metrica: "temp_superficie_c",
+                        ordem: "desc",
+                      })
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                  >
+                    <span>Ver mapa térmico no mapa</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </section>
+
+              {/* Lente 2B: Risco de Alagamento Urbano (Asfalto sem Bueiro) */}
+              <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+                <div className="p-5 sm:p-6">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                          <MetricIcon name="alagamento" className="h-4 w-4" />
+                        </span>
+                        <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                          Risco de Alagamento Urbano (Asfalto sem Bueiro)
+                        </h2>
+                      </div>
+                      <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
+                        Bairros com solo altamente impermeabilizado (85%+ de via
+                        pavimentada) e drenagem quase inexistente (10% ou menos
+                        de bueiros).
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
+                      <div className="tabular-nums font-mono text-lg font-bold text-amber-600 dark:text-amber-400">
+                        {analisesData.asfaltoSemBueiro.length} bairros
+                      </div>
+                      <div className="text-[11px] text-[var(--ink-muted)]">
+                        {formatInt(analisesData.asfaltoSemBueiroPop)} moradores
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 overflow-x-auto">
+                    <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
+                          <th className="py-2 pr-3 font-medium">Bairro</th>
+                          <th className="px-3 py-2 font-medium">Zona</th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            População
+                          </th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            Asfalto
+                          </th>
+                          <th className="py-2 pl-3 text-right font-medium">
+                            Bueiros
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                        {analisesData.asfaltoSemBueiro.slice(0, 8).map((b) => (
+                          <tr
+                            key={b.id}
+                            onClick={() => updateParams({ ficha: b.id })}
+                            className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
+                          >
+                            <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                              {b.nome}
+                            </td>
+                            <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
+                              {b.zona}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                              {formatInt(b.populacao)}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono text-[var(--ink)]">
+                              {formatPct(b.asfalto_pct, 1)}
+                            </td>
+                            <td className="py-2.5 pl-3 text-right font-mono font-semibold text-amber-600 dark:text-amber-400">
+                              {formatPct(b.bueiro_pct, 1)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
+                  <MetricExplainTrigger
+                    metricId="asfalto_sem_bueiro"
+                    label="Como essa métrica é feita?"
+                    compact
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateParams({
+                        aba: "mapa",
+                        metrica: "bueiro_pct",
+                        ordem: "asc",
+                      })
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                  >
+                    <span>Ver bueiros no mapa</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </section>
+            </>
+          )}
+
+          {/* BLOCO 3: MOBILIDADE (2 lentes) */}
+          {(showAllAnalyses || selectedGroup === "mobilidade") && (
+            <>
+              {/* Lente 3A: Calçada Ilusória (Acessibilidade) */}
+              <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+                <div className="p-5 sm:p-6">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                          <MetricIcon name="acessibilidade" className="h-4 w-4" />
+                        </span>
+                        <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                          Calçada Ilusória (Acessibilidade)
+                        </h2>
+                      </div>
+                      <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
+                        Bairros onde quase toda rua tem calçada (85%+), mas com
+                        alta presença de obstáculos e quase nenhuma rampa para
+                        cadeirante (5% ou menos).
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
+                      <div className="tabular-nums font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                        {analisesData.calcadaIlusoria.length} bairros
+                      </div>
+                      <div className="text-[11px] text-[var(--ink-muted)]">
+                        {formatInt(analisesData.calcadaIlusoriaPop)} moradores
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 overflow-x-auto">
+                    <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
+                          <th className="py-2 pr-3 font-medium">Bairro</th>
+                          <th className="px-3 py-2 font-medium">Zona</th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            Calçada
+                          </th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            Obstáculo
+                          </th>
+                          <th className="py-2 pl-3 text-right font-medium">
+                            Rampa
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                        {analisesData.calcadaIlusoria.slice(0, 8).map((b) => (
+                          <tr
+                            key={b.id}
+                            onClick={() => updateParams({ ficha: b.id })}
+                            className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
+                          >
+                            <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                              {b.nome}
+                            </td>
+                            <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
+                              {b.zona}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                              {formatPct(b.calcada_pct, 1)}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                              {formatPct(b.obstaculo_calcada_pct ?? null, 1)}
+                            </td>
+                            <td className="py-2.5 pl-3 text-right font-mono text-[var(--ink)]">
+                              {formatPct(b.rampa_pct, 1)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
+                  <MetricExplainTrigger
+                    metricId="calcada_ilusoria"
+                    label="Como essa métrica é feita?"
+                    compact
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateParams({
+                        aba: "mapa",
+                        metrica: "rampa_pct",
+                        ordem: "asc",
+                      })
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                  >
+                    <span>Ver rampas no mapa</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </section>
+
+              {/* Lente 3B: Deserto de Transporte & Bicicleta */}
+              <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+                <div className="p-5 sm:p-6">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                          <MetricIcon name="ponto_onibus_pct" className="h-4 w-4" />
+                        </span>
+                        <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                          Deserto de Transporte &amp; Bicicleta
+                        </h2>
+                      </div>
+                      <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">
+                        Bairros populosos (2.000+ moradores) com menor presença
+                        simultânea de pontos de ônibus/van e ciclovias na face
+                        de quadra — obrigando deslocamentos mais longos a pé.
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-right">
+                      <div className="tabular-nums font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                        {formatInt(analisesData.desertoMobilidadePop)}
+                      </div>
+                      <div className="text-[11px] text-[var(--ink-muted)]">
+                        moradores com &lt;5% ponto de ônibus
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 overflow-x-auto">
+                    <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
+                          <th className="py-2 pr-3 font-medium">Bairro</th>
+                          <th className="px-3 py-2 font-medium">Zona</th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            População
+                          </th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            Ônibus
+                          </th>
+                          <th className="px-3 py-2 text-right font-medium">
+                            Ciclovia
+                          </th>
+                          <th className="py-2 pl-3 text-right font-medium">
+                            Calçada livre
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                        {analisesData.desertoMobilidade.slice(0, 8).map((b) => (
+                          <tr
+                            key={b.id}
+                            onClick={() => updateParams({ ficha: b.id })}
+                            className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
+                          >
+                            <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                              {b.nome}
+                            </td>
+                            <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
+                              {b.zona}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)]">
+                              {formatInt(b.populacao)}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                              {formatPct(b.ponto_onibus_pct, 1)}
+                            </td>
+                            <td className="px-3 py-2.5 text-right font-mono text-[var(--ink)]">
+                              {formatPct(b.ciclovia_pct, 1)}
+                            </td>
+                            <td className="py-2.5 pl-3 text-right font-mono text-[var(--ink-secondary)]">
+                              {formatPct(b.calcada_livre_pct ?? null, 1)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg)]/50 px-5 py-2.5 sm:px-6">
+                  <MetricExplainTrigger
+                    metricId="deserto_mobilidade"
+                    label="Como essa métrica é feita?"
+                    compact
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateParams({
+                        aba: "mapa",
+                        metrica: "ponto_onibus_pct",
+                        ordem: "asc",
+                      })
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                  >
+                    <span>Ver ônibus no mapa</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </section>
+            </>
+          )}
         </div>
       )}
 
@@ -2467,9 +2979,34 @@ export function BairrosModule() {
             : "ficha-bairro.png"
         }
         watermarkSource="IBGE Censo 2022"
+        leftPanel={
+          activeFicha ? (
+            <BairroZoomMap
+              geo={geo}
+              bairros={censo.bairros}
+              selectedBairro={activeFicha}
+              metricKey={metricCfg.key}
+              metricLabel={metricCfg.label}
+              onSelectBairro={(b) => updateParams({ ficha: b.id })}
+            />
+          ) : undefined
+        }
       >
         {activeFicha && (
           <>
+            {/* Versão compacta do zoom territorial no mobile/tablet */}
+            <div className="lg:hidden">
+              <BairroZoomMap
+                geo={geo}
+                bairros={censo.bairros}
+                selectedBairro={activeFicha}
+                metricKey={metricCfg.key}
+                metricLabel={metricCfg.label}
+                onSelectBairro={(b) => updateParams({ ficha: b.id })}
+                compact
+              />
+            </div>
+
             {/* Avisos de elegibilidade ou cobertura parcial (honestidade epistêmica) */}
             {activeFicha.iqv_elegivel === false && (
               <div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-300">

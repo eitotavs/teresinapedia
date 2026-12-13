@@ -285,17 +285,65 @@ export const METRIC_DOCS: Record<string, MetricDoc> = {
 
   deficit_sombra: {
     id: "deficit_sombra",
-    title: "Déficit de Sombra no B-R-O Bró",
+    title: "Déficit de Sombra & Calor no B-R-O Bró",
     shortDefinition:
-      "Recorte analítico que identifica bairros populosos (>= 2.000 habitantes) com menor presença de árvores e de arborização densa (5+ árvores).",
+      "Recorte analítico que identifica bairros populosos (>= 2.000 habitantes) com menor presença de árvores e de arborização densa (5+ árvores), cruzados com a temperatura real de superfície (Landsat 9).",
     formula:
-      "Filtro: população >= 2.000 hab. · Ordenação pela menor arborização_pct e arborizacao_5plus_pct (Tabela 10171)",
-    source: "Cruzamento Teresinapédia sobre IBGE Censo 2022",
-    tableCode: "Tabelas 9923 (população) + 10171 (cats. 50653 e 72281)",
+      "Filtro: população >= 2.000 hab. · Ordenação pela menor arborizacao_pct, cruzando com arborizacao_5plus_pct (Tabela 10171) e temp_superficie_c (Landsat 9)",
+    source: "Cruzamento Teresinapédia sobre IBGE Censo 2022 + NASA/USGS Landsat 9",
+    tableCode: "Tabelas 9923 + 10171 (cats. 50653 e 72281) + Landsat 9 ST_B10",
     whatCounts:
       "Bairros onde o calor extremo de setembro a dezembro atinge um grande contingente de moradores sem cobertura arbórea na rua.",
     limitations:
-      "É um diagnóstico de exposição urbana baseado em arborização viária do Censo 2022, não uma medição de temperatura de superfície por satélite em cada bairro.",
+      "Combina arborização viária de 2022 com passagem orbital térmica limpa de 10/09/2025 (~10h15 local).",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  abismo_esgoto: {
+    id: "abismo_esgoto",
+    title: "Abismo do Esgoto na Rede (Saneamento)",
+    shortDefinition:
+      "Bairros populosos (>= 2.000 habitantes) que já têm água encanada quase universal (>= 85%), mas menos de 20% dos domicílios ligados à rede pública de esgoto.",
+    formula:
+      "Filtro: população >= 2.000 hab. E agua_rede_pct >= 85% E esgoto_rede_pct < 20% · Ordenado pelo menor esgoto_rede_pct",
+    source: "IBGE — Censo Demográfico 2022 (Agregados por Bairro · Domicílios Parte 2)",
+    tableCode: "Domicílios Parte 2 · V00111 (água), V00309+V00310 (esgoto rede) e V00311 (fossa séptica)",
+    whatCounts:
+      "Evidencia o contraste estrutural de Teresina: a água chega a 97,5% da cidade, enquanto a rede coletora de esgoto ainda cobre apenas 41,1% dos domicílios.",
+    limitations:
+      "A coluna 'Adequado' inclui fossas sépticas não ligadas à rede; obras de ampliação do esgotamento posteriores a 2022 não entram nesta foto.",
+    sourceUrl: "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Bairro_csv/",
+  },
+
+  desigualdade_iqv_educacao: {
+    id: "desigualdade_iqv_educacao",
+    title: "IQV-THE Crítico & Defasagem Educacional",
+    shortDefinition:
+      "Bairros elegíveis (>= 50 domicílios) na ponta mais vulnerável do IQV-THE v1.0, cruzando a nota global com o Pilar Educação (alfabetização 15+ e responsáveis).",
+    formula:
+      "Filtro: iqv_elegivel = true · Ordenação crescente pelo IQV-THE v1.0 (destaque para faixa Crítico < 45 e defasagem em P5 Educação)",
+    source: "IBGE Censo 2022 (Domicílios, Alfabetização, Entorno 10171) + NASA/USGS Landsat 9",
+    tableCode: "IQV-THE v1.0 (5 pilares · 121 bairros elegíveis) + Alfabetização V00900/V00901 e V00984/V00985",
+    whatCounts:
+      "Mostra onde a vulnerabilidade urbana e a menor taxa de alfabetização se sobrepõem, permitindo priorização territorial objetiva.",
+    limitations:
+      "Bairros com menos de 50 domicílios (Santa Rosa e Redonda) ficam de fora por critério estatístico. Na v2.0 este recorte incorporará escolas e IDEB do INEP.",
+    sourceUrl: IBGE_10171_URL,
+  },
+
+  deserto_mobilidade: {
+    id: "deserto_mobilidade",
+    title: "Deserto de Transporte & Bicicleta (Mobilidade)",
+    shortDefinition:
+      "Bairros populosos (>= 2.000 habitantes) com menor presença simultânea de pontos de ônibus/van e vias sinalizadas para bicicleta na face de quadra.",
+    formula:
+      "Filtro: população >= 2.000 hab. · Ordenação crescente por (ponto_onibus_pct + ciclovia_pct), desempatado pela maior população",
+    source: "IBGE — Pesquisa Urbanística do Entorno dos Domicílios (Censo 2022)",
+    tableCode: "Tabela 10171 · vars. 13544 + 13545 · cats. 72258 (ônibus), 72262 (ciclovia) e 72270 (obstáculo)",
+    whatCounts:
+      "Identifica bairros onde o morador percorre maiores distâncias a pé (muitas vezes em calçadas obstruídas e sob calor forte) até alcançar um corredor de transporte público ou ciclofaixa.",
+    limitations:
+      "O Censo mede presença na própria face de quadra — não mede frequência de ônibus, tempo de espera nem número de linhas.",
     sourceUrl: IBGE_10171_URL,
   },
 
