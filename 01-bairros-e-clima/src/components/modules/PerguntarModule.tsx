@@ -1,224 +1,134 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Send, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check, Copy, RotateCcw, Send, Sparkles } from "lucide-react";
 import { CornerCard } from "@/components/ui/CornerCard";
 import { SourceBadge } from "@/components/ui/SourceBadge";
+import { MarkdownLite } from "@/components/perguntar/MarkdownLite";
+import { AskAnswerBlocks } from "@/components/perguntar/AskAnswerBlocks";
+import type { AskResponse } from "@/lib/ask-types";
 
-interface Message {
-  role: "user" | "assistant";
-  content: string;
-  mode?: string;
-  links?: { label: string; href: string }[];
-  sources?: string[];
-}
+type Message = { role: "user" | "assistant"; content: string; error?: boolean } & Partial<Omit<AskResponse, "answer">>;
 
 const SUGGESTIONS = [
-  "Quais bairros sofrem mais com déficit de sombra no B-R-O Bró?",
-  "Onde há mais risco de alagamento (asfalto sem bueiro) em Teresina?",
-  "Quais bairros têm calçada ilusória (obstáculos e pouca rampa)?",
-  "Como está o bairro Jóquei em Qualidade de Vida, esgoto e arborização?",
-  "Como está o B-R-O Bró e a dengue em Teresina?",
+  { category: "Entender o IQV", question: "Como funciona o cálculo do IQV-THE?" },
+  { category: "Explorar bairros", question: "Como está o bairro Jóquei em qualidade de vida?" },
+  { category: "Clima e B-R-O Bró", question: "Como está a dengue e o B-R-O Bró em Teresina?" },
+  { category: "Riscos urbanos", question: "Quais bairros sofrem mais com déficit de sombra?" },
 ];
 
-function renderInlineBold(text: string): React.ReactNode {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return (
-        <strong key={idx} className="font-semibold">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return <React.Fragment key={idx}>{part}</React.Fragment>;
-  });
-}
-
-export function PerguntarModule() {
-  const [question, setQuestion] = useState("");
+export function PerguntarModule({ initialQuestion = "" }: { initialQuestion?: string }) {
+  const [question, setQuestion] = useState(initialQuestion);
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "assistant",
-      content:
-        "Olá! Sou o copiloto **Pergunte a Teresina**. Consulto diretamente as bases oficiais do Especial #1 (123 bairros do IBGE Censo 2022, análises de déficit de sombra, alagamento e acessibilidade, climatologia B-R-O Bró Open-Meteo e InfoDengue 2211001) retornando números exatos e links para o painel.",
-      sources: ["IBGE Censo 2022", "Open-Meteo", "InfoDengue 2211001"],
-      links: [
-        { label: "Abrir Mapa dos Bairros", href: "/bairros" },
-        { label: "Abrir Análises Urbanas", href: "/bairros?aba=analises" },
-        { label: "Abrir Clima & B-R-O Bró", href: "/clima" },
-      ],
-    },
-  ]);
-
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [copied, setCopied] = useState<number | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const controllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (messages.length > 1) {
-      endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    if (messages.length) endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages.length, loading]);
 
-  const ask = async (qText: string) => {
+  const ask = async (qText: string, retry = false) => {
     const trimmed = qText.trim();
     if (!trimmed || loading) return;
+    const previous = retry ? messages.slice(0, -2) : messages;
+    const history = previous.filter((m) => !m.error).slice(-8).map(({ role, content }) => ({ role, content }));
     setQuestion("");
-    setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
+    if (inputRef.current) inputRef.current.style.height = "auto";
+    setMessages([...previous, { role: "user", content: trimmed }]);
     setLoading(true);
+    const controller = new AbortController();
+    controllerRef.current = controller;
     try {
       const res = await fetch("/api/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed }),
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: trimmed, history }), signal: controller.signal,
       });
-      const data = await res.json();
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: data.answer || data.error || "Não foi possível responder.",
-          mode: data.mode,
-          links: data.links,
-          sources: data.sources,
-        },
-      ]);
+      if (!res.ok) throw new Error("Falha na consulta");
+      const data: AskResponse = await res.json();
+      if (!data.answer) throw new Error("Resposta vazia");
+      setMessages((prev) => [...prev, { role: "assistant", content: data.answer, mode: data.mode, links: data.links, sources: data.sources, blocks: data.blocks, followUps: data.followUps }]);
     } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content:
-            "Ocorreu um erro ao consultar o motor local de dados. Tente enviar a pergunta novamente.",
-        },
-      ]);
+      if (!controller.signal.aborted) setMessages((prev) => [...prev, { role: "assistant", content: "Não foi possível consultar os dados agora. Tente novamente.", error: true }]);
     } finally {
-      setLoading(false);
+      if (controllerRef.current === controller) {
+        controllerRef.current = null;
+        setLoading(false);
+      }
+    }
+  };
+
+  const reset = () => {
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    setLoading(false);
+    setMessages([]);
+    setQuestion("");
+    if (inputRef.current) inputRef.current.style.height = "auto";
+    setCopied(null);
+    inputRef.current?.focus();
+  };
+
+  const copy = async (content: string, index: number) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopied(index);
+      window.setTimeout(() => setCopied((current) => current === index ? null : current), 2000);
+    } catch {
+      setCopied(null);
     }
   };
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="space-y-2.5">
-        <SourceBadge
-          source="Copiloto sobre JSONs Reais · Plugável via .env (Gemini)"
-          status="real"
-        />
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-          Pergunte a Teresina
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-          Faça perguntas abertas sobre qualquer um dos 123 bairros, déficit de
-          sombra, alagamentos, acessibilidade, B-R-O Bró ou dengue. Todas as
-          respostas citam dados oficiais e levam ao recorte correspondente.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {SUGGESTIONS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => ask(s)}
-            disabled={loading}
-            className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)] disabled:opacity-50"
-          >
-            {s}
-          </button>
-        ))}
+        <SourceBadge source="Copiloto cívico · Dados oficiais: IBGE, Landsat 9 e InfoDengue" status="real" />
+        <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">Pergunte a Teresina</h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">Explore os bairros, a qualidade de vida, o calor e a saúde da cidade. Faça uma pergunta para começar.</p>
       </div>
 
       <CornerCard className="overflow-hidden">
-        <div className="space-y-4 p-5 sm:p-6">
-          {messages.map((m, idx) => (
-            <div
-              key={idx}
-              className={`rounded-2xl p-4 text-sm leading-relaxed ${
-                m.role === "user"
-                  ? "ml-auto max-w-2xl bg-[var(--accent)] text-white"
-                  : "border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--ink)]"
-              }`}
-            >
-              <div
-                className={`mb-1.5 flex items-center gap-1.5 text-[11px] font-medium ${
-                  m.role === "user"
-                    ? "text-white/80"
-                    : "text-[var(--accent-ink)]"
-                }`}
-              >
-                {m.role === "assistant" && (
-                  <Sparkles className="h-3.5 w-3.5" />
-                )}
-                <span>
-                  {m.role === "user"
-                    ? "Você"
-                    : m.mode === "gemini"
-                    ? "Teresinapédia IA · Gemini"
-                    : "Teresinapédia · Dados Oficiais"}
-                </span>
-              </div>
-
-              <div className="whitespace-pre-line">
-                {renderInlineBold(m.content)}
-              </div>
-
-              {m.sources && m.sources.length > 0 && (
-                <div className="mt-3 text-[11px] text-[var(--ink-muted)]">
-                  Fontes: {m.sources.join(" · ")}
-                </div>
-              )}
-
-              {m.links && m.links.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {m.links.map((lnk) => (
-                    <Link
-                      key={lnk.href}
-                      href={lnk.href}
-                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)]"
-                    >
-                      <span>{lnk.label}</span>
-                      <ArrowUpRight className="h-3 w-3" />
-                    </Link>
-                  ))}
-                </div>
-              )}
+        {messages.length === 0 ? (
+          <div className="space-y-5 p-5 sm:p-7">
+            <div><h2 className="font-display text-xl font-semibold text-[var(--ink)]">O que você quer descobrir?</h2><p className="mt-1 text-sm text-[var(--ink-secondary)]">Escolha uma ideia ou escreva sua própria pergunta.</p></div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {SUGGESTIONS.map(({ category, question: suggestion }) => (
+                <button key={category} type="button" onClick={() => void ask(suggestion)} className="group min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]">
+                  <span className="block text-xs font-semibold text-[var(--accent-ink)]">{category}</span><span className="mt-1.5 block text-sm leading-relaxed text-[var(--ink)]">{suggestion}</span>
+                </button>
+              ))}
             </div>
-          ))}
-
-          {loading && (
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-xs text-[var(--ink-secondary)]">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent)]" />
-              <span>Consultando bases oficiais de Teresina (2211001)…</span>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3 sm:px-6"><span className="text-sm font-semibold text-[var(--ink)]">Sua conversa</span><button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-soft)]"><RotateCcw className="h-3.5 w-3.5" />Nova conversa</button></div>
+            <div className="max-h-[65vh] space-y-5 overflow-y-auto p-4 sm:p-6" aria-live="polite">
+              {messages.map((m, idx) => m.role === "user" ? (
+                <div key={idx} className="ml-auto w-fit max-w-[82%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-blue-700 px-4 py-3 text-sm leading-relaxed text-white sm:max-w-lg">{m.content}</div>
+              ) : (
+                <div key={idx} className="min-w-0 rounded-2xl rounded-bl-sm border border-[var(--border)] bg-[var(--surface-elevated)] p-4 text-sm leading-relaxed text-[var(--ink)] sm:p-5">
+                  <div className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-ink)]"><Sparkles className="h-3.5 w-3.5" />{m.mode === "gemini" ? "Teresinapédia IA" : "Base oficial · Consulta direta"}</div>
+                  <MarkdownLite content={m.content} />
+                  {m.blocks && <AskAnswerBlocks blocks={m.blocks} />}
+                  {!!m.sources?.length && <p className="mt-4 text-xs text-[var(--ink-muted)]">Fontes: {m.sources.join(" · ")}</p>}
+                  {!!m.links?.length && <div className="mt-3 flex flex-wrap gap-2">{m.links.map((link) => <Link key={`${link.href}-${link.label}`} href={link.href} className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium hover:border-[var(--accent)] hover:text-[var(--accent-ink)]">{link.label}<ArrowUpRight className="h-3 w-3" /></Link>)}</div>}
+                  {m.error ? idx === messages.length - 1 && <button type="button" onClick={() => void ask(messages[idx - 1]?.content ?? "", true)} disabled={loading} className="mt-3 text-xs font-semibold text-[var(--accent-ink)] underline underline-offset-4 disabled:opacity-50">Tentar novamente</button> : <button type="button" onClick={() => void copy(m.content, idx)} className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-ink)]">{copied === idx ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{copied === idx ? "Copiado" : "Copiar resposta"}</button>}
+                  {!!m.followUps?.length && <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--border)] pt-3">{m.followUps.map((followUp) => <button key={followUp} type="button" disabled={loading} onClick={() => void ask(followUp)} className="rounded-full border border-[var(--border-strong)] px-3 py-1.5 text-left text-xs text-[var(--accent-ink)] hover:bg-[var(--accent-soft)] disabled:opacity-50">{followUp}</button>)}</div>}
+                </div>
+              ))}
+              {loading && <div role="status" className="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"><span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent)] motion-reduce:animate-none" />Cruzando 123 bairros e dados climáticos…</div>}
+              <div ref={endRef} />
             </div>
-          )}
-          <div ref={endRef} />
-        </div>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void ask(question);
-          }}
-          className="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--surface-elevated)] p-4 sm:px-6"
-        >
-          <input
-            type="text"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Pergunte sobre qualquer bairro, sombra, alagamento, calçada ou dengue…"
-            aria-label="Pergunta sobre Teresina"
-            className="flex-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={loading || !question.trim()}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent)] px-5 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-45"
-          >
-            <Send className="h-3.5 w-3.5" />
-            <span>Enviar</span>
-          </button>
+          </>
+        )}
+        <form onSubmit={(event) => { event.preventDefault(); void ask(question); }} className="flex items-end gap-2 border-t border-[var(--border)] bg-[var(--surface-elevated)] p-4 sm:px-6">
+          <textarea ref={inputRef} rows={1} value={question} onChange={(event) => { setQuestion(event.target.value); event.currentTarget.style.height = "auto"; event.currentTarget.style.height = `${Math.min(event.currentTarget.scrollHeight, 112)}px`; }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void ask(question); } }} placeholder="Pergunte sobre bairros, calor, arborização ou dengue…" aria-label="Pergunta sobre Teresina" className="max-h-28 min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm leading-6 text-[var(--ink)] placeholder:text-[var(--ink-muted)]" />
+          <button type="submit" disabled={loading || !question.trim()} className="site-accent-action inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold hover:opacity-90 disabled:opacity-45"><Send className="h-4 w-4" /><span className="hidden sm:inline">Enviar</span><span className="sr-only sm:hidden">Enviar pergunta</span></button>
         </form>
+        <p className="px-4 pb-3 text-xs text-[var(--ink-muted)] sm:px-6">Enter envia · Shift + Enter adiciona uma linha</p>
       </CornerCard>
     </div>
   );

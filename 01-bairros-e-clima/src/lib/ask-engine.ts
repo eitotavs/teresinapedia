@@ -1,0 +1,107 @@
+import type { AskMessage, AskResponse, AnswerBlock } from "./ask-types";
+import type { BairroRecord, IbgeCensoDataset, InfoDengueDataset } from "./types";
+import { METRIC_DOCS } from "./metrics-docs";
+
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const fmt = (n: number | null | undefined, suffix = "") => n == null ? "Não disponível" : `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}${suffix}`;
+const distance = (a: string, b: string) => {
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const cur = [i]; for (let j = 1; j <= b.length; j++) cur[j] = Math.min(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + Number(a[i - 1] !== b[j - 1])); prev = cur; }
+  return prev[b.length];
+};
+function matches(text: string, bairros: BairroRecord[]) {
+  const q = ` ${norm(text)} `;
+  const found = bairros.filter(b => q.includes(` ${norm(b.nome)} `) && !(norm(b.nome) === "centro" && /\bzona centro\b/.test(q)));
+  if (/\bdirceu\b/.test(q)) { const b = bairros.find(x => norm(x.nome) === "itarare"); if (b && !found.includes(b)) found.push(b); }
+  if (/\bjoqui\b/.test(q)) { const b = bairros.find(x => norm(x.nome) === "joquei"); if (b && !found.includes(b)) found.push(b); }
+  const words = norm(text).split(" ");
+  for (const word of words.filter(w => w.length >= 5)) {
+    if (found.some(b => norm(b.nome).split(" ").includes(word))) continue;
+    const candidates = bairros.map(b => ({ b, d: distance(word, norm(b.nome)) })).filter(x => x.d > 0 && x.d <= (word.length >= 8 ? 2 : 1)).sort((a,b) => a.d-b.d);
+    if (candidates.length && (!candidates[1] || candidates[1].d > candidates[0].d) && !found.includes(candidates[0].b)) found.push(candidates[0].b);
+  }
+  return found.slice(0, 3);
+}
+type Metric = { key: keyof BairroRecord; label: string; unit: string; negative?: boolean; pattern: RegExp };
+const metrics: Metric[] = [
+  {key:"temp_superficie_c",label:"temperatura de superfície",unit:"°C",negative:true,pattern:/calor|temperatura|ilha termica|ilha de calor/},
+  {key:"arborizacao_5plus_pct",label:"arborização densa (5+ árvores)",unit:"%",pattern:/sombra densa|arborizacao densa|5\+|cinco arvores/},
+  {key:"arborizacao_pct",label:"arborização",unit:"%",pattern:/arboriz|arvore|sombra/},
+  {key:"calcada_livre_pct",label:"calçada livre",unit:"%",pattern:/calcada livre/},
+  {key:"obstaculo_calcada_pct",label:"obstáculos na calçada",unit:"%",negative:true,pattern:/obstaculo|barreiras? na calcada/},
+  {key:"ponto_onibus_pct",label:"ponto de ônibus",unit:"%",pattern:/onibus/}, {key:"ciclovia_pct",label:"ciclovia",unit:"%",pattern:/ciclovia/},
+  {key:"lixo_coletado_pct",label:"coleta de lixo",unit:"%",pattern:/lixo|coleta/}, {key:"esgoto_rede_pct",label:"esgoto em rede",unit:"%",pattern:/esgoto|saneamento/},
+  {key:"agua_rede_pct",label:"água em rede",unit:"%",pattern:/agua/}, {key:"alfabetizacao_pct",label:"alfabetização",unit:"%",pattern:/alfabetiz/},
+  {key:"iluminacao_pct",label:"iluminação",unit:"%",pattern:/ilumin/}, {key:"asfalto_pct",label:"pavimentação",unit:"%",pattern:/asfalt|paviment/},
+  {key:"calcada_pct",label:"calçada",unit:"%",pattern:/calcada/}, {key:"rampa_pct",label:"rampa",unit:"%",pattern:/rampa/}, {key:"bueiro_pct",label:"bueiro",unit:"%",pattern:/bueiro|drenagem/},
+  {key:"populacao",label:"população",unit:" hab.",pattern:/populacao|habitantes|moradores/}, {key:"indice_urbano",label:"IQV-THE v1.0",unit:"/100",pattern:/iqv|qiv|qualidade de vida|indice/},
+];
+const pillars = (b: BairroRecord) => ([{label:"Saneamento",value:b.pilar_saneamento ?? null,weight:30},{label:"Clima B-R-O Bró",value:b.pilar_clima_verde ?? null,weight:25},{label:"Acessibilidade",value:b.pilar_caminhabilidade ?? null,weight:15},{label:"Infra & Mobilidade",value:b.pilar_infra ?? null,weight:15},{label:"Educação",value:b.pilar_educacao ?? null,weight:15}]);
+const sources = ["IBGE Censo 2022", "NASA/USGS Landsat 9"];
+const ficha = (b: BairroRecord) => ({label:`Abrir ficha de ${b.nome}`,href:`/bairros?ficha=${encodeURIComponent(b.id)}`});
+export function buildAnswer(question: string, history: AskMessage[], ibge: IbgeCensoDataset, dengue: InfoDengueDataset | null): AskResponse {
+  const q = norm(question); let selected = matches(question, ibge.bairros);
+  const zones = ibge.zonas.filter(z => new RegExp(`\\b${norm(z.zona)}\\b`).test(q));
+  if (zones.length && /\bzona\b/.test(q)) selected = selected.filter(b => norm(b.nome) !== "centro");
+  const previous = [...history].reverse().filter(x => x.role === "user").flatMap(x => matches(x.content, ibge.bairros));
+  if (!selected.length && /\b(la|dele|dela|desse|deste|nesse|nele|e o|e a|e as|e os)\b/.test(q) && previous.length) selected = [previous[0]];
+  if (selected.length === 1 && /compar|\bvs\b|\bversus\b/.test(q) && /\bcom\b/.test(q) && previous.length && previous[0].id !== selected[0].id) selected = [previous[0],selected[0]];
+  const metric = metrics.find(m => m.pattern.test(q));
+  const base: AskResponse = {answer:"",mode:"local",blocks:[],links:[],sources,followUps:[]};
+  if (/homicid|violencia|criminalidade|assalto|\brenda\b|\bideb\b/.test(q)) return {...base,answer:"Esta consulta não dispõe de dados auditados por bairro para violência, homicídios, renda ou IDEB. A ausência nesta base não significa que não existam outras fontes. Você pode consultar saneamento, arborização, temperatura de superfície e o IQV-THE aqui.",links:[{label:"Explorar bairros",href:"/bairros"}],followUps:["Como funciona o IQV-THE?","Como está o Mocambinho em arborização?"]};
+  if (/metodolog|como funciona|como calcul|formula|pilares|pesos/.test(q) && (!metric || metric.key === "indice_urbano" || /iqv|qiv|qualidade de vida/.test(q))) {
+    const d=METRIC_DOCS.indice_urbano;
+    return {...base,answer:`### Como funciona o IQV-THE v1.0\n${d.shortDefinition}\n\n- Saneamento & Saúde Ambiental: **30%**\n- Clima B-R-O Bró: **25%**\n- Acessibilidade: **15%**\n- Infra & Mobilidade: **15%**\n- Educação: **15%**\n\nDentro de cada pilar, os indicadores usam média aritmética ponderada e balizas fixas. Entre pilares, usa-se **média geométrica ponderada**, que penaliza desequilíbrios, com piso 1. ${d.formula}\n\n**Elegibilidade:** 121 bairros têm ao menos 50 domicílios e os cinco pilares. Santa Rosa tem 2 domicílios e sigilo; Redonda tem 22. Árvores Verdes é elegível com clima parcial, pois não há pixel Landsat válido.\n\n${d.limitations}`,links:[{label:"Explorar bairros",href:"/bairros"}],followUps:["Qual o melhor bairro em IQV?","Como está o Jóquei?"]};
+  }
+  if (/metodolog|como funciona|como calcul|formula/.test(q) && metric && METRIC_DOCS[String(metric.key)]) {const d=METRIC_DOCS[String(metric.key)];return {...base,answer:`### ${d.title}\n${d.shortDefinition}\n\n**Cálculo:** ${d.formula}\n\n${d.whatCounts}\n\n**Limitações:** ${d.limitations}`,sources:[d.source],links:[{label:"Ver mapa",href:`/bairros?metrica=${metric.key}&aba=mapa`}]};}
+  if (zones.length >= 2 && /compar|\bvs\b|versus|diferenca/.test(q)) {
+    const list=zones.slice(0,3); const rows = [
+      {label:"População",values:list.map(z=>fmt(z.populacao))},
+      {label:"IQV-THE",values:list.map(z=>fmt(z.indice_urbano,"/100"))},
+      {label:"Saneamento",values:list.map(z=>fmt(z.pilar_saneamento))},
+      {label:"Clima",values:list.map(z=>fmt(z.pilar_clima_verde))},
+      {label:"Acessibilidade",values:list.map(z=>fmt(z.pilar_caminhabilidade))},
+      {label:"Infra & Mobilidade",values:list.map(z=>fmt(z.pilar_infra))},
+      {label:"Educação",values:list.map(z=>fmt(z.pilar_educacao))},
+      {label:"Temperatura de superfície",values:list.map(z=>fmt(z.temp_superficie_c,"°C"))},
+      {label:"Esgoto em rede",values:list.map(z=>fmt(z.esgoto_rede_pct,"%"))},
+      {label:"Arborização",values:list.map(z=>fmt(z.arborizacao_pct,"%"))},
+      {label:"Bueiro",values:list.map(z=>fmt(z.bueiro_pct,"%"))},
+      {label:"Rampa",values:list.map(z=>fmt(z.rampa_pct,"%"))},
+    ];
+    return {...base,answer:`### Comparação entre zonas\nOs valores usam os agregados oficiais das zonas. O IQV é ponderado pela população dos bairros elegíveis; temperatura de superfície não é temperatura do ar.`,blocks:[{type:"comparison_table",columns:list.map(z=>z.zona),rows}],links:[{label:"Explorar bairros",href:"/bairros"}],followUps:[`Qual o melhor bairro da zona ${list[0].zona} em arborização?`]};
+  }
+  if (selected.length >= 2) {
+    const list=selected.slice(0,3); const fields: [string,keyof BairroRecord,string][]=[["IQV", "indice_urbano","/100"],["População","populacao",""],["Temperatura de superfície","temp_superficie_c","°C"],["Esgoto em rede","esgoto_rede_pct","%"],["Arborização","arborizacao_pct","%"],["Bueiro","bueiro_pct","%"],["Rampa","rampa_pct","%"],["Saneamento","pilar_saneamento",""],["Clima","pilar_clima_verde",""],["Acessibilidade","pilar_caminhabilidade",""],["Infra & Mobilidade","pilar_infra",""],["Educação","pilar_educacao",""]];
+    const rows=fields.map(([label,key,unit])=>({label,values:list.map(b=>fmt(b[key] as number|null|undefined,unit))}));
+    const wins=fields.slice(0,7).map(([label,key])=>{const vals=list.map(b=>b[key] as number|null|undefined);if(vals.some(v=>v==null))return null;const best=key==="temp_superficie_c"?Math.min(...vals.map(Number)):Math.max(...vals.map(Number));const winners=list.filter((_,i)=>vals[i]===best);return winners.length===1?`${label}: ${winners[0].nome}`:null}).filter(Boolean).slice(0,4);
+    return {...base,answer:`### Comparação entre ${list.map(b=>b.nome).join(" e ")}\n${/dirceu/.test(q)?"Para esta comparação, usei Itararé como referência do Grande Dirceu; a região também inclui outros bairros.\n\n":""}Destaques: ${wins.join("; ")}. A temperatura é da superfície, não do ar.`,blocks:[{type:"comparison_table",columns:list.map(b=>b.nome),rows}],links:list.map(ficha),followUps:[`Como está o calor em ${list[0].nome}?`,`Como funciona o IQV-THE?`]};
+  }
+  if (selected.length === 1) {
+    const b=selected[0], p=pillars(b); const metricValue=metric ? b[metric.key] as number|null|undefined : null;
+    const blocks: AnswerBlock[]=[{type:"stat_grid",items:[{label:"IQV-THE",value:fmt(b.indice_urbano,"/100")},{label:"População",value:fmt(b.populacao)},{label:"Esgoto em rede",value:fmt(b.esgoto_rede_pct,"%")},{label:"Superfície Landsat",value:fmt(b.temp_superficie_c,"°C")}]},{type:"pillar_bars",title:"Os cinco pilares",items:p}];
+    return {...base,answer:`### ${b.nome} · ${b.zona}\n${/dirceu/.test(q)?"Usei Itararé como referência para o Grande Dirceu, região que inclui outros bairros.\n\n":""}${b.iqv_elegivel===false?`Fora do ranking: ${b.iqv_motivo_inelegivel ?? "amostra insuficiente"}.`:`IQV **${fmt(b.indice_urbano,"/100")}**, posição **#${b.rank_indice_geral ?? "—"} de 121**${b.iqv_cobertura_parcial?" (clima parcial)":""}.`}\n\n${metric?`**${metric.label}: ${fmt(metricValue,metric.unit)}.**\n\n`:""}- Temperatura de superfície: ${fmt(b.temp_superficie_c,"°C")} (Landsat 9; não equivale à temperatura do ar).\n- Ilha de calor: ${fmt(b.delta_ilha_calor_c,"°C")}; calçada livre: ${fmt(b.calcada_livre_pct,"%")} ; arborização densa: ${fmt(b.arborizacao_5plus_pct,"%")}.`,blocks,links:[ficha(b)],followUps:[`Comparar ${b.nome} com Iningá`,`Qual a temperatura de superfície de ${b.nome}?`,"Como funciona o IQV-THE?"]};
+  }
+  const zone=zones[0];
+  if (/deficit de sombra|asfalto sem bueiro|alagamento|calcada ilusoria/.test(q)) {
+    const shade=/deficit de sombra/.test(q), flood=/asfalto sem bueiro|alagamento/.test(q);
+    let list=ibge.bairros.filter(b=>(!zone||b.zona===zone.zona)&&(shade?b.populacao>=2000&&b.arborizacao_pct!=null:flood?b.domicilios_entorno>=50&&(b.asfalto_pct??0)>=85&&(b.bueiro_pct??100)<=10:b.domicilios_entorno>=50&&(b.calcada_pct??0)>=85&&(b.rampa_pct??100)<=5));
+    list=list.sort((a,b)=>shade?(a.arborizacao_pct??100)-(b.arborizacao_pct??100)||b.populacao-a.populacao:flood?((b.asfalto_pct??0)-(b.bueiro_pct??100))-((a.asfalto_pct??0)-(a.bueiro_pct??100))||b.populacao-a.populacao:(b.obstaculo_calcada_pct??0)-(a.obstaculo_calcada_pct??0)||b.populacao-a.populacao).slice(0,5);
+    const key=shade?"arborizacao_pct":flood?"bueiro_pct":"obstaculo_calcada_pct";
+    return {...base,answer:`### ${shade?"Déficit de sombra":flood?"Asfalto sem bueiro":"Calçada ilusória"}${zone?` · Zona ${zone.zona}`:""}\n${shade?"Bairros com ao menos 2.000 moradores ordenados pela menor arborização.":flood?"Bairros com ao menos 50 domicílios no entorno, pavimentação ≥ 85% e bueiro ≤ 10%, ordenados pela diferença entre pavimentação e bueiro. A combinação é um indicador, não uma medição de alagamentos.":"Bairros com ao menos 50 domicílios no entorno, calçada ≥ 85% e rampa ≤ 5%, ordenados por obstáculos."}${list.length?"":" Nenhum bairro neste recorte atende aos critérios."}`,blocks:[{type:"ranking_list",items:list.map(b=>({id:b.id,name:b.nome,value:flood?(b.asfalto_pct??0)-(b.bueiro_pct??0):Number(b[key]??0),formatted:flood?`${fmt((b.asfalto_pct??0)-(b.bueiro_pct??0)," p.p.")} (${fmt(b.asfalto_pct,"%")} pavimentação; ${fmt(b.bueiro_pct,"%")} bueiro)`:fmt(b[key],"%")}))}],links:[{label:"Ver análises",href:"/bairros?aba=analises"}],followUps:["Como está o calor nos bairros?","Qual bairro tem mais arborização?"]};
+  }
+  if (dengue && /dengue|bro|clima|chuva|mosquito/.test(q) && !zone) {const l=dengue.latest,e=dengue.extremos_clima;return {...base,answer:`### Clima e dengue em Teresina\nInfoDengue, ${l.label}: **${l.nivel_label}**, ${fmt(l.casos_est)} casos estimados e incidência ${fmt(l.incidencia_100k)} por 100 mil.\n\n${e?.dia_mais_quente?`Máxima do período registrado: **${fmt(e.dia_mais_quente.temp_max,"°C")}** em ${e.dia_mais_quente.date}.`:""}\n\n${dengue.resumo_anual.map(y=>`- ${y.ano}: ${fmt(y.casos_notificados)} casos notificados`).join("\n")}\n\nDados atualizados em ${dengue.updated_at}; não representam transmissão por bairro.`,sources:["InfoDengue", "Open-Meteo"],links:[{label:"Abrir clima e dengue",href:"/clima"}],followUps:["Quais bairros têm maior temperatura de superfície?","Quais bairros sofrem déficit de sombra?"]};}
+  const rankRequest=/melhor|pior|maior|menor|mais|menos|ranking|quais bairros|top/.test(q);
+  if (zone && !rankRequest && !metric) {
+    const list=ibge.bairros.filter(b=>b.zona===zone.zona&&b.iqv_elegivel!==false&&b.indice_urbano!=null).sort((a,b)=>(b.indice_urbano??0)-(a.indice_urbano??0));
+    const rank=(items:BairroRecord[],title:string):AnswerBlock=>({type:"ranking_list",title,items:items.map(b=>({id:b.id,name:b.nome,value:Number(b.indice_urbano),formatted:fmt(b.indice_urbano,"/100")}))});
+    return {...base,answer:`### Zona ${zone.zona}\n${fmt(zone.populacao)} moradores em ${zone.bairros_count} bairros. IQV ponderado pela população: **${fmt(zone.indice_urbano,"/100")}**; arborização: ${fmt(zone.arborizacao_pct,"%")} e esgoto em rede: ${fmt(zone.esgoto_rede_pct,"%")}.`,blocks:[rank(list.slice(0,3),"Maiores IQVs da zona"),rank(list.slice(-3).reverse(),"Menores IQVs da zona")],links:[{label:"Explorar bairros",href:"/bairros"}],followUps:[`Qual o melhor bairro da zona ${zone.zona} em arborização?`]};
+  }
+  if (rankRequest || metric || zone) {
+    const m=metric??metrics[metrics.length-1]; const asc=/menor|menos|baixo/.test(q)?true:/maior|mais|alto/.test(q)?false:/pior/.test(q)?!m.negative:!!m.negative;
+    const valid=ibge.bairros.filter(b=>(!zone||b.zona===zone.zona)&&typeof b[m.key]==="number"&&b.domicilios>=50&&(m.key!=="indice_urbano"||b.iqv_elegivel!==false));
+    const list=valid.sort((a,b)=>(Number(a[m.key])-Number(b[m.key]))*(asc?1:-1)).slice(0,5);
+    return {...base,answer:`### ${asc?"Menores":"Maiores"} valores de ${m.label}${zone?` na zona ${zone.zona}`:""}\nForam considerados bairros com pelo menos 50 domicílios e dados disponíveis${m.key==="indice_urbano"?", elegíveis ao IQV":""}.${m.key==="temp_superficie_c"?" A temperatura de superfície Landsat não é temperatura do ar.":""}`,blocks:[{type:"ranking_list",items:list.map(b=>({id:b.id,name:b.nome,value:Number(b[m.key]),formatted:fmt(Number(b[m.key]),m.unit)}))}],links:[{label:`Ver mapa de ${m.label}`,href:`/bairros?metrica=${m.key}&aba=mapa`}],followUps:["Como funciona o IQV-THE?","Quais bairros sofrem déficit de sombra?"]};
+  }
+  return {...base,answer:"Posso ajudar a explorar os dados dos bairros, o IQV-THE, arborização, infraestrutura, clima e dengue. Experimente informar um bairro ou um indicador.",links:[{label:"Explorar bairros",href:"/bairros"},{label:"Ver clima",href:"/clima"}],followUps:["Como funciona o IQV-THE?","Como está o Jóquei?"]};
+}

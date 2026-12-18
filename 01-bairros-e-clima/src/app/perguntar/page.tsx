@@ -8,10 +8,11 @@ export const metadata = pageMetadata(
   "Consulte dados públicos sobre os bairros de Teresina, qualidade de vida, calor, arborização e dengue com respostas que levam às fontes.",
 );
 
-export default function PerguntarPage() {
+export default async function PerguntarPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+  const { q } = await searchParams;
   return (
     <ModuleShell>
-      <PerguntarModule />
+      <PerguntarModule initialQuestion={typeof q === "string" ? q : ""} />
     </ModuleShell>
   );
 }
