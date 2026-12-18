@@ -1,0 +1,35 @@
+.bairro path {
+  fill: var(--portal-map-fill);
+  stroke: var(--portal-map-stroke);
+  stroke-linejoin: round;
+  stroke-width: 0.7px;
+  vector-effect: non-scaling-stroke;
+  transition: fill 150ms ease;
+}
+
+.bairro:hover path,
+.bairro:focus-visible path {
+  fill: var(--accent);
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+}
+
+.bairro:focus-visible {
+  outline: none;
+}
+
+.label {
+  opacity: 0;
+  pointer-events: none;
+  fill: var(--ink);
+  stroke: var(--bg);
+  stroke-width: 4px;
+  paint-order: stroke;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bairro:hover .label,
+.bairro:focus-visible .label {
+  opacity: 1;
+}

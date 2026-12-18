@@ -1,0 +1,8 @@
+/pipelines/
+/pipelines/.cache/
+**/__pycache__/
+/.next/
+/tsconfig.tsbuildinfo
+/.env
+/.env.*
+!/.env.example

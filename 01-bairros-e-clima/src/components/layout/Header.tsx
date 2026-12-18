@@ -1,105 +1,80 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Moon, Sun } from "lucide-react";
 import { TeresinaEmblem } from "@/components/ui/TeresinaEmblem";
-import { LiveWeatherPill } from "@/components/ui/LiveWeatherPill";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import type { ProjectNavigation } from "@/lib/catalog";
+import { ProjectNav } from "./ProjectNav";
 
-const NAV_ITEMS = [
-  { label: "Início", href: "/", match: (p: string) => p === "/" },
-  {
-    label: "Bairros",
-    href: "/bairros",
-    match: (p: string) => p.startsWith("/bairros") || p.startsWith("/cidade"),
-  },
-  {
-    label: "Clima",
-    href: "/clima",
-    match: (p: string) => p.startsWith("/clima"),
-  },
-  {
-    label: "IA",
-    href: "/perguntar",
-    match: (p: string) => p.startsWith("/perguntar"),
-  },
-];
-
-export function Header() {
-  const pathname = usePathname();
+export function Header({ project }: { project?: ProjectNavigation }) {
+  const onCentral = usePathname() === "/";
   const { theme, toggleTheme } = useTheme();
+  const ThemeIcon = theme === "dark" ? Sun : Moon;
+  const themeLabel = theme === "dark" ? "Claro" : "Escuro";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)] backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6">
-        {/* Marca */}
-        <Link href="/" className="group flex items-center gap-2.5 focus:outline-none">
-          <TeresinaEmblem
-            variant="mark"
-            className="h-8 w-8 shrink-0 transition-transform duration-150 group-hover:scale-[1.03]"
-          />
-          <div className="leading-tight">
-            <div className="font-display text-[15px] font-bold tracking-tight text-[var(--ink)]">
-              Teresinapédia
-            </div>
-            <div className="text-[11px] font-medium text-[var(--ink-muted)]">
-              Bairros &amp; Clima
-            </div>
-          </div>
-        </Link>
+    <>
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)] backdrop-blur-md">
+        <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
+          <Link href="/" className="flex min-h-16 w-fit items-center gap-2.5" aria-label="Central da Rede Teresinapédia">
+            <TeresinaEmblem variant="mark" className="size-8 shrink-0" />
+            <span className="font-display text-[15px] font-bold tracking-tight text-[var(--ink)]">
+              Rede Teresinapédia
+            </span>
+          </Link>
 
-        {/* Navegação principal enxuta (4 links) */}
-        <nav
-          aria-label="Navegação principal"
-          className="hidden items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 md:flex"
-        >
-          {NAV_ITEMS.map((item) => {
-            const active = item.match(pathname);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-                  active
-                    ? "bg-[var(--accent)] font-semibold text-white"
-                    : "text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Ações: Clima ao vivo + Toggle Light/Dark */}
-        <div className="flex items-center gap-2">
-          <LiveWeatherPill className="hidden sm:inline-flex" />
+          <nav
+            aria-label="Navegação da rede"
+            className="col-span-2 row-start-2 flex w-fit items-center gap-1 pb-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:pb-0"
+          >
+            <Link
+              href="/"
+              aria-current={onCentral ? "page" : undefined}
+              className={`rounded-full px-3.5 py-2 text-sm font-semibold ${onCentral
+                ? "site-accent-action"
+                : "text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"}`}
+            >
+              Central
+            </Link>
+            <Link
+              href="/#projetos"
+              className="rounded-full px-3.5 py-2 text-sm font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+            >
+              Projetos
+            </Link>
+            <Link
+              href="/01"
+              className="rounded-full px-3.5 py-2 text-sm font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+            >
+              Projeto 01
+            </Link>
+          </nav>
 
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={
-              theme === "dark" ? "Mudar para tema claro" : "Mudar para tema escuro"
-            }
+            aria-label={theme === "dark" ? "Mudar para tema claro" : "Mudar para tema escuro"}
             title={theme === "dark" ? "Tema claro" : "Tema escuro"}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+            className="col-start-2 row-start-1 inline-flex min-h-10 cursor-pointer items-center gap-1.5 justify-self-end rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)] sm:col-start-3"
           >
-            {theme === "dark" ? (
-              <>
-                <Sun className="h-3.5 w-3.5 text-[var(--accent-ink)]" />
-                <span className="hidden sm:inline">Claro</span>
-              </>
-            ) : (
-              <>
-                <Moon className="h-3.5 w-3.5 text-[var(--accent-ink)]" />
-                <span className="hidden sm:inline">Escuro</span>
-              </>
-            )}
+            <ThemeIcon className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+            <span className="hidden sm:inline">{themeLabel}</span>
           </button>
         </div>
-      </div>
-    </header>
+
+        {project && (
+          <div className="hidden border-t border-[var(--border)] md:block">
+            <ProjectNav project={project} />
+          </div>
+        )}
+      </header>
+      {project && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-3 md:hidden">
+          <ProjectNav project={project} mobile />
+        </div>
+      )}
+    </>
   );
 }

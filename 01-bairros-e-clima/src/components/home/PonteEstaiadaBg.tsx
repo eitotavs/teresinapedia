@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from "react";
 import { useTheme } from "@/components/theme/ThemeProvider";
 
 /**
- * Plano de fundo interativo exclusivo da aba Início (/):
+ * Plano de fundo da capa e da entrada do Especial 01:
  * Ponte Estaiada Mestre Isidoro França (Teresina - PI) sobre o Rio Poti.
  *
  * Arquitetura fiel ao ícone de Teresina:
@@ -14,14 +14,9 @@ import { useTheme } from "@/components/theme/ThemeProvider";
  * - Tabuleiro contínuo + pilares + reflexo cintilante nas águas do Rio Poti
  * - Interação sutil com o mouse: paralaxe suave + iluminação cobalto/solar nos cabos
  */
-export function PonteEstaiadaBg() {
+export function PonteEstaiadaBg({ still = false }: { still?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { theme } = useTheme();
-  const isDarkRef = useRef(theme === "dark");
-
-  useEffect(() => {
-    isDarkRef.current = theme === "dark";
-  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -30,8 +25,8 @@ export function PonteEstaiadaBg() {
     if (!ctx) return;
 
     const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isDark = theme === "dark";
 
     let W = window.innerWidth;
     let H = window.innerHeight;
@@ -46,8 +41,8 @@ export function PonteEstaiadaBg() {
     };
 
     const resize = () => {
-      W = window.innerWidth;
-      H = window.innerHeight;
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(W * dpr);
       canvas.height = Math.floor(H * dpr);
@@ -64,17 +59,17 @@ export function PonteEstaiadaBg() {
       pointer.inside = false;
     };
 
-    resize();
-    window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    document.addEventListener("mouseleave", onPointerLeave);
+    if (!prefersReduced) {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      document.addEventListener("mouseleave", onPointerLeave);
+    }
 
     let rafId = 0;
     let t = 0;
 
     const draw = () => {
-      if (document.hidden) {
-        rafId = requestAnimationFrame(draw);
+      if (!prefersReduced) rafId = requestAnimationFrame(draw);
+      if (W === 0 || H === 0 || (document.hidden && !prefersReduced)) {
         return;
       }
 
@@ -90,7 +85,6 @@ export function PonteEstaiadaBg() {
       pointer.x += (pointer.tx - pointer.x) * 0.065;
       pointer.y += (pointer.ty - pointer.y) * 0.065;
 
-      const isDark = isDarkRef.current;
       const nx = pointer.x / Math.max(1, W) - 0.5;
       const ny = pointer.y / Math.max(1, H) - 0.5;
 
@@ -434,24 +428,29 @@ export function PonteEstaiadaBg() {
         ctx.stroke();
       }
 
-      rafId = requestAnimationFrame(draw);
     };
 
-    rafId = requestAnimationFrame(draw);
+    const observer = new ResizeObserver(() => {
+      resize();
+      if (prefersReduced) draw();
+    });
+    observer.observe(canvas);
+    resize();
+    draw();
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      observer.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("mouseleave", onPointerLeave);
     };
-  }, []);
+  }, [still, theme]);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+      className={`pointer-events-none inset-0 z-0 h-full w-full ${still ? "absolute opacity-40 grayscale" : "fixed"}`}
     />
   );
 }

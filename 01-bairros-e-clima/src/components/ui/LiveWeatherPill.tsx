@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import { CloudRain, CloudSun, Sun, Thermometer } from "lucide-react";
+import { formatDateBR } from "@/lib/format";
 
 interface LiveWeatherResponse {
   live: boolean;
@@ -13,10 +13,6 @@ interface LiveWeatherResponse {
   weather_label?: string;
   condition_label?: string;
   source?: string;
-}
-
-interface LiveWeatherPillProps {
-  className?: string;
 }
 
 const REFRESH_INTERVAL_MS = 10 * 60 * 1000;
@@ -34,7 +30,7 @@ function WeatherGlyph({ code }: { code: number | null | undefined }) {
   return <CloudSun className="h-3.5 w-3.5 shrink-0 text-[var(--accent-ink)]" />;
 }
 
-export function LiveWeatherPill({ className = "" }: LiveWeatherPillProps) {
+export function LiveWeatherPill() {
   const [data, setData] = useState<LiveWeatherResponse | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -44,21 +40,22 @@ export function LiveWeatherPill({ className = "" }: LiveWeatherPillProps) {
 
     const loadWeather = async () => {
       controller?.abort();
-      controller = new AbortController();
+      const request = new AbortController();
+      controller = request;
       try {
         const res = await fetch("/api/live-weather", {
-          signal: controller.signal,
+          signal: request.signal,
           cache: "no-store",
         });
-        if (!res.ok) return;
+        if (!res.ok) throw new Error(`Open-Meteo: HTTP ${res.status}`);
         const json = (await res.json()) as LiveWeatherResponse;
-        if (active) {
+        if (active && !request.signal.aborted) {
           setData(json);
         }
       } catch {
-        // Silencioso em falhas transitórias ou abort
+        if (active && !request.signal.aborted) setData(null);
       } finally {
-        if (active) {
+        if (active && !request.signal.aborted) {
           setLoaded(true);
         }
       }
@@ -78,34 +75,31 @@ export function LiveWeatherPill({ className = "" }: LiveWeatherPillProps) {
 
   const isLive = Boolean(data?.live);
   const temp = data?.temperature_c;
+  const hasTemperature = typeof temp === "number" && Number.isFinite(temp);
   const tempLabel =
-    typeof temp === "number" && Number.isFinite(temp)
+    hasTemperature
       ? `${Math.round(temp)}°C`
       : loaded
       ? "Clima"
       : "--°C";
 
   const condition = data?.condition_label || data?.weather_label || "Clima em Teresina";
+  const statusLabel = isLive
+    ? "Ao vivo"
+    : hasTemperature
+      ? data?.fetched_at ? `Registro de ${formatDateBR(data.fetched_at)}` : "Registro local"
+      : loaded ? "Indisponível" : "Consultando";
   const tooltip =
-    typeof temp === "number" && Number.isFinite(temp)
-      ? `Teresina agora: ${temp.toFixed(1).replace(".", ",")}°C · ${condition} (${
-          isLive ? "ao vivo" : "snapshot local"
-        })`
-      : "Ver clima ao vivo em Teresina";
+    hasTemperature
+      ? `Clima em Teresina · ${temp.toFixed(1).replace(".", ",")}°C · ${condition} · ${statusLabel}`
+      : `Clima em Teresina · ${statusLabel}`;
 
   return (
-    <Link
-      href="/clima"
+    <span
       title={tooltip}
-      aria-label={tooltip}
-      className={`inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)] ${className}`}
+      className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink-secondary)]"
     >
       <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-        <span
-          className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${
-            isLive ? "bg-emerald-500" : "bg-[var(--accent)]"
-          }`}
-        />
         <span
           className={`relative inline-flex h-2 w-2 rounded-full ${
             isLive ? "bg-emerald-500" : "bg-[var(--accent)]"
@@ -120,8 +114,8 @@ export function LiveWeatherPill({ className = "" }: LiveWeatherPillProps) {
         <span className="mx-1 text-[var(--ink-muted)]" aria-hidden="true">
           ·
         </span>
-        <span className="font-medium text-[var(--ink-muted)]">THE</span>
+        <span className="font-medium text-[var(--ink-muted)]">{statusLabel}</span>
       </span>
-    </Link>
+    </span>
   );
 }

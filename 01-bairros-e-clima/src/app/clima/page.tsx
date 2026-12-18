@@ -2,12 +2,13 @@ import React, { Suspense } from "react";
 import { ModuleShell } from "@/components/layout/ModuleShell";
 import { DengueModule } from "@/components/modules/DengueModule";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = {
-  title: "Clima, B-R-O Bró & Dengue — Teresinapédia (2211001)",
-  description:
-    "Climatologia real do B-R-O Bró, chuvas e monitor epidemiológico semanal de dengue em Teresina (InfoDengue 2211001 + Open-Meteo).",
-};
+export const metadata = pageMetadata(
+  "/clima",
+  "Clima, B-R-O Bró e Dengue em Teresina | Teresinapédia",
+  "Acompanhe o tempo em Teresina, explore o mapa térmico do Landsat 9 e consulte a série semanal de dengue do InfoDengue.",
+);
 
 export default function ClimaMainPage() {
   return (

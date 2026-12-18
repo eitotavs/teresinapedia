@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Geist, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { getSiteUrl, pageMetadata } from "@/lib/metadata";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -22,37 +23,14 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const previewUrl =
-  process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : undefined;
-
-function getMetadataBase(): URL {
-  for (const candidate of [process.env.SITE_URL, previewUrl]) {
-    if (!candidate) continue;
-
-    try {
-      const url = new URL(candidate);
-      if (
-        ["https:", "http:"].includes(url.protocol) &&
-        !url.username &&
-        !url.password
-      ) {
-        return new URL(url.origin);
-      }
-    } catch {
-      // Uma URL inválida não deve bloquear o build.
-    }
-  }
-
-  return new URL("https://teresinapedia.online");
-}
+const siteTitle = "Teresinapédia — Atlas Cívico de Dados Públicos de Teresina";
+const siteDescription =
+  "Portal da Rede Teresinapédia, atlas cívico independente e apartidário de Teresina (PI). Explore dados públicos abertos, imagens de satélite e o Copiloto IA.";
 
 export const metadata: Metadata = {
-  metadataBase: getMetadataBase(),
-  title: "Teresinapédia — Especial #1: Raio-X dos Bairros & Clima de Teresina",
-  description:
-    "Atlas cívico de dados públicos reais sobre os 123 bairros e o clima de Teresina (PI · IBGE 2211001). Censo 2022, arborização, infraestrutura urbana, B-R-O Bró e InfoDengue.",
+  ...pageMetadata("/", siteTitle, siteDescription),
+  metadataBase: getSiteUrl(),
+  applicationName: "Teresinapédia",
 };
 
 const THEME_INIT_SCRIPT = `
@@ -88,6 +66,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased">
+        <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[var(--surface-solid)] focus:px-4 focus:py-2">
+          Pular para o conteúdo
+        </a>
         <ThemeProvider>{children}</ThemeProvider>
         <Analytics />
       </body>

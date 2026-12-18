@@ -843,7 +843,8 @@ export function DengueModule() {
               </span>
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="text-xs text-[var(--ink-muted)]">
-                  Última semana: {latest.label} ({formatDateBR(latest.data_ini)})
+                  Última semana disponível: {latest.label} · início em{" "}
+                  <time dateTime={latest.data_ini}>{formatDateBR(latest.data_ini)}</time>
                 </span>
                 <MetricExplainTrigger
                   metricId="dengue_rt"
@@ -1229,7 +1230,7 @@ export function DengueModule() {
           metricDocId="bro_bro"
         />
         <KpiCard
-          label={`Dengue · ${latest.label}`}
+          label={`Dengue · última semana disponível (${latest.label})`}
           value={formatInt(latest.casos_est)}
           sublabel={`Casos estimados · ${latest.nivel_label}`}
           accent={latest.nivel >= 3 ? "red" : "cobalt"}
@@ -1237,7 +1238,7 @@ export function DengueModule() {
           metricDocId="dengue_nowcast"
         />
         <KpiCard
-          label="Transmissão (Rt) & Incidência"
+          label={`Transmissão (Rt) e incidência · ${latest.label}`}
           value={formatDecimal(latest.rt, 2)}
           sublabel={`${formatDecimal(latest.incidencia_100k, 1)} casos / 100 mil hab.`}
           accent={latest.rt && latest.rt > 1 ? "amber" : "neutral"}

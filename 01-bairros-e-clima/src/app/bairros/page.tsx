@@ -2,12 +2,13 @@ import React, { Suspense } from "react";
 import { ModuleShell } from "@/components/layout/ModuleShell";
 import { BairrosModule } from "@/components/modules/BairrosModule";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = {
-  title: "Raio-X dos Bairros — Teresinapédia (IBGE Censo 2022)",
-  description:
-    "Mapa interativo, 5 zonas, Qualidade de Vida (4 pilares), comparador e Card Wrapped dos 123 bairros de Teresina com dados oficiais do IBGE Censo 2022 e Landsat 9.",
-};
+export const metadata = pageMetadata(
+  "/bairros",
+  "Raio-X dos Bairros de Teresina | Teresinapédia",
+  "Explore 123 bairros de Teresina no mapa, compare indicadores do Censo 2022 e conheça os 5 pilares do índice de qualidade de vida IQV-THE.",
+);
 
 export default function BairrosMainPage() {
   return (

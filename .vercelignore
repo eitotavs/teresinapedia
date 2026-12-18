@@ -1,0 +1,16 @@
+# A CLI é executada na raiz do repositório vinculado.
+/.agent-memory
+/.agents
+/.github
+/docs
+/iqv-the
+/*.md
+/LICENSE
+/skills-lock.json
+/01-bairros-e-clima/pipelines/
+/01-bairros-e-clima/.next/
+/01-bairros-e-clima/tsconfig.tsbuildinfo
+/01-bairros-e-clima/.env
+/01-bairros-e-clima/.env.*
+!/01-bairros-e-clima/.env.example
+**/__pycache__/

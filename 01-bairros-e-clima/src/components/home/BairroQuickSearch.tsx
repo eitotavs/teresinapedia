@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useId, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, MapPin, Search } from "lucide-react";
 import { formatDecimal, formatInt } from "@/lib/format";
@@ -35,8 +36,10 @@ const FEATURED_SLUGS = [
 
 export function BairroQuickSearch({ bairros }: BairroQuickSearchProps) {
   const router = useRouter();
+  const listId = useId();
   const [query, setQuery] = useState("");
-  const [focused, setFocused] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   const matches = useMemo(() => {
     const q = normalizeText(query.trim());
@@ -55,23 +58,57 @@ export function BairroQuickSearch({ bairros }: BairroQuickSearchProps) {
     ).filter((b): b is BairroSearchItem => Boolean(b));
   }, [bairros]);
 
-  const goToBairro = (id: string) => {
-    router.push(`/bairros?ficha=${id}`);
+  const expanded = open && matches.length > 0;
+  const activeOption = expanded ? matches[activeIndex] : undefined;
+  const optionId = (id: string) => `${listId}-${id}`;
+
+  const goToBairro = (bairro: BairroSearchItem) => {
+    setQuery(bairro.nome);
+    setOpen(false);
+    router.push(`/bairros?ficha=${bairro.id}`);
   };
 
   return (
     <div className="relative">
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
+        <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
         <input
           type="text"
+          name="bairro"
+          autoComplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={expanded}
+          aria-controls={expanded ? listId : undefined}
+          aria-activedescendant={activeOption ? optionId(activeOption.id) : undefined}
           value={query}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setTimeout(() => setFocused(false), 160)}
-          onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => setOpen(true)}
+          onBlur={() => {
+            setOpen(false);
+            setActiveIndex(-1);
+          }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActiveIndex(-1);
+            setOpen(true);
+          }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && matches[0]) {
-              goToBairro(matches[0].id);
+            if (e.nativeEvent.isComposing) return;
+            if (e.key === "Escape" && open) {
+              e.preventDefault();
+              setOpen(false);
+              setActiveIndex(-1);
+            } else if (matches.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+              e.preventDefault();
+              setOpen(true);
+              setActiveIndex((index) =>
+                e.key === "ArrowDown"
+                  ? (index + 1) % matches.length
+                  : index <= 0 ? matches.length - 1 : index - 1
+              );
+            } else if (e.key === "Enter" && expanded) {
+              e.preventDefault();
+              goToBairro(activeOption ?? matches[0]);
             }
           }}
           placeholder="Buscar bairro (ex.: Iningá, Angelim, Jóquei, Mocambinho)…"
@@ -81,14 +118,19 @@ export function BairroQuickSearch({ bairros }: BairroQuickSearchProps) {
       </div>
 
       {/* Sugestões instantâneas */}
-      {focused && matches.length > 0 && (
-        <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface-solid)] shadow-xl backdrop-blur-xl">
+      {expanded && (
+        <div id={listId} role="listbox" aria-label="Bairros encontrados" className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface-solid)] shadow-xl backdrop-blur-xl">
           {matches.map((b) => (
             <button
               key={b.id}
+              id={optionId(b.id)}
               type="button"
-              onMouseDown={() => goToBairro(b.id)}
-              className="flex w-full cursor-pointer items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-2.5 text-left transition-colors last:border-b-0 hover:bg-[var(--accent-soft)]"
+              role="option"
+              tabIndex={-1}
+              aria-selected={activeOption?.id === b.id}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => goToBairro(b)}
+              className="flex w-full cursor-pointer items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-2.5 text-left transition-colors last:border-b-0 hover:bg-[var(--accent-soft)] aria-selected:bg-[var(--accent-soft)]"
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
@@ -112,18 +154,23 @@ export function BairroQuickSearch({ bairros }: BairroQuickSearchProps) {
         </div>
       )}
 
+      {open && query.trim() && !matches.length && (
+        <p role="status" className="mt-2 text-xs text-[var(--ink-secondary)]">
+          Nenhum bairro encontrado.
+        </p>
+      )}
+
       {/* Atalhos rápidos */}
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <span className="text-xs text-[var(--ink-muted)]">Populares:</span>
         {featured.map((b) => (
-          <button
+          <Link
             key={b.id}
-            type="button"
-            onClick={() => goToBairro(b.id)}
+            href={`/bairros?ficha=${b.id}`}
             className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-xs text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
           >
             {b.nome}
-          </button>
+          </Link>
         ))}
       </div>
     </div>

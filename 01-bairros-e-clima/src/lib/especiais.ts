@@ -1,0 +1,101 @@
+export interface Especial {
+  codigo: "01" | "02" | "03" | "04" | "05" | "06";
+  slug: string;
+  titulo: string;
+  perguntaCentral: string;
+  descricao: string;
+  fontesOficiais: readonly string[];
+  modulos: readonly string[];
+  status: "no-ar" | "em-construcao" | "planejado";
+  href?: string;
+}
+
+export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
+  {
+    codigo: "01",
+    slug: "bairros-e-clima",
+    titulo: "Raio-X dos Bairros, IQV-THE & Clima",
+    perguntaCentral: "Como é viver nos bairros de Teresina?",
+    descricao:
+      "Compare infraestrutura, arborização e qualidade de vida por bairro. Acompanhe o calor do B-R-O Bró e a série semanal da dengue.",
+    fontesOficiais: ["IBGE Censo 2022", "NASA/USGS Landsat 9", "Open-Meteo", "InfoDengue"],
+    modulos: ["Mapa & Bairros", "Clima & Dengue", "Copiloto IA"],
+    status: "no-ar",
+    href: "/01",
+  },
+  {
+    codigo: "02",
+    slug: "bolso-teresina",
+    titulo: "O Bolso do Teresinense",
+    perguntaCentral: "Onde abastecer por menos, quais voos mais atrasam e quando a energia solar compensa?",
+    descricao:
+      "Compare preços por posto, pesquise a pontualidade de voos no Petrônio Portella e estime o retorno da energia solar.",
+    fontesOficiais: ["ANP", "ANAC", "INPE", "ANEEL"],
+    modulos: ["Preços de combustíveis", "Pontualidade de voos", "Simulador solar"],
+    status: "planejado",
+    href: process.env.NEXT_PUBLIC_ESPECIAL_02_URL,
+  },
+  {
+    codigo: "03",
+    slug: "energia-e-onibus",
+    titulo: "Energia & Mobilidade Urbana",
+    perguntaCentral: "Onde falta luz com mais frequência e quais áreas têm menos acesso ao ônibus?",
+    descricao:
+      "Veja a frequência e a duração dos apagões, a cobertura das linhas e paradas e o histórico de subsídios ao transporte.",
+    fontesOficiais: ["ANEEL", "Inthegra/STRANS", "TCE-PI"],
+    modulos: ["Mapa dos apagões", "Linhas e paradas"],
+    status: "planejado",
+    href: process.env.NEXT_PUBLIC_ESPECIAL_03_URL,
+  },
+  {
+    codigo: "04",
+    slug: "calor-queimadas-40anos",
+    titulo: "Meio Ambiente, Calor & 40 Anos",
+    perguntaCentral: "Onde o calor e as queimadas se concentram e como Teresina cresceu em quatro décadas?",
+    descricao:
+      "Cruze imagens térmicas com arborização, acompanhe focos de queimadas e compare a mancha urbana e a vegetação ao longo do tempo.",
+    fontesOficiais: ["NASA/USGS Landsat", "INPE", "MapBiomas", "INMET", "Open-Meteo", "IBGE"],
+    modulos: ["Ilhas de calor", "Queimadas e vento", "Evolução urbana"],
+    status: "planejado",
+    href: process.env.NEXT_PUBLIC_ESPECIAL_04_URL,
+  },
+  {
+    codigo: "05",
+    slug: "desertos-servicos-cnpj",
+    titulo: "Desertos de Serviços & Economia Local",
+    perguntaCentral: "Em quais bairros é mais difícil encontrar farmácias, mercados e outros serviços essenciais?",
+    descricao:
+      "Compare a oferta de serviços por habitante e localize áreas com pouca cobertura.",
+    fontesOficiais: ["Receita Federal (CNPJ)", "IBGE"],
+    modulos: ["Oferta de serviços", "Negócios por habitante"],
+    status: "planejado",
+    href: process.env.NEXT_PUBLIC_ESPECIAL_05_URL,
+  },
+  {
+    codigo: "06",
+    slug: "politica-obras-consumidor",
+    titulo: "Política, Contas Públicas & Consumidor",
+    perguntaCentral: "O que a Câmara vota, quanto custam as obras e quais empresas mais recebem reclamações?",
+    descricao:
+      "Consulte a atuação dos vereadores, acompanhe gastos e obras públicas e compare a resolução de reclamações de consumidores.",
+    fontesOficiais: ["Câmara Municipal (SAPL)", "TSE", "Diário Oficial de Teresina", "TCE-PI", "Consumidor.gov.br"],
+    modulos: ["Câmara Municipal", "Obras e contas públicas", "Reclamações de consumidores"],
+    status: "planejado",
+    href: process.env.NEXT_PUBLIC_ESPECIAL_06_URL,
+  },
+];
+
+export function especialHref(especial: Especial): string | undefined {
+  const href = especial.href?.trim();
+  if (especial.status !== "no-ar" || !href) return;
+  if (/^\/(?![\/\\])/.test(href) && !href.includes("\\")) return href;
+
+  try {
+    const url = new URL(href);
+    if (["https:", "http:"].includes(url.protocol) && !url.username && !url.password) {
+      return url.href;
+    }
+  } catch {
+    // A vitrine não publica links com configuração inválida.
+  }
+}

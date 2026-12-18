@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useId, useMemo, useState } from "react";
 import { geoMercator, geoPath } from "d3-geo";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import type { BairroRecord, TeresinaGeoDataset } from "@/lib/types";
@@ -166,6 +166,9 @@ export function TeresinaChoropleth({
 }: TeresinaChoroplethProps) {
   const { theme } = useTheme();
   const isDark = theme === "dark";
+  const instructionsId = useId();
+  const [tabStopId, setTabStopId] = useState<string | null>(null);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
 
   const [internalMode, setInternalMode] = useState<MapViewMode>("bairros");
   const activeMode = viewMode ?? internalMode;
@@ -175,6 +178,7 @@ export function TeresinaChoropleth({
     else setInternalMode(next);
     setHoveredId(null);
     setHoveredZona(null);
+    setFocusedId(null);
   };
 
   const [zoom, setZoom] = useState(1);
@@ -291,13 +295,31 @@ export function TeresinaChoropleth({
     return { paths: computedPaths, zoneCentroids: centroids };
   }, [geo]);
 
+  const keyboardPaths = useMemo(() => {
+    const collator = new Intl.Collator("pt-BR");
+    const available = paths
+      .filter((item) => item.d && bairroById.has(item.id))
+      .sort((a, b) => collator.compare(a.nome, b.nome));
+    if (activeMode !== "zonas" || !onSelectZona) return available;
+
+    const byZone = new Map(available.map((item) => [item.zona, item]));
+    return [...byZone.values()].sort((a, b) => collator.compare(a.zona, b.zona));
+  }, [activeMode, bairroById, onSelectZona, paths]);
+
+  const currentTabStop = keyboardPaths.some((item) => item.id === tabStopId)
+    ? tabStopId
+    : keyboardPaths[0]?.id;
+  const focusedPath = paths.find((item) => item.id === focusedId);
+  const previewBairroId = hoveredId ?? focusedPath?.id;
+  const previewZone = hoveredZona ?? focusedPath?.zona;
+
   const eligibleCount = useMemo(
     () => bairros.filter((b) => b.iqv_elegivel !== false).length,
     [bairros]
   );
 
-  const hoveredBairro = hoveredId ? bairroById.get(hoveredId) ?? null : null;
-  const hoveredZoneAgg = hoveredZona ? zoneAggregates.get(hoveredZona) ?? null : null;
+  const hoveredBairro = previewBairroId ? bairroById.get(previewBairroId) ?? null : null;
+  const hoveredZoneAgg = previewZone ? zoneAggregates.get(previewZone) ?? null : null;
 
   const formatMetric = (v: number | null | undefined) => {
     if (v === null || v === undefined) return "Sem dado";
@@ -358,6 +380,43 @@ export function TeresinaChoropleth({
   const zoneInnerStroke = isDark ? "rgba(9, 9, 11, 0.45)" : "rgba(255, 255, 255, 0.55)";
   const hoverStroke = isDark ? "#FFFFFF" : "#09090B";
   const hoverContrastFill = isThermal ? "#22D3EE" : "#F59E0B";
+
+  const handleAreaKey = (
+    event: React.KeyboardEvent<SVGPathElement>,
+    areaIndex: number,
+    select: () => void,
+  ) => {
+    let nextIndex: number;
+    switch (event.key) {
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        select();
+        return;
+      case "ArrowDown":
+      case "ArrowRight":
+        nextIndex = (areaIndex + 1) % keyboardPaths.length;
+        break;
+      case "ArrowUp":
+      case "ArrowLeft":
+        nextIndex = (areaIndex + keyboardPaths.length - 1) % keyboardPaths.length;
+        break;
+      case "Home":
+        nextIndex = 0;
+        break;
+      case "End":
+        nextIndex = keyboardPaths.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    const nextId = keyboardPaths[nextIndex].id;
+    event.currentTarget.ownerSVGElement
+      ?.querySelector<SVGPathElement>(`[data-map-area="${nextId}"]`)
+      ?.focus();
+  };
 
   return (
     <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--glass-inner)]">
@@ -504,16 +563,20 @@ export function TeresinaChoropleth({
               </div>
               <p className="mt-0.5 text-[11px] leading-snug text-[var(--ink-muted)]">
                 {activeMode === "zonas"
-                  ? "Passe o mouse em uma região ou clique para filtrar."
-                  : "Passe o mouse ou clique em um bairro para abrir a ficha."}
+                  ? "Selecione uma zona para filtrar."
+                  : "Selecione um bairro para abrir a ficha."}
               </p>
             </>
           )}
         </div>
 
+        <span id={instructionsId} className="sr-only">
+          Use as setas para percorrer o mapa e Enter para selecionar.
+        </span>
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          role="img"
+          role="group"
+          aria-describedby={instructionsId}
           aria-label={`Mapa de Teresina mostrando ${metricLabel} por ${
             activeMode === "zonas" ? "zona" : "bairro"
           }`}
@@ -575,8 +638,19 @@ export function TeresinaChoropleth({
                   : selectedZona !== "Todas" && item.zona === selectedZona;
               const isHovered =
                 activeMode === "zonas"
-                  ? hoveredZona === item.zona
-                  : hoveredId === item.id;
+                  ? previewZone === item.zona
+                  : previewBairroId === item.id;
+              const areaIndex = keyboardPaths.findIndex((area) => area.id === item.id);
+              const keyboardArea = areaIndex >= 0;
+              const zoneControl = activeMode === "zonas" && Boolean(onSelectZona);
+              const label = zoneControl ? `Zona ${item.zona}` : item.nome;
+              const selectArea = () => {
+                if (activeMode === "zonas" && onSelectZona) {
+                  onSelectZona(selectedZona === item.zona ? "Todas" : item.zona);
+                } else if (rec) {
+                  onSelectBairro(rec);
+                }
+              };
 
               const baseFill =
                 rawVal === null || rawVal === undefined
@@ -606,6 +680,12 @@ export function TeresinaChoropleth({
               return (
                 <path
                   key={item.id}
+                  data-map-area={keyboardArea ? item.id : undefined}
+                  role={keyboardArea ? "button" : undefined}
+                  aria-hidden={keyboardArea ? undefined : true}
+                  aria-pressed={keyboardArea && zoneControl ? isSelected : undefined}
+                  aria-label={keyboardArea ? `${label}, ${metricLabel}: ${formatMetric(rawVal)}` : undefined}
+                  tabIndex={keyboardArea ? (item.id === currentTabStop ? 0 : -1) : undefined}
                   d={item.d}
                   fill={fill}
                   fillOpacity={
@@ -614,24 +694,18 @@ export function TeresinaChoropleth({
                   stroke={stroke}
                   strokeWidth={strokeWidth}
                   strokeLinejoin="round"
-                  className="cursor-pointer transition-[fill,fill-opacity,stroke] duration-150"
+                  className="cursor-pointer transition-[fill,fill-opacity,stroke] duration-150 focus-visible:stroke-[var(--ink)] focus-visible:outline-none focus-visible:[stroke-width:2.5px]"
+                  onFocus={keyboardArea ? () => {
+                    setTabStopId(item.id);
+                    setFocusedId(item.id);
+                  } : undefined}
+                  onBlur={keyboardArea ? () => setFocusedId(null) : undefined}
+                  onKeyDown={keyboardArea ? (event) => handleAreaKey(event, areaIndex, selectArea) : undefined}
                   onMouseEnter={() => {
                     if (activeMode === "zonas") setHoveredZona(item.zona);
                     else setHoveredId(item.id);
                   }}
-                  onClick={() => {
-                    if (activeMode === "zonas") {
-                      if (onSelectZona) {
-                        onSelectZona(
-                          selectedZona === item.zona ? "Todas" : item.zona
-                        );
-                      } else if (rec) {
-                        onSelectBairro(rec);
-                      }
-                    } else if (rec) {
-                      onSelectBairro(rec);
-                    }
-                  }}
+                  onClick={selectArea}
                 />
               );
             })}
@@ -647,6 +721,7 @@ export function TeresinaChoropleth({
                 return (
                   <g
                     key={zc.zona}
+                    aria-hidden="true"
                     transform={`translate(${zc.x}, ${zc.y})`}
                     className="pointer-events-none"
                   >

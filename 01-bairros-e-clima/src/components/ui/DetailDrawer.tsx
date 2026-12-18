@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useId, useLayoutEffect, useRef, useState } from "react";
 import { Check, Download, Link2, X } from "lucide-react";
 import { copyCurrentUrl, exportElementAsPng } from "@/lib/export";
 
@@ -28,19 +28,25 @@ export function DetailDrawer({
   children,
 }: DetailDrawerProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
   const [copied, setCopied] = useState(false);
   const [exporting, setExporting] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
 
-  if (!open) return null;
+    dialog.showModal();
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      dialog.close();
+      if (document.activeElement === document.body) {
+        document.getElementById("conteudo")?.focus({ preventScroll: true });
+      }
+    };
+  }, [open]);
 
   const handleCopy = async () => {
     const ok = await copyCurrentUrl();
@@ -57,27 +63,27 @@ export function DetailDrawer({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end backdrop-blur-xs"
-      style={{ backgroundColor: "var(--overlay)" }}
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none justify-end overflow-hidden bg-transparent p-0 open:flex backdrop:bg-[var(--overlay)] backdrop:backdrop-blur-xs"
     >
       {leftPanel && (
-        <div className="hidden flex-1 items-center justify-center p-5 lg:flex xl:p-8">
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="h-[min(86vh,760px)] w-full max-w-3xl"
-          >
+        <div className="pointer-events-none hidden flex-1 items-center justify-center p-5 lg:flex xl:p-8">
+          <div className="pointer-events-auto h-[min(86vh,760px)] w-full max-w-3xl">
             {leftPanel}
           </div>
         </div>
       )}
 
       <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(e) => e.stopPropagation()}
         className="relative flex h-full w-full max-w-xl shrink-0 flex-col border-l border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] p-5">
@@ -85,7 +91,7 @@ export function DetailDrawer({
             <div className="text-xs font-medium text-[var(--accent-ink)]">
               {eyebrow}
             </div>
-            <h3 className="font-display mt-0.5 truncate text-xl font-bold text-[var(--ink)]">
+            <h3 id={titleId} className="font-display mt-0.5 truncate text-xl font-bold text-[var(--ink)]">
               {title}
             </h3>
             {subtitle && (
@@ -95,6 +101,7 @@ export function DetailDrawer({
             )}
           </div>
           <button
+            ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Fechar ficha"
@@ -135,12 +142,12 @@ export function DetailDrawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 pb-24">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-5 pb-24">
           <div ref={cardRef} className="space-y-4">
             {children}
           </div>
         </div>
       </aside>
-    </div>
+    </dialog>
   );
 }

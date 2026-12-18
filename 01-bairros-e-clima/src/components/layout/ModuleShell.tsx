@@ -1,6 +1,7 @@
-import React from "react";
+import Link from "next/link";
+import { PROJECT_01_NAV } from "@/lib/catalog";
+import { dengue } from "@/lib/atlas-data";
 import { Header } from "./Header";
-import { FloatingDock } from "./FloatingDock";
 
 interface ModuleShellProps {
   children: React.ReactNode;
@@ -9,9 +10,9 @@ interface ModuleShellProps {
 export function ModuleShell({ children }: ModuleShellProps) {
   return (
     <div className="atlas-mesh-bg flex min-h-screen flex-col text-[var(--ink)]">
-      <Header />
+      <Header project={PROJECT_01_NAV} />
 
-      <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-7 pb-24 sm:px-6 sm:pt-9 md:pb-14">
+      <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-[1320px] flex-1 scroll-mt-28 px-4 pt-7 pb-24 sm:px-6 sm:pt-9 md:pb-14">
         {children}
       </main>
 
@@ -42,7 +43,7 @@ export function ModuleShell({ children }: ModuleShellProps) {
                   className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
                   aria-hidden="true"
                 />
-                <span>InfoDengue: semanal</span>
+                <span>InfoDengue · última semana disponível: {dengue.latest.label}</span>
               </span>
               <span className="text-[var(--border-strong)]" aria-hidden="true">
                 ·
@@ -59,16 +60,15 @@ export function ModuleShell({ children }: ModuleShellProps) {
 
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-center text-xs text-[var(--ink-muted)] md:justify-between">
             <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
-              <span className="font-medium text-[var(--ink)]">Teresinapédia</span>
+              <Link href="/" className="font-medium text-[var(--ink)]">Rede Teresinapédia</Link>
               <span aria-hidden="true">/</span>
-              <span>Especial #1: Bairros &amp; Clima (IBGE 2211001)</span>
+              <Link href={PROJECT_01_NAV.href}>Projeto 01 · Bairros &amp; Clima</Link>
             </div>
             <span>Projeto cívico apartidário</span>
           </div>
         </div>
       </footer>
 
-      <FloatingDock />
     </div>
   );
 }
