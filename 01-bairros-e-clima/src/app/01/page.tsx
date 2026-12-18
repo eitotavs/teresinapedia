@@ -15,8 +15,8 @@ const [projeto] = ESPECIAIS;
 
 export const metadata = pageMetadata(
   PROJECT_01_NAV.href,
-  `${projeto.titulo} | Projeto 01 · Teresinapédia`,
-  "Explore a malha de bairros de Teresina, compare indicadores do IBGE e acesse dados de clima e dengue no Projeto 01 da Teresinapédia.",
+  `${projeto.titulo} | Teresinapédia`,
+  "Explore a malha de bairros de Teresina, compare indicadores do IBGE e acesse dados de clima e dengue em Teresina por Dentro.",
 );
 
 export default function ProjetoBairrosPage() {
@@ -37,7 +37,7 @@ export default function ProjetoBairrosPage() {
         <main id="conteudo" tabIndex={-1} className="mx-auto grid max-w-[1280px] scroll-mt-28 items-start gap-6 px-4 py-8 pb-24 sm:px-6 lg:grid-cols-12 lg:py-12">
           <CornerCard largeCorner className="z-10 space-y-5 p-6 lg:col-span-5">
             <p className="font-mono-hud text-xs text-[var(--ink-secondary)]">
-              Projeto 01 · Teresina, PI · IBGE {municipio.ibge}
+              Teresina por Dentro · Teresina, PI · IBGE {municipio.ibge}
             </p>
             <h1 className="font-display text-4xl font-bold leading-tight tracking-tight">
               Como é viver nos {bairros.length} bairros de Teresina?
@@ -62,7 +62,7 @@ export default function ProjetoBairrosPage() {
 
           <section id="modulos" className="scroll-mt-32 lg:col-span-12" aria-labelledby="modulos-title">
             <h2 id="modulos-title" className="font-display border-b border-[var(--border-strong)] pb-3 text-2xl font-bold tracking-tight">
-              Módulos do Projeto 01
+              Módulos de Teresina por Dentro
             </h2>
             <div className="mt-4 grid gap-3 md:grid-cols-3">
               {PROJECT_01_NAV.modules.map(({ href, title, description }) => (

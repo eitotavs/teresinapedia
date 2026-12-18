@@ -62,7 +62,7 @@ export function ModuleShell({ children }: ModuleShellProps) {
             <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
               <Link href="/" className="font-medium text-[var(--ink)]">Rede Teresinapédia</Link>
               <span aria-hidden="true">/</span>
-              <Link href={PROJECT_01_NAV.href}>Projeto 01 · Bairros &amp; Clima</Link>
+              <Link href={PROJECT_01_NAV.href}>Teresina por Dentro</Link>
             </div>
             <span>Projeto cívico apartidário</span>
           </div>

@@ -49,9 +49,8 @@ function EspecialCard({ especial }: { especial: Especial }) {
   return (
     <article id={especial.slug} className="portal-edition flex flex-col">
       <div className="portal-edition-heading">
-        <span className="portal-edition-code" aria-label={`Projeto ${especial.codigo}`}>
+        <span className="portal-edition-code" aria-hidden="true">
           <Icon className="portal-edition-icon" aria-hidden="true" />
-          {especial.codigo}
         </span>
         <EspecialStatus especial={especial} />
       </div>
@@ -132,8 +131,7 @@ export default function PortalPage() {
           </div>
           <article id={destaque.slug} className="portal-feature">
             <div className="portal-feature-code">
-              <span>Projeto</span>
-              <span className="portal-edition-code">{destaque.codigo}</span>
+              <Map className="portal-edition-icon" aria-hidden="true" />
             </div>
             <div className="portal-feature-body">
               <EspecialStatus especial={destaque} />
@@ -153,11 +151,11 @@ export default function PortalPage() {
             <div className="portal-feature-links">
               {destaqueHref && (
                 <Link href={destaqueHref} className="portal-cta">
-                  Abrir Projeto 01 <ArrowUpRight className="size-4" aria-hidden="true" />
+                  Abrir Teresina por Dentro <ArrowUpRight className="size-4" aria-hidden="true" />
                 </Link>
               )}
-              <h4 className="mt-2 text-xs font-semibold text-[var(--ink-secondary)]">Módulos do Projeto 01</h4>
-              <ul aria-label="Módulos do Projeto 01">
+              <h4 className="mt-2 text-xs font-semibold text-[var(--ink-secondary)]">Módulos de Teresina por Dentro</h4>
+              <ul aria-label="Módulos de Teresina por Dentro">
                 {PROJECT_01_NAV.modules.map(({ id, href, title, description }) => {
                   const Icon = moduleIcons[id];
                   return (
@@ -203,7 +201,7 @@ export default function PortalPage() {
               <h3>Exportação livre em PNG e CSV</h3>
               <p>Baixe imagens e tabelas pelos módulos publicados para citar, compartilhar ou analisar os dados.</p>
               <Link href="/01#modulos" className="portal-text-link">
-                Ver módulos do Projeto 01 <ArrowUpRight className="size-4" aria-hidden="true" />
+                Ver módulos de Teresina por Dentro <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
           </div>

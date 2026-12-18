@@ -1,5 +1,3 @@
-import { ESPECIAIS } from "@/lib/especiais";
-
 export interface ProjectModule {
   id: "bairros" | "clima" | "perguntar";
   label: string;
@@ -15,7 +13,7 @@ export interface ProjectNavigation {
 }
 
 export const PROJECT_01_NAV: ProjectNavigation = {
-  label: `Projeto ${ESPECIAIS[0].codigo}`,
+  label: "Teresina por Dentro",
   href: "/01",
   modules: [
     {

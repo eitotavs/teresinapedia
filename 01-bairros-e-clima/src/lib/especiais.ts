@@ -14,7 +14,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
   {
     codigo: "01",
     slug: "bairros-e-clima",
-    titulo: "Raio-X dos Bairros, IQV-THE & Clima",
+    titulo: "Bairros e clima / Teresina por Dentro",
     perguntaCentral: "Como é viver nos bairros de Teresina?",
     descricao:
       "Compare infraestrutura, arborização e qualidade de vida por bairro. Acompanhe o calor do B-R-O Bró e a série semanal da dengue.",
@@ -26,7 +26,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
   {
     codigo: "02",
     slug: "bolso-teresina",
-    titulo: "O Bolso do Teresinense",
+    titulo: "Custo de vida / Quanto Custa, Teresina?",
     perguntaCentral: "Onde abastecer por menos, quais voos mais atrasam e quando a energia solar compensa?",
     descricao:
       "Compare preços por posto, pesquise a pontualidade de voos no Petrônio Portella e estime o retorno da energia solar.",
@@ -38,7 +38,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
   {
     codigo: "03",
     slug: "energia-e-onibus",
-    titulo: "Energia & Mobilidade Urbana",
+    titulo: "Energia e transporte / Luz e Linha",
     perguntaCentral: "Onde falta luz com mais frequência e quais áreas têm menos acesso ao ônibus?",
     descricao:
       "Veja a frequência e a duração dos apagões, a cobertura das linhas e paradas e o histórico de subsídios ao transporte.",
@@ -50,7 +50,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
   {
     codigo: "04",
     slug: "calor-queimadas-40anos",
-    titulo: "Meio Ambiente, Calor & 40 Anos",
+    titulo: "Meio ambiente / Teresina em 40 Verões",
     perguntaCentral: "Onde o calor e as queimadas se concentram e como Teresina cresceu em quatro décadas?",
     descricao:
       "Cruze imagens térmicas com arborização, acompanhe focos de queimadas e compare a mancha urbana e a vegetação ao longo do tempo.",
@@ -62,7 +62,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
   {
     codigo: "05",
     slug: "desertos-servicos-cnpj",
-    titulo: "Desertos de Serviços & Economia Local",
+    titulo: "Serviços e comércio / Tem no Bairro?",
     perguntaCentral: "Em quais bairros é mais difícil encontrar farmácias, mercados e outros serviços essenciais?",
     descricao:
       "Compare a oferta de serviços por habitante e localize áreas com pouca cobertura.",
@@ -74,7 +74,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
   {
     codigo: "06",
     slug: "politica-obras-consumidor",
-    titulo: "Política, Contas Públicas & Consumidor",
+    titulo: "Política e contas / De Olho no Poder",
     perguntaCentral: "O que a Câmara vota, quanto custam as obras e quais empresas mais recebem reclamações?",
     descricao:
       "Consulte a atuação dos vereadores, acompanhe gastos e obras públicas e compare a resolução de reclamações de consumidores.",

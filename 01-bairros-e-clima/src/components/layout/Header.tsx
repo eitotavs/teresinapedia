@@ -48,7 +48,7 @@ export function Header({ project }: { project?: ProjectNavigation }) {
               href="/01"
               className="rounded-full px-3.5 py-2 text-sm font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
             >
-              Projeto 01
+              Bairros e clima
             </Link>
           </nav>
 
