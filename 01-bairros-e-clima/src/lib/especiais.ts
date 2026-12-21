@@ -32,8 +32,8 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
       "Compare preços por posto, pesquise a pontualidade de voos no Petrônio Portella e estime o retorno da energia solar.",
     fontesOficiais: ["ANP", "ANAC", "INPE", "ANEEL"],
     modulos: ["Preços de combustíveis", "Pontualidade de voos", "Simulador solar"],
-    status: "planejado",
-    href: process.env.NEXT_PUBLIC_ESPECIAL_02_URL,
+    status: "no-ar",
+    href: process.env.NEXT_PUBLIC_ESPECIAL_02_URL || "https://teresinapedia-bolso.vercel.app",
   },
   {
     codigo: "03",

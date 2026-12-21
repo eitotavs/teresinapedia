@@ -2,6 +2,10 @@
 /.agent-memory
 /.agents
 /.github
+/..VIDEO PASTA
+/.video-reference-review
+/02-bolso-teresina
+/ferramentas-video
 /docs
 /iqv-the
 /*.md
@@ -9,6 +13,7 @@
 /skills-lock.json
 /01-bairros-e-clima/pipelines/
 /01-bairros-e-clima/.next/
+/01-bairros-e-clima/node_modules/
 /01-bairros-e-clima/tsconfig.tsbuildinfo
 /01-bairros-e-clima/.env
 /01-bairros-e-clima/.env.*

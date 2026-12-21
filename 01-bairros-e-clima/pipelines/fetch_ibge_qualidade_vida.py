@@ -1,6 +1,6 @@
 """Pipeline REAL 4: Índice de Qualidade de Vida de Teresina (IQV-THE v1.0) — 100% Auditado.
 
-Especificação completa: METODOLOGIA-IQV.md
+Especificação completa: ../iqv-the/METODOLOGIA.md
 Protocolo estatístico: Manual OCDE/JRC (2008) + equidade intraurbana (IQVU-BH) + média geométrica (IDH).
 
 Fontes oficiais utilizadas (cobertura real por bairro em Teresina — IBGE 2211001):
@@ -299,7 +299,7 @@ def run() -> dict[str, Any]:
         conforto_termico = round(conforto_termico_raw, 1) if conforto_termico_raw is not None else None
 
         # =====================================================================
-        # IQV-THE v1.0 — 5 PILARES INDEPENDENTES (METODOLOGIA-IQV.md Seção 4–5)
+        # IQV-THE v1.0 — 5 PILARES INDEPENDENTES (../iqv-the/METODOLOGIA.md Seção 4–5)
         # =====================================================================
 
         # P1. Saneamento & Saúde Ambiental (30%)

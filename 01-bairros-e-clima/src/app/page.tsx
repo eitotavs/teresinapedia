@@ -20,7 +20,6 @@ import { PROJECT_01_NAV } from "@/lib/catalog";
 import { ESPECIAIS, especialHref, type Especial } from "@/lib/especiais";
 import { formatDateBR, formatDecimal, formatInt } from "@/lib/format";
 
-const [destaque, ...proximos] = ESPECIAIS;
 const editionIcons = { "01": Map, "02": Wallet, "03": Bus, "04": Trees, "05": Store, "06": Landmark };
 const moduleIcons = { bairros: Map, clima: CloudSun, perguntar: Sparkles };
 
@@ -42,39 +41,84 @@ function EspecialStatus({ especial }: { especial: Especial }) {
   );
 }
 
-function EspecialCard({ especial }: { especial: Especial }) {
+function EspecialRow({ especial }: { especial: Especial }) {
   const href = especialHref(especial);
+  const status = especial.status === "no-ar" && !href ? "em-construcao" : especial.status;
   const Icon = editionIcons[especial.codigo];
+  const isLive = status === "no-ar" && Boolean(href);
+  const isProject01 = especial.codigo === "01";
+  const isExternal = Boolean(href && /^https?:\/\//.test(href));
 
   return (
-    <article id={especial.slug} className="portal-edition flex flex-col">
-      <div className="portal-edition-heading">
-        <span className="portal-edition-code" aria-hidden="true">
-          <Icon className="portal-edition-icon" aria-hidden="true" />
+    <article
+      id={especial.slug}
+      className="portal-row"
+      data-status={status}
+    >
+      <div className="portal-row-lead">
+        <span className="portal-row-icon" aria-hidden="true">
+          <Icon className="size-5" aria-hidden="true" />
         </span>
-        <EspecialStatus especial={especial} />
+        <span className="portal-row-code">{especial.codigo}</span>
       </div>
-      <h3>{especial.titulo}</h3>
-      <p className="portal-question">{especial.perguntaCentral}</p>
-      <p className="portal-description">{especial.descricao}</p>
-      <ul aria-label="Módulos" className="portal-tags">
-        {especial.modulos.map((modulo) => <li key={modulo}>{modulo}</li>)}
-      </ul>
-      <div className="portal-edition-sources">
-        <span>{href ? "Fontes" : "Fontes previstas"}</span>
-        <p>{especial.fontesOficiais.join(" · ")}</p>
+
+      <div className="portal-row-main">
+        <div className="portal-row-titleline">
+          <h3>{especial.titulo}</h3>
+          <EspecialStatus especial={especial} />
+        </div>
+        <p className="portal-row-question">{especial.perguntaCentral}</p>
+        <p className="portal-row-description">{especial.descricao}</p>
+
+        <div className="portal-row-meta">
+          <ul aria-label={`Módulos de ${especial.titulo}`} className="portal-row-tags">
+            {isProject01
+              ? PROJECT_01_NAV.modules.map(({ id, href: modHref, title }) => {
+                  const ModIcon = moduleIcons[id];
+                  return (
+                    <li key={modHref}>
+                      <Link href={modHref} className="portal-row-tag-link">
+                        <ModIcon className="size-3.5" aria-hidden="true" />
+                        {title}
+                        <ArrowUpRight className="size-3" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  );
+                })
+              : especial.modulos.map((modulo) => (
+                  <li key={modulo} className="portal-row-tag">
+                    {modulo}
+                  </li>
+                ))}
+          </ul>
+
+          <span className="portal-row-sources">
+            <strong>{href ? "Fontes:" : "Fontes previstas:"}</strong>{" "}
+            {especial.fontesOficiais.join(" · ")}
+          </span>
+        </div>
       </div>
-      {href && (
-        <Link href={href} className="portal-text-link mt-4 self-start">
-          Abrir projeto <ArrowUpRight className="size-4" aria-hidden="true" />
-        </Link>
-      )}
+
+      <div className="portal-row-action">
+        {isLive && href ? (
+          isExternal ? (
+            <a href={href} className="portal-cta portal-row-cta">
+              Abrir projeto <ArrowUpRight className="size-4" aria-hidden="true" />
+            </a>
+          ) : (
+            <Link href={href} className="portal-cta portal-row-cta">
+              Abrir projeto <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          )
+        ) : (
+          <span className="portal-row-pending">No roadmap</span>
+        )}
+      </div>
     </article>
   );
 }
 
 export default function PortalPage() {
-  const destaqueHref = especialHref(destaque);
   const iqv = ibge.municipio.indice_urbano;
   const indicadores = [
     { label: "Habitantes", value: formatInt(ibge.municipio.populacao), source: "Censo 2022" },
@@ -128,51 +172,15 @@ export default function PortalPage() {
         <section id="projetos" className="portal-wrap portal-directory" aria-labelledby="projetos-title">
           <div className="portal-section-heading">
             <h2 id="projetos-title">Projetos da rede</h2>
+            <p>
+              {ESPECIAIS.filter((e) => e.status === "no-ar").length} no ar ·{" "}
+              {ESPECIAIS.length} especiais no catálogo
+            </p>
           </div>
-          <article id={destaque.slug} className="portal-feature">
-            <div className="portal-feature-code">
-              <Map className="portal-edition-icon" aria-hidden="true" />
-            </div>
-            <div className="portal-feature-body">
-              <EspecialStatus especial={destaque} />
-              <h3>{destaque.titulo}</h3>
-              <p className="portal-question">{destaque.perguntaCentral}</p>
-              <p className="portal-description">{destaque.descricao}</p>
-              <p className="portal-feature-data">
-                {formatInt(ibge.bairros.length)} bairros <span aria-hidden="true">/</span>{" "}
-                {formatInt(ibge.zonas.length)} zonas <span aria-hidden="true">/</span>{" "}
-                {formatInt(dengue.semanas.length)} semanas de InfoDengue
-              </p>
-              <div className="portal-edition-sources">
-                <span>Fontes</span>
-                <p>{destaque.fontesOficiais.join(" · ")}</p>
-              </div>
-            </div>
-            <div className="portal-feature-links">
-              {destaqueHref && (
-                <Link href={destaqueHref} className="portal-cta">
-                  Abrir Teresina por Dentro <ArrowUpRight className="size-4" aria-hidden="true" />
-                </Link>
-              )}
-              <h4 className="mt-2 text-xs font-semibold text-[var(--ink-secondary)]">Módulos de Teresina por Dentro</h4>
-              <ul aria-label="Módulos de Teresina por Dentro">
-                {PROJECT_01_NAV.modules.map(({ id, href, title, description }) => {
-                  const Icon = moduleIcons[id];
-                  return (
-                  <li key={href}>
-                    <Link href={href}>
-                      <Icon className="portal-module-icon" aria-hidden="true" />
-                      <span className="portal-module-copy">{title}<small>{description}</small></span>
-                      <ArrowUpRight className="ml-auto size-4" aria-hidden="true" />
-                    </Link>
-                  </li>
-                ); })}
-              </ul>
-            </div>
-          </article>
-
-          <div className="portal-editions">
-            {proximos.map((especial) => <EspecialCard key={especial.codigo} especial={especial} />)}
+          <div className="portal-row-list">
+            {ESPECIAIS.map((especial) => (
+              <EspecialRow key={especial.codigo} especial={especial} />
+            ))}
           </div>
         </section>
 

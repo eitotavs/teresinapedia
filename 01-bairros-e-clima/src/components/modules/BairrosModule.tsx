@@ -2361,8 +2361,14 @@ export function BairrosModule() {
 
             <div className="space-y-2.5 pt-1">
               {METRICS.filter((m) => m.key !== "populacao").map((m) => {
-                const va = Number(bairroA[m.key] ?? 0);
-                const vb = Number(bairroB[m.key] ?? 0);
+                const rawA = bairroA[m.key];
+                const rawB = bairroB[m.key];
+                const va = typeof rawA === "number" ? rawA : null;
+                const vb = typeof rawB === "number" ? rawB : null;
+                const displayValue = (value: number | null) =>
+                  value === null ? "—" : m.isTemp ? `${formatDecimal(value, 1)}°C` : m.isScore ? formatDecimal(value, 1) : formatPct(value, 1);
+                const barWidth = (value: number | null) =>
+                  value === null ? 0 : Math.max(0, Math.min(100, m.isTemp ? (value / 60) * 100 : value));
                 return (
                   <div
                     key={m.key}
@@ -2379,7 +2385,11 @@ export function BairrosModule() {
                       <span className="font-mono text-[11px] text-[var(--ink-muted)]">
                         Diferença:{" "}
                         <strong className="text-[var(--ink)]">
-                          {m.isScore
+                          {va === null || vb === null
+                            ? "—"
+                            : m.isTemp
+                            ? `${va - vb > 0 ? "+" : ""}${formatDecimal(va - vb, 1)}°C`
+                            : m.isScore
                             ? `${va - vb > 0 ? "+" : ""}${formatDecimal(
                                 va - vb,
                                 1
@@ -2396,11 +2406,11 @@ export function BairrosModule() {
                         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-elevated)]">
                           <div
                             className="h-full rounded-full bg-[var(--accent)]"
-                            style={{ width: `${Math.min(100, va)}%` }}
+                            style={{ width: `${barWidth(va)}%` }}
                           />
                         </div>
                         <span className="tabular-nums w-14 text-right font-mono text-xs font-semibold text-[var(--accent-ink)]">
-                          {m.isScore ? formatDecimal(va, 1) : formatPct(va, 1)}
+                          {displayValue(va)}
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
@@ -2410,11 +2420,11 @@ export function BairrosModule() {
                         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-elevated)]">
                           <div
                             className="h-full rounded-full bg-[var(--ink-muted)]"
-                            style={{ width: `${Math.min(100, vb)}%` }}
+                            style={{ width: `${barWidth(vb)}%` }}
                           />
                         </div>
                         <span className="tabular-nums w-14 text-right font-mono text-xs font-semibold text-[var(--ink-secondary)]">
-                          {m.isScore ? formatDecimal(vb, 1) : formatPct(vb, 1)}
+                          {displayValue(vb)}
                         </span>
                       </div>
                     </div>

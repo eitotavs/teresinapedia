@@ -40,7 +40,7 @@ export function BroBroChart({ months }: BroBroChartProps) {
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart
           data={months}
-          margin={{ top: 12, right: 6, left: -12, bottom: 4 }}
+          margin={{ top: 12, right: 6, left: 6, bottom: 4 }}
         >
           <CartesianGrid
             stroke="var(--chart-grid)"

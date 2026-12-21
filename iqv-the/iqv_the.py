@@ -45,10 +45,12 @@ import argparse
 import csv
 import json
 import math
+import re
 import sys
 import unicodedata
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 IQV_VERSION = "1.0"
 MIN_DOMICILIOS_ELEGIVEL = 50
@@ -395,6 +397,36 @@ def _normalize_text(text: str) -> str:
     return "".join(ch for ch in nfkd if not unicodedata.combining(ch)).lower().strip()
 
 
+_DECIMAL_LITERAL = re.compile(r"[+-]?(?:[0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def _spreadsheet_cell(value: Any) -> Any:
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        return value
+
+    # Check the first meaningful character without changing the exported text.
+    for char in unicodedata.normalize("NFKC", value):
+        if char in "\t\r\n":
+            return "'" + value
+        if char.isspace() or unicodedata.category(char) in ("Cc", "Cf"):
+            continue
+        if char in "=+-@−" and not _DECIMAL_LITERAL.fullmatch(value.strip(" ")):
+            return "'" + value
+        break
+    return value
+
+
+def _write_spreadsheet_csv(
+    stream: TextIO, columns: list[str], rows: Iterable[dict[str, Any]]
+) -> None:
+    writer = csv.writer(stream, quoting=csv.QUOTE_NONNUMERIC)
+    writer.writerow(_spreadsheet_cell(column) for column in columns)
+    for row in rows:
+        writer.writerow(_spreadsheet_cell(row.get(column)) for column in columns)
+
+
 def export_from_censo(source_path: Path = CENSO_SOURCE_JSON) -> None:
     """Exporta datasets limpos (CSV + JSON) para iqv-the/dados/ a partir de ibge_censo_2022.json."""
     if not source_path.exists():
@@ -420,10 +452,7 @@ def export_from_censo(source_path: Path = CENSO_SOURCE_JSON) -> None:
 
     # 1. CSV de bairros (UTF-8 com BOM para abrir acentos direto no Excel/Windows e Pandas)
     with DEFAULT_DATA_CSV.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
-        writer.writeheader()
-        for row in bairros_clean:
-            writer.writerow({k: ("" if v is None else v) for k, v in row.items()})
+        _write_spreadsheet_csv(f, CSV_COLUMNS, bairros_clean)
 
     # 2. CSV de zonas + município
     zonas_cols = [
@@ -489,10 +518,7 @@ def export_from_censo(source_path: Path = CENSO_SOURCE_JSON) -> None:
     )
 
     with DEFAULT_ZONAS_CSV.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=zonas_cols)
-        writer.writeheader()
-        for row in zonas_rows:
-            writer.writerow({k: ("" if v is None else v) for k, v in row.items()})
+        _write_spreadsheet_csv(f, zonas_cols, zonas_rows)
 
     # 3. JSON estruturado
     payload = {
@@ -704,11 +730,11 @@ def cmd_bairro(data: dict[str, Any], query: str, overrides: list[str] | None = N
 
 def cmd_custom_csv(input_path: Path, output_path: Path | None, min_domicilios: int) -> int:
     """Aplica a fórmula oficial do IQV-THE v1.0 a qualquer CSV externo (outra cidade/cenário)."""
-    raw_text = input_path.read_text(encoding="utf-8-sig")
-    sample = raw_text[:4096]
-    delimiter = ";" if sample.count(";") > sample.count(",") else ","
-    reader = csv.DictReader(raw_text.splitlines(), delimiter=delimiter)
-    rows = list(reader)
+    with input_path.open(encoding="utf-8-sig", newline="") as f:
+        sample = f.read(4096)
+        delimiter = ";" if sample.count(";") > sample.count(",") else ","
+        f.seek(0)
+        rows = list(csv.DictReader(f, delimiter=delimiter))
     if not rows:
         print("CSV de entrada está vazio.")
         return 1
@@ -742,10 +768,7 @@ def cmd_custom_csv(input_path: Path, output_path: Path | None, min_domicilios: i
             fieldnames.append(col)
 
     with output_path.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        writer.writeheader()
-        for r in results:
-            writer.writerow({k: ("" if r.get(k) is None else r.get(k)) for k in fieldnames})
+        _write_spreadsheet_csv(f, fieldnames, results)
 
     eleg = sum(1 for r in results if r["iqv_elegivel"])
     print(f"[OK] Calculado IQV-THE v{IQV_VERSION} para {len(results)} registros ({eleg} elegíveis).")

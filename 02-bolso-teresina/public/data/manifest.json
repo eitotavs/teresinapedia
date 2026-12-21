@@ -1,0 +1,154 @@
+{
+  "atualizado": "2026-12-21",
+  "sha256": {
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-09-27_2026-10-03.xlsx": "e1b7ea4e37ad3c309f1fc452bc37de4e168ed21bd6039ac162e798a11534a640",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-10-04_2026-10-10.xlsx": "3ed434cdd4fda42e6d27d4dad3358516c0fe43504de4775cc1c390b05bd7d2ef",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_10_11-2026_10_17.xlsx": "e148758e496dfa3166210358185d05c27ac4cd8c20e5071979d5559e3faaa6d6",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_10_18-2026_10_24.xlsx": "d452a988d47caf70f3099cd2a061e9576faae0a7d4a88162152688575d211eec",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_10_25-2026_10_31.xlsx": "571bbde1b2b25f968b64b07e813645c3001364082c204fdd2d5f42ea716e948c",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_01-2026_11_07.xlsx": "af61bcf432e522a8970b3a2c9ed15becf3cc4b1f9d4a4390c281cba3db88ddbe",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_08-2026_11_14.xlsx": "c7105c2d552657a56cfaef160fbad150f87c06a72d33a4c838be828797ca1135",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_15-2026_11_21.xlsx": "5eaf64b010c68b8b7e67349073e034cb7dd1b65059d2ea8140c8d498e3525a6d",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_22-2026_11_28.xlsx": "69c4054b1c0d38985f3722f8d25db00c477478fcf0d927d53f18e6a5f6318050",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_29-2026_12_05.xlsx": "f2c912aaf05f85fc7b480306a5fc47629ba85ad98b56cc18fdbab0b0caf63775",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_12_06-2026_12_12.xlsx": "5a05b256c47eb5efb844083a3869e9e34fe6c426cfbfe0ea2ddc9a041174b48c",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_12_13-2026_12_19.xlsx": "d18440c7bc8b2d9c0e46db535e12dfe7a3bacb1232af91f82a7a5d2d487ecfbd",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2025/10%20-%20Outubro/VRA_202510.csv": "fb5edad7d97d0f39610783e0d5e8ac5076a5076575c8e7bf92f649c9e491e312",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2025/11%20-%20Novembro/VRA_202511.csv": "23008bb99f4bc8de37c495c479ddfd30b5ac44980bda0d0b5ac0a01e2278b0ec",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2025/12%20-%20Dezembro/VRA_202512.csv": "bafb72072f7aa02934f53a57585568b649a756c8dd05da2b8f7805d8a8d0696a",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/01%20-%20Janeiro/VRA_20261.csv": "7d030fa8ce1227eb592cbebb7de378fa09b7cd5aac859c4aa4227ff97cd64a98",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/02%20-%20Fevereiro/VRA_20262.csv": "28e5a4544449665a19c915dd9e9e6f720c216ae535472c966fdf85abeaad85a9",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/03%20-%20Mar%C3%A7o/VRA_20263.csv": "380ca7ae37060e58d6ae4da71c49cc8f3f4951c0e0bd695b3c5a38c8122727e8",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/04%20-%20Abril/VRA_20264.csv": "895cf4862517119408dfe0238946b8a41c6317c5c84b82e6cb9bf3103645daf7",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/05%20-%20Maio/VRA_20265.csv": "fefddd7e599b765926e9026559166cbbca39995ea8482c539330221755599292",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/06%20-%20Junho/VRA_20266.csv": "788d11bb35ab9511a0c673ba9a726503cbc1de59be96dc32d97c8e6012173675",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/07%20-%20Julho/VRA_20267.csv": "9324f177ed11c8703fc0c748d221562a4235db81e3e92e4fe2aca1871f2479c9",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/08%20-%20Agosto/VRA_20268.csv": "b036bd6af8d77dde7abe20cb9b6c14eb04c175114dd41e47e0fe91124f12e10e",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/09%20-%20Setembro/VRA_20269.csv": "0e34563cae699c40a1adc6a76877a6807483128293decc97a199250fb2651d7f",
+    "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/10%20-%20Outubro/VRA_202610.csv": "802b8b3b73b766720f004e6856ba40f1b5a9d69d085fe20151ad67378aeb0d99",
+    "https://labren.ccst.inpe.br/projetos/atlas_2017/TILTED_LATITUDE_PI_sedes-munic_(csv).zip": "13b7600d6b865612878ed16785f2ec13033fcebd96bf1e432902456effb94b3a",
+    "https://dadosabertos.aneel.gov.br/dataset/5a583f3e-1646-4f67-bf0f-69db4203e89e/resource/fcf2906c-7c32-4b9b-a637-054e7a5234f4/download/tarifas-homologadas-distribuidoras-energia-eletrica.csv": "65ae79375ffd079ac908dca9b5f3017e86fea05bd1aea7e2632b19bf432d6184",
+    "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=e8717aa8-2521-453f-bf16-fbb9a16eea39&filters=%7B%22NumCPFCNPJ%22%3A%2206840748000189%22%2C%22DscComponenteTarifario%22%3A%22TUSD_FioB%22%2C%22DscSubGrupoTarifario%22%3A%22B1%22%2C%22DscModalidadeTarifaria%22%3A%22Convencional%22%2C%22DscBaseTarifaria%22%3A%22Tarifa+de+Aplica%C3%A7%C3%A3o%22%2C%22DscSubClasseConsumidor%22%3A%22Residencial%22%2C%22DscDetalheConsumidor%22%3A%22N%C3%A3o+se+aplica%22%7D": "1f5686680d81eab9f6d35684979a7997f31c185fa7579aee3b14e4b8031e7878"
+  },
+  "gasolina": {
+    "origem": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas/",
+    "periodo": [
+      "2026-09-27",
+      "2026-12-19"
+    ],
+    "cobertura": {
+      "2026-09-27": 29,
+      "2026-10-04": 29,
+      "2026-10-11": 29,
+      "2026-10-18": 29,
+      "2026-10-25": 29,
+      "2026-11-01": 29,
+      "2026-11-08": 28,
+      "2026-11-15": 29,
+      "2026-11-22": 29,
+      "2026-11-29": 9,
+      "2026-12-06": 21,
+      "2026-12-13": 24
+    },
+    "metodo": "ANP LPC. Gasolina comum em Teresina-PI, R$/litro por CNPJ e semana. Média simples. Reajustes entre semanas consecutivas nos mesmos CNPJs.",
+    "limites": "Amostra variável. Bairro cadastral. Datas de observação distintas, sem inferência sobre conduta ou preço atual."
+  },
+  "voos": {
+    "origem": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/",
+    "periodo": [
+      "2025-11",
+      "2026-10"
+    ],
+    "revisao": {
+      "2025-10": "Atualizado em: 2026-11-28",
+      "2025-11": "Atualizado em: 2026-11-28",
+      "2025-12": "Atualizado em: 2026-11-28",
+      "2026-01": "Atualizado em: 2026-11-28",
+      "2026-02": "Atualizado em: 2026-11-28",
+      "2026-03": "Atualizado em: 2026-11-28",
+      "2026-04": "Atualizado em: 2026-11-28",
+      "2026-05": "Atualizado em: 2026-11-28",
+      "2026-06": "Atualizado em: 2026-11-28",
+      "2026-07": "Atualizado em: 2026-11-28",
+      "2026-08": "Atualizado em: 2026-11-28",
+      "2026-09": "Atualizado em: 2026-11-28",
+      "2026-10": "Atualizado em: 2026-11-28"
+    },
+    "cobertura": {
+      "previstos": 8489,
+      "porMes": {
+        "2025-11": {
+          "Partida": 308,
+          "Chegada": 287
+        },
+        "2025-12": {
+          "Partida": 364,
+          "Chegada": 364
+        },
+        "2026-01": {
+          "Partida": 385,
+          "Chegada": 386
+        },
+        "2026-02": {
+          "Partida": 324,
+          "Chegada": 323
+        },
+        "2026-03": {
+          "Partida": 341,
+          "Chegada": 342
+        },
+        "2026-04": {
+          "Partida": 344,
+          "Chegada": 343
+        },
+        "2026-05": {
+          "Partida": 320,
+          "Chegada": 321
+        },
+        "2026-06": {
+          "Partida": 346,
+          "Chegada": 348
+        },
+        "2026-07": {
+          "Partida": 383,
+          "Chegada": 382
+        },
+        "2026-08": {
+          "Partida": 375,
+          "Chegada": 374
+        },
+        "2026-09": {
+          "Partida": 378,
+          "Chegada": 378
+        },
+        "2026-10": {
+          "Partida": 386,
+          "Chegada": 387
+        }
+      },
+      "semPrevisaoNosDozeArquivos": {
+        "Chegada": 47,
+        "Partida": 40
+      }
+    },
+    "metodo": "ANAC VRA. Linha N com origem ou destino SBTE, por mês e hora previstos em Teresina (Brasília). Inclui chegadas que partiram no mês anterior. Pontuais até 15 min, atraso longo acima de 30 min. Risco histórico = (atrasos longos + cancelamentos) / (movimentos medidos + cancelamentos).",
+    "limites": "Sem previsão, o registro não entra. Sem hora real, um realizado não entra no risco. Grupos pequenos têm grande variação. Não é uma previsão individual."
+  },
+  "solar": {
+    "origem": [
+      "https://labren.ccst.inpe.br/projetos/atlas_2017/TILTED_LATITUDE_PI_sedes-munic_(csv).zip",
+      "https://dadosabertos.aneel.gov.br/dataset/5a583f3e-1646-4f67-bf0f-69db4203e89e/resource/fcf2906c-7c32-4b9b-a637-054e7a5234f4/download/tarifas-homologadas-distribuidoras-energia-eletrica.csv",
+      "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=e8717aa8-2521-453f-bf16-fbb9a16eea39&filters=%7B%22NumCPFCNPJ%22%3A%2206840748000189%22%2C%22DscComponenteTarifario%22%3A%22TUSD_FioB%22%2C%22DscSubGrupoTarifario%22%3A%22B1%22%2C%22DscModalidadeTarifaria%22%3A%22Convencional%22%2C%22DscBaseTarifaria%22%3A%22Tarifa+de+Aplica%C3%A7%C3%A3o%22%2C%22DscSubClasseConsumidor%22%3A%22Residencial%22%2C%22DscDetalheConsumidor%22%3A%22N%C3%A3o+se+aplica%22%7D",
+      "https://planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14300.htm",
+      "https://www2.aneel.gov.br/cedoc/ren20211000.pdf"
+    ],
+    "periodo": [
+      "Atlas 2017, 2ª edição",
+      "2026-12-02",
+      "2027-12-01"
+    ],
+    "cobertura": "Teresina, plano inclinado por mês. Equatorial PI residencial B1 convencional. Projeção dez/26 a nov/27.",
+    "metodo": "Geração = potência × desempenho × dias × irradiação diária mensal / 1000. Autoconsumo local, compensação do ciclo, depois créditos mais antigos. Piso de disponibilidade e Fio B GD II de 60% em 2026 e 75% em 2027. Lei 14.300 arts. 13, 26 e 27 e REN 1000 arts. 291, 655-G e 655-I.",
+    "limites": "Projeção mensal sem tributos, bandeiras, demanda de injeção ou rateio entre unidades. Atlas sujeito às restrições comerciais do INPE. Tarifas ANEEL ODbL."
+  }
+}
