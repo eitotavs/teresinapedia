@@ -9,7 +9,7 @@
 
 [![IBGE 2211001](https://img.shields.io/badge/IBGE-2211001%20Teresina%2C%20PI-2563EB?style=for-the-badge&logo=openstreetmap&logoColor=white)](./01-bairros-e-clima/public/data/manifest.json)
 [![Dados Oficiais](https://img.shields.io/badge/Dados-100%25%20Reais%20%26%20Auditáveis-10B981?style=for-the-badge&logo=databricks&logoColor=white)](./01-bairros-e-clima/pipelines)
-[![Next.js 15](https://img.shields.io/badge/Next.js-15-09090B?style=for-the-badge&logo=nextdotjs&logoColor=white)](./01-bairros-e-clima/package.json)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-09090B?style=for-the-badge&logo=nextdotjs&logoColor=white)](./01-bairros-e-clima/package.json)
 [![React 19](https://img.shields.io/badge/React-19-09090B?style=for-the-badge&logo=react&logoColor=60A5FA)](./01-bairros-e-clima/package.json)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-09090B?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)](./DESIGN-SYSTEM.md)
 [![Python Pipelines](https://img.shields.io/badge/Pipelines-Python%203-09090B?style=for-the-badge&logo=python&logoColor=F59E0B)](./01-bairros-e-clima/pipelines/sync_all.py)
@@ -25,7 +25,7 @@
   <a href="#-especial-1-em-destaque">Especial #1 no Ar</a> •
   <a href="#-mapa-dos-6-especiais">Mapa dos Especiais</a> •
   <a href="#-fontes-oficiais--integridade-de-dados">Fontes Oficiais</a> •
-  <a href="#-como-rodar-localmente">Rodar Localmente</a> •
+  <a href="#-como-rodar-localmente-desenvolvimento">Rodar Localmente</a> •
   <a href="./ROADMAP.md">Roadmap Completo</a> •
   <a href="./DESIGN-SYSTEM.md">Design System</a>
 </p>
@@ -34,8 +34,8 @@
 
 ---
 
-> [!NOTE]
-> **Aviso sobre hospedagem:** por enquanto o projeto está apenas aqui no GitHub enquanto construo e lapido os Especiais. A ideia é, em breve, **publicar a Teresinapédia em um site de verdade no ar** — pra qualquer pessoa abrir direto no navegador do celular ou PC, **sem precisar instalar nada, clonar código ou abrir terminal**.
+> [!TIP]
+> **Site oficial no ar:** acesse a Teresinapédia direto no navegador em [**https://teresinapedia.online**](https://teresinapedia.online) — no celular ou no PC, **sem precisar instalar nada, clonar código ou abrir terminal**.
 
 ## Por que existe a Teresinapédia?
 
@@ -56,13 +56,13 @@ A **Rede Teresinapédia** transforma esses registros oficiais em **Especiais edi
 
 | # | Especial | Pasta | Subdomínio Previsto | Fontes Oficiais | Status |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| **01** | **Raio-X dos Bairros, Qualidade de Vida & Clima** | [`01-bairros-e-clima/`](./01-bairros-e-clima) | `bairros.teresinapedia.com` | IBGE Censo 2022, NASA Landsat 9, InfoDengue, Open-Meteo | ![Pronto v1](https://img.shields.io/badge/Pronto%20v1-10B981?style=flat-square) |
-| **02** | **O Bolso do Teresinense** *(Gasolina, Voos & Solar)* | `02-bolso-teresina/` | `bolso.teresinapedia.com` | ANP, ANAC VRA (`SBTE`), INPE Atlas Solar, ANEEL | ![Próximo](https://img.shields.io/badge/Próximo-3B82F6?style=flat-square) |
-| **03** | **Energia & Mobilidade Urbana** *(Apagões & Ônibus)* | `03-energia-e-onibus/` | `infra.teresinapedia.com` | ANEEL (DEC/FEC), Inthegra/STRANS, TCE-PI | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
-| **04** | **Meio Ambiente, Calor & 40 Anos de Cidade** | `04-calor-queimadas-40anos/` | `ambiente.teresinapedia.com` | Landsat 9, INPE BDQueimadas, MapBiomas (1985–atual) | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
-| **05** | **Desertos de Serviços & Economia Local** | `05-desertos-servicos-cnpj/` | `servicos.teresinapedia.com` | Receita Federal (CNPJ Teresina) + População IBGE | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
-| **06** | **Política, Contas Públicas & Consumidor** | `06-politica-obras-consumidor/` | `politica.teresinapedia.com` | Câmara Municipal (SAPL), TSE, DOM, TCE-PI, Consumidor.gov | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
-| **00** | **Portal Central + Copiloto Global** | `00-portal-central/` | `teresinapedia.com` | Agregação de todos os 6 Especiais | ![Fase final](https://img.shields.io/badge/Fase%20final-18181B?style=flat-square) |
+| **01** | **Raio-X dos Bairros, Qualidade de Vida & Clima** | [`01-bairros-e-clima/`](./01-bairros-e-clima) | `bairros.teresinapedia.online` | IBGE Censo 2022, NASA Landsat 9, InfoDengue, Open-Meteo | ![Pronto v1](https://img.shields.io/badge/Pronto%20v1-10B981?style=flat-square) |
+| **02** | **O Bolso do Teresinense** *(Gasolina, Voos & Solar)* | `02-bolso-teresina/` | `bolso.teresinapedia.online` | ANP, ANAC VRA (`SBTE`), INPE Atlas Solar, ANEEL | ![Próximo](https://img.shields.io/badge/Próximo-3B82F6?style=flat-square) |
+| **03** | **Energia & Mobilidade Urbana** *(Apagões & Ônibus)* | `03-energia-e-onibus/` | `infra.teresinapedia.online` | ANEEL (DEC/FEC), Inthegra/STRANS, TCE-PI | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
+| **04** | **Meio Ambiente, Calor & 40 Anos de Cidade** | `04-calor-queimadas-40anos/` | `ambiente.teresinapedia.online` | Landsat 9, INPE BDQueimadas, MapBiomas (1985–atual) | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
+| **05** | **Desertos de Serviços & Economia Local** | `05-desertos-servicos-cnpj/` | `servicos.teresinapedia.online` | Receita Federal (CNPJ Teresina) + População IBGE | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
+| **06** | **Política, Contas Públicas & Consumidor** | `06-politica-obras-consumidor/` | `politica.teresinapedia.online` | Câmara Municipal (SAPL), TSE, DOM, TCE-PI, Consumidor.gov | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
+| **00** | **Portal Central + Copiloto Global** | `00-portal-central/` | `teresinapedia.online` | Agregação de todos os 6 Especiais | ![Fase final](https://img.shields.io/badge/Fase%20final-18181B?style=flat-square) |
 
 ---
 
@@ -87,7 +87,7 @@ O [**Especial #1 — Raio-X dos Bairros & Clima (`01-bairros-e-clima/`)**](./01-
 - **Monitor InfoDengue (`2211001` — Fiocruz/FGV):** 205 semanas epidemiológicas, `Rt`, nível de alerta e boletim semanal baixável em PNG/CSV.
 
 ### 3. Copiloto "Pergunte a Teresina" (`/perguntar`)
-- Motor determinístico sobre os JSONs reais com citações e links diretos para cada ficha — com upgrade opcional via `GEMINI_API_KEY` ou API OpenAI-compatible no `.env.local`.
+- Motor determinístico sobre os JSONs reais com citações e links diretos para cada ficha. Para ativar respostas generativas, configure a [chave do Gemini e o Redis compartilhado](./01-bairros-e-clima/README.md#deploy-na-vercel).
 
 ---
 
@@ -107,7 +107,7 @@ flowchart TB
         P3["InfoDengue + Open-Meteo<br/>Epidemiologia + Clima"]
     end
 
-    subgraph App01["01-bairros-e-clima/ (Next.js 15 + React 19)"]
+    subgraph App01["01-bairros-e-clima/ (Next.js 16 + React 19)"]
         JSON["public/data/*.json + manifest.json"]
         UI["Mapa · 5 Zonas · Qualidade de Vida<br/>Clima & Dengue · Copiloto IA"]
         JSON --> UI
@@ -115,7 +115,7 @@ flowchart TB
 
     P1 & P2 & P3 --> JSON
     Shared -.-> App01
-    App01 --> Hub["00-portal-central/<br/>teresinapedia.com (Fase Final)"]
+    App01 --> Hub["00-portal-central/<br/>teresinapedia.online (Fase Final)"]
 ```
 
 <details>
@@ -160,9 +160,9 @@ Todos os datasets ativos estão registrados em [`01-bairros-e-clima/public/data/
 
 ---
 
-## 🚀 Como Rodar Localmente *(enquanto o site oficial não vai ao ar)*
+## 🚀 Como Rodar Localmente (Desenvolvimento)
 
-> Por ora, para testar o projeto é preciso rodar localmente pelo terminal. Assim que o projeto for publicado em hospedagem web, o link direto do site ficará aqui no topo do README — sem necessidade de instalação.
+> Se você quer apenas acessar a Teresinapédia, entre direto em [**https://teresinapedia.online**](https://teresinapedia.online) — não é preciso instalar nada. Os passos abaixo são para quem deseja desenvolver localmente ou reexecutar os pipelines de dados.
 
 ### Pré-requisitos
 - **Node.js 20+** e **npm**
@@ -186,7 +186,7 @@ python pipelines/sync_all.py
 ```
 
 ### 3. Ativar IA generativa no Copiloto *(opcional)*
-Copie [`.env.example`](./01-bairros-e-clima/.env.example) para `.env.local` dentro de `01-bairros-e-clima/` e preencha `GEMINI_API_KEY` (ou `OPENAI_API_KEY`). Sem chave, o copiloto continua funcionando em modo determinístico 100% sobre os JSONs reais.
+Copie [`.env.example`](./01-bairros-e-clima/.env.example) para `.env.local` dentro de `01-bairros-e-clima/` e siga a [configuração do Gemini e do Redis](./01-bairros-e-clima/README.md#deploy-na-vercel) para ativar respostas generativas.
 
 ---
 

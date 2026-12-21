@@ -9,7 +9,7 @@
 
 **Raio-X completo dos 123 bairros oficiais de Teresina (PI) com o índice [`IQV-THE v1.0`](../iqv-the) em 5 pilares (OCDE/JRC), mapa térmico real por satélite (Landsat 9), climatologia do B-R-O Bró, monitor da dengue e Copiloto IA.**
 
-[← Voltar para a raiz do monorepo](../README.md) • [**Pasta oficial do IQV-THE v1.0**](../iqv-the) • [Design System](../DESIGN-SYSTEM.md) • [Roadmap](../ROADMAP.md)
+[**Site oficial (teresinapedia.online)**](https://teresinapedia.online) • [← Voltar para a raiz do monorepo](../README.md) • [**Pasta oficial do IQV-THE v1.0**](../iqv-the) • [Design System](../DESIGN-SYSTEM.md) • [Roadmap](../ROADMAP.md)
 
 </div>
 
@@ -22,7 +22,7 @@
 | **`/`** | **Capa Editorial** | Busca instantânea nos 123 bairros, mapa interativo na home, telemetria em tempo real e atalhos rápidos |
 | **`/bairros`** | **Raio-X dos 123 Bairros** | Mapa coroplético D3-Geo, **`IQV-THE v1.0` (5 pilares)**, Radiografia das 5 Zonas, Ranking, Comparador A vs B, **Card Wrapped PNG** e Tabela CSV |
 | **`/clima`** | **Calor, B-R-O Bró & Dengue** | Temperatura de superfície **NASA/USGS Landsat 9**, climatologia **Open-Meteo (2023–2026)** e série semanal **InfoDengue (`2211001`)** com boletim PNG/CSV |
-| **`/perguntar`** | **Copiloto "Pergunte a Teresina"** | Consulta em linguagem natural sobre os JSONs reais com citações e suporte opcional a `GEMINI_API_KEY` / OpenAI-compatible |
+| **`/perguntar`** | **Copiloto "Pergunte a Teresina"** | Consulta em linguagem natural sobre os JSONs reais com citações e suporte opcional ao Gemini |
 
 ---
 
@@ -40,10 +40,7 @@ Calculado em [`pipelines/fetch_ibge_qualidade_vida.py`](./pipelines/fetch_ibge_q
 
 ---
 
-## Como Rodar *(temporário — site no ar em breve)*
-
-> [!NOTE]
-> Por enquanto este Especial precisa ser rodado localmente via terminal. O objetivo é hospedá-lo em um site de verdade em breve para acesso direto pelo navegador, sem precisar instalar nada.
+## Como rodar localmente
 
 ```bash
 # Instalar dependências
@@ -59,7 +56,12 @@ python pipelines/sync_all.py
 npm run build
 ```
 
-### Variáveis de Ambiente *(Opcional)*
-Copie [`.env.example`](./.env.example) para `.env.local` se quiser ativar respostas generativas no Copiloto (`/perguntar`):
-- `GEMINI_API_KEY` / `GEMINI_MODEL`
-- ou `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `OPENAI_MODEL`
+## Deploy na Vercel
+
+Configure o projeto com o preset **Next.js** e o **Root Directory** `01-bairros-e-clima`. Com o projeto vinculado, rode `vercel deploy --environment preview` a partir da raiz do repositório. O build usa os JSONs versionados em `public/data/`. Rode `npm run sync:data` localmente para atualizá-los.
+
+O app roda sem variáveis personalizadas. Para usar o Gemini, configure `GEMINI_API_KEY`, `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` no ambiente da Vercel ou em `.env.local`. Use o mesmo Redis e o mesmo limite em todas as implantações que compartilham a cota do Gemini. `GEMINI_REQUESTS_PER_MINUTE` define o limite total em qualquer intervalo de 60 segundos e tem valor padrão 10. `GEMINI_MODEL` é opcional e usa `gemini-2.5-flash` por padrão.
+
+O copiloto usa os JSONs do projeto para responder localmente quando o Gemini não está configurado, quando o limite é atingido ou quando o Redis ou o Gemini está indisponível.
+
+`SITE_URL` é opcional e define a URL base dos metadados. Se estiver ausente, o preview usa `VERCEL_URL`, fornecida pela Vercel. Fora do preview, a URL padrão é `https://www.teresinapedia.online`. Consulte o [`.env.example`](./.env.example).
