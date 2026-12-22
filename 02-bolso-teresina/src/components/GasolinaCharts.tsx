@@ -1,163 +1,146 @@
 "use client";
 import { label, neighborhood, type Station, type Week } from "@/lib/model";
-import { money, num } from "./shared";
+import { money, num, short } from "./shared";
 import type { TrendPoint } from "./Trend";
 
 export type Granularity = "semana" | "mes" | "tri" | "ano";
 
-export type PeriodBucket = {
+export type DayPoint = {
   id: string;
-  label: string;
-  axisLabel: string;
-  weeks: number;
-  coletas: number;
-  cnpjs: number;
-  mean: number | null;
-  median: number | null;
-  min: number | null;
-  max: number | null;
-  partial: boolean;
-  partialReason: string;
-  byCnpj: Map<string, number>;
+  date: string;
+  dayOffset: number;
+  weekStart: string;
+  weekIndex: number;
+  mean: number;
+  min: number;
+  max: number;
+  n: number;
+  deltaCents: number | null;
+  deltaDays: number | null;
+  prevDate: string | null;
   pairedDiffCents: number | null;
   pairedCount: number;
+  lowSample: boolean;
+  byCnpj: Map<string, number>;
 };
 
-const monthNames = "Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez".split(" ");
+export type DailyWindow = {
+  gran: Granularity;
+  days: DayPoint[];
+  windowStart: string;
+  windowEnd: string;
+  startOffset: number;
+  endOffset: number;
+  expectedDays: number;
+  actualSpanDays: number;
+  partial: boolean;
+  partialReason: string;
+  title: string;
+  firstDay: DayPoint | null;
+  lastDay: DayPoint | null;
+  periodDeltaCents: number | null;
+  periodDeltaPct: number | null;
+  periodDeltaDays: number | null;
+  periodMean: number | null;
+  periodMin: number | null;
+  periodMax: number | null;
+};
 
-function bucketKey(dateIso: string, gran: Granularity): string {
-  if (gran === "mes") return dateIso.slice(0, 7);
-  if (gran === "tri") {
-    const m = Number(dateIso.slice(5, 7));
-    const q = Math.floor((m - 1) / 3) + 1;
-    return `${dateIso.slice(0, 4)}-Q${q}`;
-  }
-  return dateIso.slice(0, 4);
+const DAY_MS = 86_400_000;
+
+export function isoToUtcDay(iso: string): number {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return Math.floor(Date.UTC(y, (m || 1) - 1, d || 1) / DAY_MS);
 }
 
-function formatBucketLabel(key: string, gran: Granularity): {
-  label: string;
-  axis: string;
-} {
-  if (gran === "mes") {
-    const m = Number(key.slice(5, 7)) - 1;
-    const yy = key.slice(2, 4);
-    return { label: `${monthNames[m]}/${key.slice(0, 4)}`, axis: `${monthNames[m]}/${yy}` };
-  }
-  if (gran === "tri") {
-    const [y, q] = key.split("-Q");
-    return { label: `${q}º tri/${y}`, axis: `T${q}/${y.slice(2)}` };
-  }
-  return { label: key, axis: key };
+export function utcDayToIso(day: number): string {
+  return new Date(day * DAY_MS).toISOString().slice(0, 10);
 }
 
-function medianOf(values: number[]): number | null {
-  if (!values.length) return null;
-  const s = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(s.length / 2);
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+export function addDaysIso(iso: string, delta: number): string {
+  return utcDayToIso(isoToUtcDay(iso) + delta);
 }
 
 /**
- * Agrega semanas por Mês, Trimestre ou Ano usando a média por CNPJ único no período,
- * evitando dar peso 4x maior a postos coletados todas as semanas.
+ * Agrupa todas as coletas da ANP pela data real (p.coleta) em ordem cronológica,
+ * calculando média por CNPJ único no dia, faixa mín–máx e Δ em relação ao dia
+ * anterior coletado (com intervalo em dias corridos).
  */
-export function aggregateGasolina(
-  weeks: Week[],
-  gran: Exclude<Granularity, "semana">,
-): PeriodBucket[] {
+export function aggregateDailyGasolina(weeks: Week[]): DayPoint[] {
   const map = new Map<
     string,
     {
-      weekSet: Set<string>;
-      coletas: number;
+      weekStart: string;
+      weekIndex: number;
       byCnpjPrices: Map<string, number[]>;
-      dates: string[];
     }
   >();
 
-  for (const w of weeks) {
+  weeks.forEach((w, weekIndex) => {
     for (const p of w.postos) {
-      // Usa data real de coleta para evitar jogar 27/09–03/10 inteiro em um mês só
-      const key = bucketKey(p.coleta || w.inicio, gran);
-      let entry = map.get(key);
+      const dateIso = (p.coleta || w.inicio).slice(0, 10);
+      let entry = map.get(dateIso);
       if (!entry) {
         entry = {
-          weekSet: new Set(),
-          coletas: 0,
+          weekStart: w.inicio,
+          weekIndex,
           byCnpjPrices: new Map(),
-          dates: [],
         };
-        map.set(key, entry);
+        map.set(dateIso, entry);
+      } else if (weekIndex > entry.weekIndex) {
+        entry.weekStart = w.inicio;
+        entry.weekIndex = weekIndex;
       }
-      entry.weekSet.add(w.inicio);
-      entry.coletas += 1;
-      entry.dates.push(p.coleta || w.inicio);
       const list = entry.byCnpjPrices.get(p.cnpj) ?? [];
       list.push(p.preco);
       entry.byCnpjPrices.set(p.cnpj, list);
     }
-  }
+  });
 
-  const keys = Array.from(map.keys()).sort();
-  const buckets: PeriodBucket[] = keys.map((key) => {
-    const entry = map.get(key)!;
+  const sortedDates = Array.from(map.keys()).sort();
+  if (!sortedDates.length) return [];
+
+  const points: DayPoint[] = sortedDates.map((dateIso) => {
+    const entry = map.get(dateIso)!;
     const byCnpj = new Map<string, number>();
-    const cnpjMeans: number[] = [];
-    for (const [cnpj, prices] of entry.byCnpjPrices.entries()) {
-      const m = prices.reduce((a, b) => a + b, 0) / prices.length;
+    const prices: number[] = [];
+    for (const [cnpj, list] of entry.byCnpjPrices.entries()) {
+      const m = list.reduce((a, b) => a + b, 0) / list.length;
       byCnpj.set(cnpj, m);
-      cnpjMeans.push(m);
+      prices.push(m);
     }
-    const mean = cnpjMeans.length
-      ? cnpjMeans.reduce((a, b) => a + b, 0) / cnpjMeans.length
-      : null;
-    const min = cnpjMeans.length ? Math.min(...cnpjMeans) : null;
-    const max = cnpjMeans.length ? Math.max(...cnpjMeans) : null;
-    const { label: fullLabel, axis } = formatBucketLabel(key, gran);
-
-    const wCount = entry.weekSet.size;
-    let partial = false;
-    let partialReason = "";
-    if (gran === "mes" && wCount < 4) {
-      partial = true;
-      partialReason = `${wCount} ${wCount === 1 ? "semana" : "semanas"} coletadas`;
-    } else if (gran === "tri") {
-      if (key.endsWith("Q3")) {
-        partial = true;
-        partialReason = "Apenas fim de set.";
-      } else {
-        partial = true;
-        partialReason = `Até ${entry.dates.sort().at(-1)?.slice(8, 10)}/${entry.dates.sort().at(-1)?.slice(5, 7)}`;
-      }
-    } else if (gran === "ano" && wCount < 40) {
-      partial = true;
-      partialReason = `${wCount} de 52 semanas (~${Math.round((wCount / 52) * 100)}%)`;
-    }
+    const mean = prices.reduce((a, b) => a + b, 0) / prices.length;
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    const n = prices.length;
 
     return {
-      id: key,
-      label: fullLabel,
-      axisLabel: axis,
-      weeks: wCount,
-      coletas: entry.coletas,
-      cnpjs: byCnpj.size,
+      id: dateIso,
+      date: dateIso,
+      dayOffset: isoToUtcDay(dateIso),
+      weekStart: entry.weekStart,
+      weekIndex: entry.weekIndex,
       mean,
-      median: medianOf(cnpjMeans),
       min,
       max,
-      partial,
-      partialReason,
-      byCnpj,
+      n,
+      deltaCents: null,
+      deltaDays: null,
+      prevDate: null,
       pairedDiffCents: null,
       pairedCount: 0,
+      lowSample: n < 5,
+      byCnpj,
     };
   });
 
-  // Variação pareada nos mesmos CNPJs entre períodos consecutivos
-  for (let i = 1; i < buckets.length; i++) {
-    const cur = buckets[i];
-    const prev = buckets[i - 1];
+  for (let i = 1; i < points.length; i++) {
+    const cur = points[i];
+    const prev = points[i - 1];
+    cur.deltaCents = (cur.mean - prev.mean) * 100;
+    cur.deltaDays = cur.dayOffset - prev.dayOffset;
+    cur.prevDate = prev.date;
+
     let sum = 0;
     let count = 0;
     for (const [cnpj, val] of cur.byCnpj.entries()) {
@@ -173,183 +156,197 @@ export function aggregateGasolina(
     }
   }
 
-  return buckets;
+  return points;
 }
 
-export function bucketsToPoints(buckets: PeriodBucket[]): TrendPoint[] {
-  return buckets.map((b) => {
-    const pairedText =
-      b.pairedDiffCents !== null
-        ? ` · Δ pareada ${b.pairedDiffCents >= 0 ? "+" : ""}${num(b.pairedDiffCents, 1)}¢ (${b.pairedCount} em comum)`
+/**
+ * Recorta a série diária conforme a janela temporal selecionada
+ * (Semana = 7d da semana ativa, Mês = 30d, Tri = 90d, Ano = 365d).
+ */
+export function sliceDailyWindow(
+  allDays: DayPoint[],
+  gran: Granularity,
+  selectedWeek: Week,
+  globalFirstDate: string | null,
+  anchorDateOverride?: string | null,
+): DailyWindow {
+  const anchorIso =
+    anchorDateOverride ||
+    selectedWeek.postos
+      .map((p) => (p.coleta || selectedWeek.inicio).slice(0, 10))
+      .sort()
+      .at(-1) ||
+    selectedWeek.fim;
+
+  let windowStart = selectedWeek.inicio;
+  let windowEnd = selectedWeek.fim;
+  let expectedDays = 7;
+  let title = `Semana ${short(selectedWeek.inicio)} a ${short(selectedWeek.fim)}`;
+
+  if (gran === "mes") {
+    expectedDays = 30;
+    windowEnd = anchorIso;
+    windowStart = addDaysIso(anchorIso, -29);
+    title = `Últimos 30 dias (${short(windowStart)} a ${short(windowEnd)})`;
+  } else if (gran === "tri") {
+    expectedDays = 90;
+    windowEnd = anchorIso;
+    windowStart = addDaysIso(anchorIso, -89);
+    title = `Últimos 90 dias (${short(windowStart)} a ${short(windowEnd)})`;
+  } else if (gran === "ano") {
+    expectedDays = 365;
+    windowEnd = anchorIso;
+    windowStart = addDaysIso(anchorIso, -364);
+    title = `Últimos 365 dias (${short(windowStart)}/${windowStart.slice(2, 4)} a ${short(windowEnd)}/${windowEnd.slice(2, 4)})`;
+  }
+
+  const days = allDays.filter(
+    (d) => d.date >= windowStart && d.date <= windowEnd,
+  );
+
+  const firstDay = days[0] ?? null;
+  const lastDay = days.at(-1) ?? null;
+
+  const historyStart = globalFirstDate ?? firstDay?.date ?? windowStart;
+  const effectiveStart = historyStart > windowStart ? historyStart : windowStart;
+  const actualSpanDays = Math.max(
+    1,
+    isoToUtcDay(windowEnd) - isoToUtcDay(effectiveStart) + 1,
+  );
+
+  let partial = false;
+  let partialReason = "";
+  if (gran === "semana" && days.length <= 1) {
+    partial = true;
+    partialReason = days.length === 1 ? "1 dia coletado" : "Sem coletas";
+  } else if (gran !== "semana" && historyStart > windowStart) {
+    partial = true;
+    partialReason = `${actualSpanDays} dias de histórico`;
+  }
+
+  const periodDeltaCents =
+    firstDay && lastDay && days.length >= 2
+      ? (lastDay.mean - firstDay.mean) * 100
+      : null;
+  const periodDeltaPct =
+    firstDay && lastDay && days.length >= 2 && firstDay.mean > 0
+      ? ((lastDay.mean - firstDay.mean) * 100) / firstDay.mean
+      : null;
+  const periodDeltaDays =
+    firstDay && lastDay && days.length >= 2
+      ? lastDay.dayOffset - firstDay.dayOffset
+      : null;
+
+  // Média ponderada por CNPJ único no período + extremos diários
+  const cnpjPrices = new Map<string, number[]>();
+  let periodMin: number | null = null;
+  let periodMax: number | null = null;
+  for (const d of days) {
+    if (periodMin === null || d.min < periodMin) periodMin = d.min;
+    if (periodMax === null || d.max > periodMax) periodMax = d.max;
+    for (const [cnpj, price] of d.byCnpj.entries()) {
+      const list = cnpjPrices.get(cnpj) ?? [];
+      list.push(price);
+      cnpjPrices.set(cnpj, list);
+    }
+  }
+  const cnpjMeans = Array.from(cnpjPrices.values()).map(
+    (list) => list.reduce((a, b) => a + b, 0) / list.length,
+  );
+  const periodMean = cnpjMeans.length
+    ? cnpjMeans.reduce((a, b) => a + b, 0) / cnpjMeans.length
+    : null;
+
+  return {
+    gran,
+    days,
+    windowStart,
+    windowEnd,
+    startOffset: firstDay ? firstDay.dayOffset : isoToUtcDay(windowStart),
+    endOffset: lastDay ? lastDay.dayOffset : isoToUtcDay(windowEnd),
+    expectedDays,
+    actualSpanDays,
+    partial,
+    partialReason,
+    title,
+    firstDay,
+    lastDay,
+    periodDeltaCents,
+    periodDeltaPct,
+    periodDeltaDays,
+    periodMean,
+    periodMin,
+    periodMax,
+  };
+}
+
+export function daysToPoints(days: DayPoint[]): TrendPoint[] {
+  return days.map((d) => {
+    const deltaPart =
+      d.deltaCents !== null && d.prevDate !== null
+        ? ` · Δ ${d.deltaCents >= 0 ? "+" : ""}${num(d.deltaCents, 1)}¢ vs ${short(d.prevDate)} (+${d.deltaDays}d)`
+        : " · 1º dia da série";
+    const pairedPart =
+      d.pairedDiffCents !== null
+        ? ` · ${d.pairedCount} em comum: ${d.pairedDiffCents >= 0 ? "+" : ""}${num(d.pairedDiffCents, 1)}¢`
         : "";
     return {
-      id: b.id,
-      label: b.label,
-      axisLabel: b.axisLabel,
-      mean: b.mean,
-      min: b.min,
-      max: b.max,
-      n: b.cnpjs,
-      partial: b.partial,
-      lowSample: b.cnpjs < 15,
-      detail:
-        b.mean === null
-          ? "Sem coletas"
-          : `${money(b.mean)} · ${b.cnpjs} CNPJs (${b.coletas} coletas)${b.partial ? ` · ${b.partialReason}` : ""}${pairedText}`,
+      id: d.id,
+      label: short(d.date),
+      axisLabel: short(d.date),
+      mean: d.mean,
+      min: d.min,
+      max: d.max,
+      n: d.n,
+      dayOffset: d.dayOffset,
+      deltaCents: d.deltaCents,
+      deltaDays: d.deltaDays,
+      prevDate: d.prevDate,
+      partial: false,
+      lowSample: d.lowSample,
+      detail: `${money(d.mean)} · mín ${money(d.min)} · máx ${money(d.max)} · ${d.n} ${d.n === 1 ? "posto" : "postos"}${deltaPart}${pairedPart}`,
     };
   });
 }
 
-export function PeriodBars({
-  buckets,
-  selectedId,
-  onSelect,
-}: {
-  buckets: PeriodBucket[];
-  selectedId: string;
-  onSelect: (id: string) => void;
-}) {
-  const vals = buckets.flatMap((b) =>
-    b.min !== null && b.max !== null ? [b.min, b.max] : [],
-  );
-  if (!vals.length) return <p>Sem dados suficientes para comparar trimestres.</p>;
-  const min = Math.floor(Math.min(...vals) * 10 - 0.1) / 10;
-  const max = Math.ceil(Math.max(...vals) * 10 + 0.1) / 10;
-  const span = Math.max(0.1, max - min);
-  const pos = (v: number) => Math.max(0, Math.min(100, ((v - min) * 100) / span));
+export function WindowSummary({ win }: { win: DailyWindow }) {
+  const delta = win.periodDeltaCents;
+  const tone =
+    delta === null
+      ? "var(--ink-muted)"
+      : delta > 0.4
+        ? "var(--chart-rose-ink)"
+        : delta < -0.4
+          ? "var(--chart-emerald-ink)"
+          : "var(--ink)";
 
   return (
-    <div className="period-bars">
-      <div className="chart-legend" style={{ marginTop: 4 }}>
-        <span className="chart-legend-item">
-          <span className="swatch-band" aria-hidden="true" />
-          Faixa mín–máx por CNPJ
+    <div className="window-summary" data-skip>
+      <div className="window-summary-left">
+        <strong>{win.title}</strong>
+        <span className="window-summary-meta">
+          {win.days.length}{" "}
+          {win.days.length === 1 ? "dia coletado" : "dias coletados"}
+          {win.periodDeltaDays !== null ? ` · Δt ${win.periodDeltaDays}d` : ""}
         </span>
-        <span className="chart-legend-item">
-          <span
-            className="swatch-box"
-            style={{ background: "var(--chart-primary)", borderRadius: 999 }}
-            aria-hidden="true"
-          />
-          Média do período
-        </span>
+        {win.partial && win.partialReason && (
+          <span className="sample-badge">Parcial · {win.partialReason}</span>
+        )}
       </div>
-      {buckets.map((b) => (
-        <button
-          key={b.id}
-          type="button"
-          className="period-bar-row"
-          aria-pressed={selectedId === b.id}
-          onClick={() => onSelect(b.id)}
-        >
-          <span className="period-bar-head">
-            <span>{b.label}</span>
-            {b.partial && (
-              <span className="sample-badge">Parcial · {b.partialReason}</span>
-            )}
+      {delta !== null && win.firstDay && win.lastDay && (
+        <div className="window-summary-delta" style={{ color: tone }}>
+          <span>
+            Δ {short(win.firstDay.date)} → {short(win.lastDay.date)}:
           </span>
-          <strong style={{ color: "var(--chart-primary-ink)", fontSize: 18 }}>
-            {b.mean === null ? "—" : money(b.mean)}
-          </strong>
-          {b.min !== null && b.max !== null && b.mean !== null && (
-            <div className="period-bar-track" aria-hidden="true">
-              <span
-                className="period-bar-range"
-                style={{
-                  left: `${pos(b.min)}%`,
-                  width: `${Math.max(2, pos(b.max) - pos(b.min))}%`,
-                }}
-              />
-              <span
-                className="period-bar-mean"
-                style={{ left: `${pos(b.mean)}%` }}
-              />
-            </div>
-          )}
-          <div className="period-bar-meta">
-            <span>
-              Mín {b.min === null ? "—" : money(b.min)} · Máx{" "}
-              {b.max === null ? "—" : money(b.max)}
-            </span>
-            <span>
-              {b.cnpjs} CNPJs · {b.coletas} coletas · {b.weeks} sem.
-            </span>
-          </div>
-          {b.pairedDiffCents !== null && (
-            <div
-              className="period-bar-meta"
-              style={{ color: "var(--ink-secondary)" }}
-            >
-              <span>
-                Variação pareada nos {b.pairedCount} CNPJs em comum:{" "}
-                <b
-                  style={{
-                    color:
-                      b.pairedDiffCents > 0
-                        ? "var(--chart-rose-ink)"
-                        : b.pairedDiffCents < 0
-                          ? "var(--chart-emerald-ink)"
-                          : "var(--ink)",
-                  }}
-                >
-                  {b.pairedDiffCents >= 0 ? "+" : ""}
-                  {num(b.pairedDiffCents, 1)}¢/L
-                </b>
-              </span>
-            </div>
-          )}
-        </button>
-      ))}
-      <small>
-        Não exibimos linha de tendência no modo Trimestre porque T3/2026 reúne
-        apenas a semana limítrofe de 27/09–03/10 e T4/2026 ainda está aberto.
-      </small>
-    </div>
-  );
-}
-
-export function AnnualSummary({ bucket }: { bucket?: PeriodBucket }) {
-  if (!bucket || bucket.mean === null) {
-    return <p>Sem dados anuais neste recorte.</p>;
-  }
-  return (
-    <div className="annual-box">
-      <div className="annual-box-title">
-        <span>Consolidado {bucket.label}</span>
-        <span className="sample-badge">
-          Parcial · {bucket.partialReason}
-        </span>
-      </div>
-      <p style={{ margin: "8px 0 0", fontSize: 13 }}>
-        Uma série anual só faz sentido com pelo menos <strong>2 anos</strong> de
-        histórico. Abaixo está o retrato real das{" "}
-        <strong>{bucket.weeks} semanas</strong> coletadas até agora (média por
-        CNPJ único: {bucket.cnpjs} postos em {bucket.coletas} coletas).
-      </p>
-      <div className="annual-stats">
-        <div>
-          <small>Média/CNPJ</small>
-          <strong style={{ color: "var(--chart-primary-ink)" }}>
-            {money(bucket.mean)}
+          <strong>
+            {delta >= 0 ? "+" : ""}
+            {num(delta, 1)}¢/L
+            {win.periodDeltaPct !== null
+              ? ` (${win.periodDeltaPct >= 0 ? "+" : ""}${num(win.periodDeltaPct, 1)}%)`
+              : ""}
           </strong>
         </div>
-        <div>
-          <small>Mediana</small>
-          <strong>{bucket.median === null ? "—" : money(bucket.median)}</strong>
-        </div>
-        <div>
-          <small>Menor média</small>
-          <strong style={{ color: "var(--chart-emerald-ink)" }}>
-            {bucket.min === null ? "—" : money(bucket.min)}
-          </strong>
-        </div>
-        <div>
-          <small>Maior média</small>
-          <strong style={{ color: "var(--chart-rose-ink)" }}>
-            {bucket.max === null ? "—" : money(bucket.max)}
-          </strong>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -405,12 +402,23 @@ export function DumbbellChart({
     );
   }
 
-  const minAll = Math.min(...items.map((i) => i.min));
-  const maxAll = Math.max(...items.map((i) => i.max));
+  const allPrices = stations.map((p) => p.preco);
+  const cityMean = allPrices.length
+    ? allPrices.reduce((a, b) => a + b, 0) / allPrices.length
+    : null;
+  const minAll = Math.min(
+    ...items.map((i) => i.min),
+    ...(cityMean !== null ? [cityMean] : []),
+  );
+  const maxAll = Math.max(
+    ...items.map((i) => i.max),
+    ...(cityMean !== null ? [cityMean] : []),
+  );
   const pad = Math.max(0.05, (maxAll - minAll) * 0.08);
   const lo = minAll - pad;
   const hi = maxAll + pad;
-  const pos = (v: number) => Math.max(2, Math.min(98, ((v - lo) * 100) / (hi - lo)));
+  const pos = (v: number) =>
+    Math.max(2, Math.min(98, ((v - lo) * 100) / (hi - lo)));
 
   return (
     <div>
@@ -439,6 +447,12 @@ export function DumbbellChart({
           />
           Maior preço
         </span>
+        {cityMean !== null && (
+          <span className="chart-legend-item">
+            <span className="dumbbell-mean-swatch" aria-hidden="true" />
+            Média ({money(cityMean)})
+          </span>
+        )}
       </div>
       <div className="dumbbell-list">
         {items.slice(0, 12).map((item) => (
@@ -459,6 +473,12 @@ export function DumbbellChart({
             </span>
             <span className="dumbbell-track" aria-hidden="true">
               <span className="dumbbell-axis" />
+              {cityMean !== null && (
+                <span
+                  className="dumbbell-mean-line"
+                  style={{ left: `${pos(cityMean)}%` }}
+                />
+              )}
               <span
                 className="dumbbell-span"
                 style={{

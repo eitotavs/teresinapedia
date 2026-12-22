@@ -956,6 +956,174 @@ small {
   background-color: var(--accent-soft);
 }
 
+.tools button.tools-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 0 12px;
+  min-height: 30px;
+  font-weight: 600;
+}
+
+.tools button.tools-primary:hover {
+  background-color: var(--accent-ink);
+  filter: brightness(1.06);
+}
+
+.dumbbell-mean-swatch {
+  width: 10px;
+  height: 0;
+  border-top: 2px dashed var(--ink-muted);
+}
+
+.dumbbell-mean-line {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  border-left: 1.5px dashed var(--ink-muted);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.heatmap-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 6px;
+}
+
+.heatmap-verdict-chip {
+  font: 500 11.5px var(--body);
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-elevated);
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.heatmap-verdict-chip.is-bad {
+  border-color: color-mix(in srgb, var(--chart-rose) 45%, transparent);
+  background-color: color-mix(in srgb, var(--chart-rose) 10%, transparent);
+  color: var(--chart-rose-ink);
+}
+
+.heatmap-verdict-chip.is-good {
+  border-color: color-mix(in srgb, var(--chart-emerald) 45%, transparent);
+  background-color: color-mix(in srgb, var(--chart-emerald) 10%, transparent);
+  color: var(--chart-emerald-ink);
+}
+
+.payback-callout {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 700 10.5px var(--mono);
+  background-color: var(--surface-solid);
+  color: var(--chart-emerald-ink);
+  border: 1px solid color-mix(in srgb, var(--chart-emerald) 55%, transparent);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.solar-peak-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font: 500 11.5px var(--mono);
+  background-color: color-mix(in srgb, var(--chart-amber) 12%, transparent);
+  color: var(--chart-amber-ink);
+  border: 1px solid color-mix(in srgb, var(--chart-amber) 35%, transparent);
+}
+
+.solar-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.solar-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-elevated);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.solar-preset-btn strong {
+  font-size: 12.5px;
+}
+
+.solar-preset-btn span {
+  font: 500 10.5px var(--mono);
+  color: var(--ink-muted);
+}
+
+.solar-preset-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.solar-bill-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--glass-inner);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.solar-bill-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.solar-mobile-sticky {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .solar-mobile-sticky {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background-color: var(--surface-solid);
+    border: 1px solid var(--accent);
+    color: var(--ink);
+    font-size: 11.5px;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  .solar-sticky-cta {
+    font: 700 11px var(--mono);
+    color: var(--accent-ink);
+    white-space: nowrap;
+  }
+}
+
 .tools svg,
 summary svg {
   width: 15px;
@@ -1952,6 +2120,172 @@ button.bill-line:hover,
   font-size: 10.5px;
   color: var(--ink-muted);
   white-space: nowrap;
+}
+
+.plot-area-wrap.has-delta {
+  height: 176px;
+  margin-bottom: 14px;
+}
+
+.plot-crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--border-strong);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.window-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--glass-inner);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.window-summary-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.window-summary-left strong {
+  font: 600 12.5px var(--display);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.window-summary-meta {
+  font: 500 11px var(--mono);
+  color: var(--ink-muted);
+}
+
+.window-summary-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 11.5px var(--mono);
+}
+
+.window-summary-delta strong {
+  font: 700 12px var(--mono);
+}
+
+/* Faixa de Δ diária (divergente em torno de 0¢) */
+.delta-wrap {
+  margin: 4px 0 6px;
+}
+
+.delta-head {
+  margin: 0 0 6px 48px;
+  font: 500 10.5px var(--mono);
+  color: var(--ink-muted);
+}
+
+.delta-strip {
+  position: relative;
+  height: 76px;
+  margin: 0 14px 32px 48px;
+  font: 11px var(--mono);
+}
+
+.delta-gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--chart-grid);
+  pointer-events: none;
+}
+
+.delta-gridline.zero {
+  border-top: 1px solid var(--border-strong);
+}
+
+.delta-gridline span {
+  position: absolute;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.delta-bar-btn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  min-width: 14px;
+  transform: translateX(-50%);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  z-index: 1;
+}
+
+.delta-bar {
+  position: absolute;
+  border-radius: 3px;
+  pointer-events: none;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.delta-bar.up {
+  background-color: var(--chart-rose);
+  border-radius: 3px 3px 1px 1px;
+}
+
+.delta-bar.down {
+  background-color: var(--chart-emerald);
+  border-radius: 1px 1px 3px 3px;
+}
+
+.delta-bar.flat {
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background-color: var(--ink-muted);
+  opacity: 0.65;
+}
+
+.delta-bar.low {
+  opacity: 0.55;
+  outline: 1px dashed var(--chart-amber);
+  outline-offset: -1px;
+}
+
+.delta-bar-btn:is(:hover, :focus-visible, [aria-pressed="true"]) .delta-bar {
+  opacity: 1;
+  transform: scaleX(1.22);
+}
+
+.delta-bar-btn:is(:hover, :focus-visible, [aria-pressed="true"]) .delta-bar.flat {
+  transform: translateY(-50%) scaleX(1.22);
+}
+
+@media (max-width: 520px) {
+  .plot-area-wrap,
+  .delta-strip {
+    margin-left: 42px;
+    margin-right: 10px;
+  }
+
+  .delta-head {
+    margin-left: 42px;
+  }
 }
 
 /* Barras de resumo Trimestre / Ano */

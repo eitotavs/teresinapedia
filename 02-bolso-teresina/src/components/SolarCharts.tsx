@@ -288,6 +288,22 @@ export function PaybackCurveChart({
         </div>
 
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          {/* Área de investimento a recuperar (< R$ 0) */}
+          {years > 0 && (
+            <polygon
+              points={`0,${zeroY} ${Math.min(100, breakEvenX)},${zeroY} 0,${y(minVal)}`}
+              fill="#f43f5e"
+              fillOpacity="0.10"
+            />
+          )}
+          {/* Área de lucro acumulado (> R$ 0) */}
+          {years <= horizon && (
+            <polygon
+              points={`${breakEvenX},${zeroY} ${x(horizon)},${y(points[horizon].val)} ${x(horizon)},${zeroY}`}
+              fill="#10b981"
+              fillOpacity="0.14"
+            />
+          )}
           {/* Ano 0 -> Ano 1 (sólida) */}
           <path
             d={`M${x(0)} ${y(points[0].val)} L${x(1)} ${y(points[1].val)}`}
@@ -321,20 +337,31 @@ export function PaybackCurveChart({
         </svg>
 
         {years <= horizon && (
-          <div
-            style={{
-              position: "absolute",
-              left: `${breakEvenX}%`,
-              top: `${zeroY}%`,
-              transform: "translate(-50%, -50%)",
-              width: 12,
-              height: 12,
-              borderRadius: 999,
-              background: "#10b981",
-              border: "2px solid var(--surface-solid)",
-            }}
-            title={`Retorno simples em ~${num(years, 1)} anos`}
-          />
+          <>
+            <div
+              style={{
+                position: "absolute",
+                left: `${breakEvenX}%`,
+                top: `${zeroY}%`,
+                transform: "translate(-50%, -50%)",
+                width: 12,
+                height: 12,
+                borderRadius: 999,
+                background: "#10b981",
+                border: "2px solid var(--surface-solid)",
+              }}
+              title={`Retorno simples em ~${num(years, 1)} anos`}
+            />
+            <span
+              className="payback-callout"
+              style={{
+                left: `${Math.min(82, Math.max(12, breakEvenX))}%`,
+                top: `${Math.max(8, zeroY - 18)}%`,
+              }}
+            >
+              Empate ~{num(years, 1)} anos
+            </span>
+          </>
         )}
 
         {[0, 1, Math.round(horizon / 2), horizon]

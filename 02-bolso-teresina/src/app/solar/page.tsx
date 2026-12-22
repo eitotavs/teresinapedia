@@ -10,8 +10,16 @@ import {
   useQuery,
 } from "@/components/shared";
 import { SolarResults } from "@/components/SolarResults";
-import { annualTarget, periods, type Scenario } from "@/lib/solar";
+import { annualTarget, compare, periods, type Scenario } from "@/lib/solar";
 const tariff = Number(((ref.te + ref.tusd) / 1000).toFixed(5));
+const solarPeakWh = Math.max(...ref.whMesDia);
+const solarMinWh = Math.min(...ref.whMesDia);
+const solarPeakDeltaPct = ((solarPeakWh - solarMinWh) * 100) / solarMinWh;
+const broBroPresets = [
+  { id: "sem-split", label: "Sem split", kwh: 200, desc: "Casa básica" },
+  { id: "1-split", label: "1 split", kwh: 380, desc: "B-R-O Bró" },
+  { id: "2-splits", label: "2+ splits", kwh: 650, desc: "Família" },
+] as const;
 const connections = [
   "Monofásica ou bifásica (2 fios)",
   "Bifásica (3 fios)",
@@ -72,6 +80,14 @@ export default function Solar() {
     (power === undefined || valid(power, 0.01, 75));
   const edit = (key: string, v: string) => change({ [key]: v || " " }, true);
   const custom = periods.some((p) => query.has(p.iso));
+  const billEstimate = Number.isFinite(demand) && Number.isFinite(price)
+    ? Math.max(0, Math.round(demand * price))
+    : 300;
+  const quickSummary = ok ? compare(ref, s, kwp).current : null;
+  const applyBillReais = (reais: number) => {
+    const kwh = Math.max(1, Math.round(reais / Math.max(0.1, price)));
+    change({ consumo: String(kwh), ...Object.fromEntries(periods.map((p) => [p.iso, ""])) }, true);
+  };
   return (
     <>
       <Intro
@@ -100,11 +116,53 @@ export default function Solar() {
       />
       <div className="solar-layout">
         <div className="scenario">
+          <div className="solar-peak-badge">
+            Setembro = pico solar INPE: <strong>{num(solarPeakWh, 0)} Wh/m²·dia</strong> (+{num(solarPeakDeltaPct, 1)}% vs jan)
+          </div>
           <h2>Seu consumo e o sistema</h2>
           <p>
-            A tarifa inicial vem da ANEEL. Os demais campos são hipóteses
-            editáveis. Use o consumo da sua conta em kWh.
+            Escolha um perfil típico de Teresina ou ajuste pela sua conta em R$
+            (estimativa antes de impostos e bandeiras).
           </p>
+          <div className="solar-presets" role="group" aria-label="Perfis típicos de Teresina">
+            {broBroPresets.map((preset) => {
+              const active = !custom && Math.round(demand) === preset.kwh;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="solar-preset-btn"
+                  aria-pressed={active}
+                  onClick={() =>
+                    change(
+                      {
+                        consumo: String(preset.kwh),
+                        ...Object.fromEntries(periods.map((p) => [p.iso, ""])),
+                      },
+                      true,
+                    )
+                  }
+                >
+                  <strong>{preset.label}</strong>
+                  <span>{preset.kwh} kWh · {preset.desc}</span>
+                </button>
+              );
+            })}
+          </div>
+          <label className="solar-bill-slider">
+            <span>
+              Quanto você paga na Equatorial?{" "}
+              <strong>{money(billEstimate)}/mês</strong> (~{Math.round(demand)} kWh)
+            </span>
+            <input
+              type="range"
+              min="100"
+              max="2000"
+              step="25"
+              value={Math.min(2000, Math.max(100, billEstimate))}
+              onChange={(e) => applyBillReais(Number(e.target.value))}
+            />
+          </label>
           <div className="inputs">
             {fields.slice(0, 4).map(([key, title, , min, max], i) => (
               <label key={key}>
@@ -228,6 +286,7 @@ export default function Solar() {
             </button>
           </details>
         </div>
+        <div id="solar-results">
         {ok ? (
           <SolarResults
             scenario={s}
@@ -241,7 +300,17 @@ export default function Solar() {
             1 e 60 ciclos e tarifa maior que R$ {num(wireLimit, 5)}/kWh.
           </p>
         )}
+        </div>
       </div>
+      {quickSummary && (
+        <a href="#solar-results" className="solar-mobile-sticky" aria-label="Ver resultado da simulação solar">
+          <span>
+            Economia: <strong>{money(quickSummary.savings)}/ano</strong> · Retorno:{" "}
+            <strong>{quickSummary.years ? `~${num(quickSummary.years, 1)} anos` : "—"}</strong>
+          </span>
+          <span className="solar-sticky-cta">Ver gráfico ↓</span>
+        </a>
+      )}
       <div className="references">
         <h2>Referências oficiais</h2>
         <p>

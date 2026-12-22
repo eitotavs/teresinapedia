@@ -179,6 +179,20 @@ export function ScheduleHeatmap({
 
   if (!hours.length) return <p>Sem horários neste recorte.</p>;
 
+  // Calcula o horário mais crítico (com filtro mínimo n>=10 para evitar outliers n=1)
+  const hourStats = hours
+    .map((h) => {
+      const s = stats(flights.filter((f) => f.prevista.slice(11, 13) === h));
+      return { hour: h, ...s };
+    })
+    .filter((h) => h.avaliados >= 10 && h.risco !== null);
+  const worstHour = hourStats.length
+    ? [...hourStats].sort((a, b) => (b.risco ?? 0) - (a.risco ?? 0))[0]
+    : null;
+  const bestHour = hourStats.length > 1
+    ? [...hourStats].sort((a, b) => (a.risco ?? 1) - (b.risco ?? 1))[0]
+    : null;
+
   const cellData = new Map<string, { n: number; risco: number | null; previstos: number }>();
   let maxVol = 1;
   for (let d = 0; d < 7; d++) {
@@ -241,6 +255,37 @@ export function ScheduleHeatmap({
           )}
         </div>
       </div>
+
+      {worstHour && (
+        <div className="heatmap-verdict" data-skip>
+          <button
+            type="button"
+            className="heatmap-verdict-chip is-bad"
+            onClick={() =>
+              onSelectHour(
+                activeHour === `${worstHour.hour}h` ? "" : `${worstHour.hour}h`,
+              )
+            }
+          >
+            Mais crítico: <strong>{worstHour.hour}h</strong> (
+            {num((worstHour.risco ?? 0) * 100, 1)}% risco · n={worstHour.avaliados})
+          </button>
+          {bestHour && bestHour.hour !== worstHour.hour && (
+            <button
+              type="button"
+              className="heatmap-verdict-chip is-good"
+              onClick={() =>
+                onSelectHour(
+                  activeHour === `${bestHour.hour}h` ? "" : `${bestHour.hour}h`,
+                )
+              }
+            >
+              Mais pontual: <strong>{bestHour.hour}h</strong> (
+              {num((bestHour.risco ?? 0) * 100, 1)}% · n={bestHour.avaliados})
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="chart-readout" data-skip aria-live="polite">
         <span>{readout}</span>
@@ -441,7 +486,7 @@ export function RouteRadialMap({
               fill="#ffffff"
               fontSize="8.5"
               fontWeight="700"
-              fontFamily="JetBrains Mono Variable, monospace"
+              fontFamily="var(--mono)"
             >
               THE
             </text>
@@ -452,7 +497,7 @@ export function RouteRadialMap({
               fill="currentColor"
               fontSize="10"
               fontWeight="700"
-              fontFamily="Space Grotesk Variable, sans-serif"
+              fontFamily="var(--display)"
             >
               SBTE · Teresina
             </text>
@@ -494,7 +539,7 @@ export function RouteRadialMap({
                   cy={c.y}
                   r={rad + 4}
                   fill="transparent"
-                  stroke={active ? "#ffffff" : color}
+                  stroke={active ? "var(--ink)" : color}
                   strokeOpacity={active ? 1 : 0.4}
                   strokeWidth={active ? 2 : 1}
                 />
@@ -512,7 +557,7 @@ export function RouteRadialMap({
                   fill="currentColor"
                   fontSize="9.5"
                   fontWeight={active ? "700" : "600"}
-                  fontFamily="Space Grotesk Variable, sans-serif"
+                  fontFamily="var(--display)"
                 >
                   {r.name} ({r.risco === null ? "—" : num(r.risco * 100, 0) + "%"})
                 </text>

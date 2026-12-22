@@ -26,16 +26,21 @@ import {
 import { Trend } from "@/components/Trend";
 import { StationArt } from "@/components/StationArt";
 import {
-  aggregateGasolina,
-  AnnualSummary,
-  bucketsToPoints,
+  aggregateDailyGasolina,
+  daysToPoints,
   DumbbellChart,
-  PeriodBars,
+  sliceDailyWindow,
+  WindowSummary,
   type Granularity,
 } from "@/components/GasolinaCharts";
 
 const weeks: Week[] = data;
 const all = weeks.flatMap((w) => w.postos);
+const globalFirstDate =
+  all
+    .map((p) => p.coleta.slice(0, 10))
+    .sort()
+    .at(0) ?? null;
 const unique = (values: string[]) =>
   Array.from(new Set(values)).sort((a, b) => a.localeCompare(b, "pt-BR"));
 const areas = unique(all.map((p) => neighborhood(p.bairro)));
@@ -55,8 +60,7 @@ export default function Radar() {
   const [dumbbellMode, setDumbbellMode] = useState<"bandeira" | "bairro">(
     "bandeira",
   );
-  const [selectedTri, setSelectedTri] = useState("2026-Q4");
-  const [selectedMonth, setSelectedMonth] = useState("");
+  const [selectedDay, setSelectedDay] = useState("");
 
   const granParam = query.get("visao");
   const gran: Granularity =
@@ -110,29 +114,51 @@ export default function Radar() {
     return { label: "Média Teresina", weeks };
   }, [compareOn, compareRaw]);
 
-  const monthBuckets = useMemo(
-    () => aggregateGasolina(series, "mes"),
-    [series],
-  );
-  const triBuckets = useMemo(
-    () => aggregateGasolina(series, "tri"),
-    [series],
-  );
-  const anoBuckets = useMemo(
-    () => aggregateGasolina(series, "ano"),
-    [series],
-  );
-
-  const compMonthBuckets = useMemo(
-    () =>
-      compareSeries ? aggregateGasolina(compareSeries.weeks, "mes") : null,
+  // Agregação diária completa (para Δ diária contínua mesmo na borda da janela)
+  const dailyAll = useMemo(() => aggregateDailyGasolina(series), [series]);
+  const compDailyAll = useMemo(
+    () => (compareSeries ? aggregateDailyGasolina(compareSeries.weeks) : []),
     [compareSeries],
   );
+  const compByDate = useMemo(
+    () => new Map(compDailyAll.map((d) => [d.date, d.mean])),
+    [compDailyAll],
+  );
 
-  const monthIdx = useMemo(() => {
-    const found = monthBuckets.findIndex((b) => b.id === selectedMonth);
-    return found === -1 ? Math.max(0, monthBuckets.length - 1) : found;
-  }, [monthBuckets, selectedMonth]);
+  const anchorDate = useMemo(
+    () =>
+      weeks[i].postos
+        .map((p) => (p.coleta || weeks[i].inicio).slice(0, 10))
+        .sort()
+        .at(-1) ?? weeks[i].fim,
+    [i],
+  );
+
+  const activeWindow = useMemo(
+    () =>
+      sliceDailyWindow(dailyAll, gran, weeks[i], globalFirstDate, anchorDate),
+    [dailyAll, gran, i, anchorDate],
+  );
+
+  const activePoints = useMemo(
+    () => daysToPoints(activeWindow.days),
+    [activeWindow.days],
+  );
+
+  const activeCompValues = useMemo(
+    () =>
+      compareSeries
+        ? activeWindow.days.map((d) => compByDate.get(d.date) ?? null)
+        : undefined,
+    [compareSeries, activeWindow.days, compByDate],
+  );
+
+  const dayIdx = useMemo(() => {
+    const found = activeWindow.days.findIndex((d) => d.id === selectedDay);
+    return found === -1 ? Math.max(0, activeWindow.days.length - 1) : found;
+  }, [activeWindow.days, selectedDay]);
+
+  const activeDay = activeWindow.days[dayIdx] ?? null;
 
   const { postos } = series[i];
   const mean = avg(postos);
@@ -149,10 +175,20 @@ export default function Radar() {
   }));
 
   const filter = (k: string, v: string) => {
+    if (k === "semana") setSelectedDay("");
     change({ [k]: v, ficha: "" });
     show(false);
   };
   const select = (index: number) => filter("semana", weeks[index].inicio);
+
+  const handleSelectDay = (idx: number) => {
+    const d = activeWindow.days[idx];
+    if (!d) return;
+    setSelectedDay(d.id);
+    if (gran === "semana") {
+      change({ semana: weeks[d.weekIndex].inicio, ficha: "" });
+    }
+  };
 
   const scope = [area || "Teresina", brand || "Todas as bandeiras"].join(" · ");
   const source = "ANP · Gasolina comum · " + periods[i] + " · " + scope;
@@ -161,16 +197,10 @@ export default function Radar() {
     litros40: Number((p.preco * 40).toFixed(2)),
   }));
 
-  // Comparação direta no período ativo (semana ou mês)
+  // Comparação direta no dia ativo selecionado
   const activeCompValue =
-    compareSeries && gran === "semana"
-      ? avg(compareSeries.weeks[i].postos)
-      : compareSeries && gran === "mes"
-        ? compMonthBuckets?.find((b) => b.id === monthBuckets[monthIdx]?.id)
-            ?.mean ?? null
-        : null;
-  const activePrimaryValue =
-    gran === "semana" ? mean : monthBuckets[monthIdx]?.mean ?? null;
+    compareSeries && activeDay ? (compByDate.get(activeDay.date) ?? null) : null;
+  const activePrimaryValue = activeDay?.mean ?? null;
   const activeDelta =
     activePrimaryValue !== null && activeCompValue !== null
       ? activePrimaryValue - activeCompValue
@@ -188,16 +218,20 @@ export default function Radar() {
       : null;
 
   // Linhas CSV do primeiro Panel sempre começando por "inicio" (contrato tests/browser.mjs)
-  const trendCsv = series.map((w) => ({
-    inicio: w.inicio,
-    fim: w.fim,
-    postos: w.postos.length,
-    media_R_por_litro: avg(w.postos),
+  const trendCsv = activeWindow.days.map((d) => ({
+    inicio: d.date,
+    semana_inicio: d.weekStart,
+    postos: d.n,
+    media_R_por_litro: Number(d.mean.toFixed(4)),
+    min_R_por_litro: d.min,
+    max_R_por_litro: d.max,
+    delta_dia_centavos:
+      d.deltaCents === null ? null : Number(d.deltaCents.toFixed(2)),
+    intervalo_dias: d.deltaDays,
     recorte: scope,
   }));
 
-  const pairedTotal =
-    paired && paired.comuns > 0 ? paired.comuns : 0;
+  const pairedTotal = paired && paired.comuns > 0 ? paired.comuns : 0;
   const altaPct = pairedTotal ? ((paired.alta ?? 0) * 100) / pairedTotal : 0;
   const quedaPct = pairedTotal ? ((paired.queda ?? 0) * 100) / pairedTotal : 0;
   const igualPct = pairedTotal ? ((paired.igual ?? 0) * 100) / pairedTotal : 0;
@@ -210,11 +244,13 @@ export default function Radar() {
         href={manifest.gasolina.origem}
         art={<StationArt />}
       >
-        A pesquisa semanal cobre uma amostra variável de postos. Confira a data
-        de coleta antes de sair. Use os botões <strong>Semana / Mês / Tri / Ano</strong>{" "}
-        para alternar a agregação (média por CNPJ único nos períodos maiores) e{" "}
-        <strong>Comparar</strong> para colocar outro bairro, bandeira ou a média
-        de Teresina lado a lado no gráfico.
+        A pesquisa semanal cobre uma amostra variável de postos coletados em
+        dias diferentes da semana. Em todos os modos —{" "}
+        <strong>Semana / Mês / Tri / Ano</strong> — o gráfico mostra os preços{" "}
+        <strong>dia a dia</strong> pela data real de coleta, com espaçamento
+        proporcional aos dias corridos e a <strong>Δ diária</strong> em centavos
+        abaixo da linha. Use <strong>Comparar</strong> para colocar outro
+        bairro, bandeira ou a média de Teresina lado a lado.
       </Intro>
       <div className="filters">
         <Select
@@ -251,8 +287,13 @@ export default function Radar() {
       <div className="columns radar">
         <div className="stack">
           <Panel
-            title="Preço médio por litro"
-            source={"ANP · Gasolina comum · " + scope + " · " + periods[i]}
+            title="Preço médio por litro (por dia)"
+            source={
+              "ANP · Gasolina comum · " +
+              scope +
+              " · " +
+              activeWindow.title
+            }
             metric="serie"
             rows={trendCsv}
           >
@@ -260,7 +301,7 @@ export default function Radar() {
               <div
                 className="seg-group"
                 role="group"
-                aria-label="Granularidade temporal"
+                aria-label="Janela temporal"
               >
                 {GRAN_LABELS.map(([id, title]) => (
                   <button
@@ -268,144 +309,106 @@ export default function Radar() {
                     type="button"
                     className="seg-btn"
                     aria-pressed={gran === id}
-                    onClick={() =>
-                      change({ visao: id === "semana" ? "" : id }, true)
-                    }
+                    onClick={() => {
+                      setSelectedDay("");
+                      change({ visao: id === "semana" ? "" : id }, true);
+                    }}
                   >
                     {title}
                   </button>
                 ))}
               </div>
 
-              {(gran === "semana" || gran === "mes") && (
-                <div className="compare-row">
-                  <button
-                    type="button"
-                    className="compare-pill"
-                    aria-pressed={compareOn}
-                    onClick={() =>
-                      change(
-                        { comparar: compareOn ? "" : "cidade" },
-                        true,
-                      )
+              <div className="compare-row">
+                <button
+                  type="button"
+                  className="compare-pill"
+                  aria-pressed={compareOn}
+                  onClick={() =>
+                    change({ comparar: compareOn ? "" : "cidade" }, true)
+                  }
+                >
+                  <i aria-hidden="true" />
+                  Comparar
+                </button>
+                {compareOn && (
+                  <select
+                    aria-label="Série de comparação"
+                    className="compare-select"
+                    value={compareRaw}
+                    onChange={(e) =>
+                      change({ comparar: e.target.value }, true)
                     }
                   >
-                    <i aria-hidden="true" />
-                    Comparar
-                  </button>
-                  {compareOn && (
-                    <select
-                      aria-label="Série de comparação"
-                      className="compare-select"
-                      value={compareRaw}
-                      onChange={(e) =>
-                        change({ comparar: e.target.value }, true)
-                      }
-                    >
-                      <option value="cidade">Média Teresina</option>
-                      <optgroup label="Bandeiras">
-                        {brands.map((b) => (
-                          <option key={`f:${b}`} value={`f:${b}`}>
-                            Bandeira {b}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="Bairros">
-                        {areas.map((a) => (
-                          <option key={`b:${a}`} value={`b:${a}`}>
-                            {a}
-                          </option>
-                        ))}
-                      </optgroup>
-                    </select>
-                  )}
-                </div>
-              )}
+                    <option value="cidade">Média Teresina</option>
+                    <optgroup label="Bandeiras">
+                      {brands.map((b) => (
+                        <option key={`f:${b}`} value={`f:${b}`}>
+                          Bandeira {b}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Bairros">
+                      {areas.map((a) => (
+                        <option key={`b:${a}`} value={`b:${a}`}>
+                          {a}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                )}
+              </div>
             </div>
 
-            {gran === "semana" && (
-              <>
-                <Trend
-                  weeks={series}
-                  index={i}
-                  select={select}
-                  primaryLabel={
-                    area || brand
-                      ? [area, brand].filter(Boolean).join(" · ")
-                      : "Média do recorte"
-                  }
-                  showBand={postos.length >= 2}
-                  comparison={
-                    compareSeries
-                      ? compareSeries.weeks.map((w) => avg(w.postos))
-                      : undefined
-                  }
-                  comparisonLabel={compareSeries?.label}
-                />
-                {lowCoverage && (
-                  <p className="compare-summary" style={{ marginTop: 8 }}>
-                    <span>
-                      <span className="sample-badge">
-                        Amostra reduzida (n={weeks[i].postos.length})
-                      </span>{" "}
-                      A semana de {short(weeks[i].inicio)} teve menos postos
-                      coletados.{" "}
-                      {pairedMeanDiff !== null && simpleWeekDiff !== null && (
-                        <>
-                          Média simples:{" "}
-                          <strong>
-                            {simpleWeekDiff >= 0 ? "+" : ""}
-                            {num(simpleWeekDiff, 1)}¢
-                          </strong>{" "}
-                          · nos {diff.length} CNPJs em comum:{" "}
-                          <strong>
-                            {pairedMeanDiff >= 0 ? "+" : ""}
-                            {num(pairedMeanDiff, 1)}¢
-                          </strong>
-                          .
-                        </>
-                      )}
-                    </span>
-                  </p>
-                )}
-              </>
+            <WindowSummary win={activeWindow} />
+
+            <Trend
+              points={activePoints}
+              index={dayIdx}
+              select={handleSelectDay}
+              primaryLabel={
+                area || brand
+                  ? [area, brand].filter(Boolean).join(" · ")
+                  : "Média diária"
+              }
+              showBand={activeWindow.days.some((d) => d.n >= 2)}
+              showDelta
+              comparison={activeCompValues}
+              comparisonLabel={compareSeries?.label}
+            />
+
+            {lowCoverage && (
+              <p className="compare-summary" style={{ marginTop: 8 }}>
+                <span>
+                  <span className="sample-badge">
+                    Amostra reduzida (n={weeks[i].postos.length})
+                  </span>{" "}
+                  A semana de {short(weeks[i].inicio)} teve menos postos
+                  coletados.{" "}
+                  {pairedMeanDiff !== null && simpleWeekDiff !== null && (
+                    <>
+                      Média simples:{" "}
+                      <strong>
+                        {simpleWeekDiff >= 0 ? "+" : ""}
+                        {num(simpleWeekDiff, 1)}¢
+                      </strong>{" "}
+                      · nos {diff.length} CNPJs em comum:{" "}
+                      <strong>
+                        {pairedMeanDiff >= 0 ? "+" : ""}
+                        {num(pairedMeanDiff, 1)}¢
+                      </strong>
+                      .
+                    </>
+                  )}
+                </span>
+              </p>
             )}
 
-            {gran === "mes" && (
-              <Trend
-                points={bucketsToPoints(monthBuckets)}
-                index={monthIdx}
-                select={(idx) => setSelectedMonth(monthBuckets[idx]?.id ?? "")}
-                primaryLabel="Média/CNPJ no mês"
-                showBand
-                comparison={
-                  compMonthBuckets
-                    ? monthBuckets.map(
-                        (b) =>
-                          compMonthBuckets.find((cb) => cb.id === b.id)?.mean ??
-                          null,
-                      )
-                    : undefined
-                }
-                comparisonLabel={compareSeries?.label}
-              />
-            )}
-
-            {gran === "tri" && (
-              <PeriodBars
-                buckets={triBuckets}
-                selectedId={selectedTri}
-                onSelect={setSelectedTri}
-              />
-            )}
-
-            {gran === "ano" && <AnnualSummary bucket={anoBuckets[0]} />}
-
-            {compareSeries && activeDelta !== null && (gran === "semana" || gran === "mes") && (
+            {compareSeries && activeDelta !== null && activeDay && (
               <div className="compare-summary">
                 <span>
-                  Diferença para <strong>{compareSeries.label}</strong>{" "}
-                  ({gran === "semana" ? short(weeks[i].inicio) : monthBuckets[monthIdx]?.label}):
+                  Diferença para <strong>{compareSeries.label}</strong> em{" "}
+                  {short(activeDay.date)}:
                 </span>
                 <strong
                   style={{
@@ -426,26 +429,41 @@ export default function Radar() {
 
             <div className="figures" style={{ marginTop: 18, marginBottom: 6 }}>
               <div>
-                <strong>{mean === null ? "—" : money(mean)}</strong>
-                <small>Média da semana</small>
+                <strong>
+                  {activeWindow.periodMean === null
+                    ? "—"
+                    : money(activeWindow.periodMean)}
+                </strong>
+                <small>
+                  {gran === "semana" ? "Média da semana" : "Média no período"}
+                </small>
               </div>
               <div>
                 <strong style={{ color: "var(--chart-emerald-ink)" }}>
-                  {postos.length ? money(postos[0].preco) : "—"}
+                  {activeWindow.periodMin === null
+                    ? "—"
+                    : money(activeWindow.periodMin)}
                 </strong>
                 <small>Menor preço</small>
               </div>
               <div>
                 <strong>
-                  {postos.length ? money(postos[postos.length - 1].preco) : "—"}
+                  {activeWindow.periodMax === null
+                    ? "—"
+                    : money(activeWindow.periodMax)}
                 </strong>
                 <small>Maior preço</small>
               </div>
             </div>
             <small>
-              {gran === "semana"
-                ? `Selecione um ponto para consultar a semana.${cityMean !== null && (area || brand) && !compareOn ? ` Média geral de Teresina na semana: ${money(cityMean)}.` : ""}`
-                : "Mês e trimestre usam média por CNPJ único para evitar peso extra em postos coletados toda semana."}
+              Cada ponto representa a data real de coleta da ANP (espaço
+              horizontal proporcional aos dias corridos). A Δ diária compara a
+              média do dia com o dia anterior coletado — como dias distintos da
+              mesma semana trazem postos diferentes, pontos com n &lt; 5 aparecem
+              tracejados.
+              {cityMean !== null && (area || brand) && !compareOn
+                ? ` Média geral de Teresina na semana: ${money(cityMean)}.`
+                : ""}
             </small>
           </Panel>
 
@@ -710,13 +728,14 @@ export default function Radar() {
             rows={history.flatMap((w) => w.postos)}
           >
             <p>
-              Coleta em {date(place.coleta)}. Histórico deste CNPJ comparado à
-              média geral de Teresina na amostra da ANP.
+              Coleta em {date(place.coleta)}. Histórico deste CNPJ por data real
+              de coleta, comparado à média geral de Teresina na amostra da ANP.
             </p>
             <Trend
               weeks={history}
               index={i}
               select={select}
+              showDelta
               primaryLabel={label(place.nome)}
               comparison={weeks.map((w) => avg(w.postos))}
               comparisonLabel="Média Teresina"

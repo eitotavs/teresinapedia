@@ -229,6 +229,7 @@ export function Panel({
         </button>
         <div className="flex gap-4">
           <button
+            className="tools-primary"
             onClick={async () => {
               message("Gerando…");
               try {
