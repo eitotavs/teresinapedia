@@ -57,6 +57,7 @@ const GRAN_LABELS: [Granularity, string][] = [
 export default function Radar() {
   const { query, change } = useQuery();
   const [expanded, show] = useState(false);
+  const [allWeeksOpen, setAllWeeksOpen] = useState(false);
   const [dumbbellMode, setDumbbellMode] = useState<"bandeira" | "bairro">(
     "bandeira",
   );
@@ -141,8 +142,8 @@ export default function Radar() {
   );
 
   const activePoints = useMemo(
-    () => daysToPoints(activeWindow.days),
-    [activeWindow.days],
+    () => daysToPoints(activeWindow.days, gran === "ano"),
+    [activeWindow.days, gran],
   );
 
   const activeCompValues = useMemo(
@@ -610,15 +611,16 @@ export default function Radar() {
               <span>Queda</span>
               <span>Igual</span>
             </div>
-            {comparisons.map((m, n) => {
+            {(allWeeksOpen ? [...comparisons].reverse() : comparisons.slice(-12).reverse()).map((m) => {
+              const weekIdx = weeks.findIndex((w) => w.inicio === m.inicio);
               return (
                 <button
                   className="movement"
                   key={m.inicio}
-                  onClick={() => select(n + 1)}
-                  aria-pressed={i === n + 1}
+                  onClick={() => select(weekIdx)}
+                  aria-pressed={i === weekIdx}
                 >
-                  <span>{short(m.inicio)}</span>
+                  <span>{short(m.inicio)}/{m.inicio.slice(2, 4)}</span>
                   <span>{m.comuns}</span>
                   <span>{m.alta ?? "—"}</span>
                   <span>{m.queda ?? "—"}</span>
@@ -626,6 +628,17 @@ export default function Radar() {
                 </button>
               );
             })}
+            {comparisons.length > 12 && (
+              <button
+                className="more"
+                data-skip
+                onClick={() => setAllWeeksOpen((v) => !v)}
+              >
+                {allWeeksOpen
+                  ? "Mostrar só as últimas 12 semanas"
+                  : `Ver todas as ${comparisons.length} semanas`}
+              </button>
+            )}
           </Panel>
         </div>
         <div className="stack">

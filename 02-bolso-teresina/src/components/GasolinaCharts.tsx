@@ -280,7 +280,9 @@ export function sliceDailyWindow(
   };
 }
 
-export function daysToPoints(days: DayPoint[]): TrendPoint[] {
+const MONTH_ABBR = "Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez".split(" ");
+
+export function daysToPoints(days: DayPoint[], showYear = false): TrendPoint[] {
   return days.map((d) => {
     const deltaPart =
       d.deltaCents !== null && d.prevDate !== null
@@ -290,10 +292,13 @@ export function daysToPoints(days: DayPoint[]): TrendPoint[] {
       d.pairedDiffCents !== null
         ? ` · ${d.pairedCount} em comum: ${d.pairedDiffCents >= 0 ? "+" : ""}${num(d.pairedDiffCents, 1)}¢`
         : "";
+    const mm = Number(d.date.slice(5, 7)) - 1;
+    const yy = d.date.slice(2, 4);
+    const shortYear = `${short(d.date)}/${yy}`;
     return {
       id: d.id,
-      label: short(d.date),
-      axisLabel: short(d.date),
+      label: showYear ? shortYear : short(d.date),
+      axisLabel: showYear ? `${MONTH_ABBR[mm]}/${yy}` : short(d.date),
       mean: d.mean,
       min: d.min,
       max: d.max,

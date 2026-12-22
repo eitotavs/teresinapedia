@@ -2114,6 +2114,53 @@ button.bill-line:hover,
   box-shadow: 0 0 0 5px var(--chart-primary-soft);
 }
 
+.plot-area-wrap.compact .plot-dot {
+  width: 6px;
+  height: 6px;
+  border-width: 1.5px;
+}
+
+.plot-area-wrap.compact .plot-point-btn {
+  width: 14px;
+  min-width: 10px;
+}
+
+.plot-area-wrap.dense .plot-dot {
+  width: 0;
+  height: 0;
+  border-width: 0;
+  opacity: 0;
+}
+
+.plot-area-wrap.dense .plot-dot-comp {
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.plot-area-wrap.dense .plot-point-btn {
+  width: 8px;
+  min-width: 4px;
+}
+
+.plot-area-wrap.dense .plot-point-btn:is(:hover, :focus-visible, [aria-pressed="true"]) .plot-dot {
+  width: 11px;
+  height: 11px;
+  border-width: 2px;
+  opacity: 1;
+}
+
+.delta-strip.compact .delta-bar-btn,
+.delta-strip.dense .delta-bar-btn {
+  width: 10px;
+  min-width: 4px;
+}
+
+.delta-strip.dense .delta-bar.low {
+  outline: none;
+  opacity: 0.45;
+}
+
 .plot-xlabel {
   position: absolute;
   top: calc(100% + 8px);

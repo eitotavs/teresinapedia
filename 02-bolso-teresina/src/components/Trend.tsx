@@ -152,6 +152,7 @@ export function Trend({
   const span = Math.max(0.05, max - min);
 
   const count = points.length;
+  const densityClass = count > 45 ? " dense" : count > 16 ? " compact" : "";
   const hasDayOffsets =
     count > 1 && points.every((p) => typeof p.dayOffset === "number");
   const minDay = hasDayOffsets
@@ -214,7 +215,8 @@ export function Trend({
     : 5;
 
   // Largura da barra de delta respeitando a densidade de dias
-  const barWidthPx = count <= 6 ? 16 : count <= 14 ? 10 : count <= 24 ? 7 : 5;
+  const barWidthPx =
+    count <= 6 ? 16 : count <= 14 ? 10 : count <= 24 ? 7 : count <= 45 ? 4 : 2;
 
   return (
     <div>
@@ -282,7 +284,7 @@ export function Trend({
       </div>
 
       <div
-        className={`plot plot-area-wrap${hasDeltaBars ? " has-delta" : ""}`}
+        className={`plot plot-area-wrap${hasDeltaBars ? " has-delta" : ""}${densityClass}`}
       >
         {[0, 1, 2, 3, 4].map((tick) => (
           <div className="gridline" key={tick} style={{ top: tick * 25 + "%" }}>
@@ -393,7 +395,7 @@ export function Trend({
             <span>Δ por dia coletado (¢/L vs. dia anterior)</span>
           </div>
           <div
-            className="delta-strip"
+            className={`delta-strip${densityClass}`}
             role="group"
             aria-label="Variação diária em centavos por litro"
           >

@@ -1,4 +1,4 @@
-"""Recorte fixo e auditável. Por padrão consulta novamente as fontes."""
+"""Recorte auditável (ANP 2025–2026 + ANAC + INPE/ANEEL). Por padrão consulta as fontes."""
 import argparse
 import csv
 import hashlib
@@ -7,7 +7,9 @@ import json
 import re
 import shutil
 import subprocess
-from datetime import date, timedelta
+import zipfile
+from collections import defaultdict
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import openpyxl
@@ -23,6 +25,12 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public/data"
 CACHE = ROOT / "pipelines/.cache"
 ANP = "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/"
+ANP_SHPC = "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/shpc/dsas/ca/"
+ANP_ZIPS = [
+    ANP_SHPC + "ca-2025-01.zip",
+    ANP_SHPC + "ca-2025-02.zip",
+    ANP_SHPC + "ca-2026-01.zip",
+]
 COMPONENT = {
     "NumCPFCNPJ": "06840748000189", "DscComponenteTarifario": "TUSD_FioB",
     "DscSubGrupoTarifario": "B1", "DscModalidadeTarifaria": "Convencional",
@@ -41,12 +49,80 @@ ANEEL = ("https://dadosabertos.aneel.gov.br/dataset/5a583f3e-1646-4f67-bf0f-69db
 
 
 def weeks():
-    for i in range(12):
-        start = date(2026, 9, 27) + timedelta(weeks=i)
-        end = start + timedelta(days=6)
-        fmt, sep = ("%Y-%m-%d", "_") if i < 2 else ("%Y_%m_%d", "-")
-        filename = f"revendas_lpc_{start:{fmt}}{sep}{end:{fmt}}.xlsx"
-        yield start, end, ANP + "arquivos-lpc/2026/" + filename
+    """Semanas do 2º semestre de 2026 (cobertura semanal .xlsx após ca-2026-01.zip)."""
+    start_first = date(2026, 6, 28)
+    last_start = date(2026, 12, 13)
+    cur = start_first
+    while cur <= last_start:
+        end = cur + timedelta(days=6)
+        if cur <= date(2026, 10, 4):
+            filename = f"revendas_lpc_{cur:%Y-%m-%d}_{end:%Y-%m-%d}.xlsx"
+        else:
+            filename = f"revendas_lpc_{cur:%Y_%m_%d}-{end:%Y_%m_%d}.xlsx"
+        yield cur, end, ANP + "arquivos-lpc/2026/" + filename
+        cur += timedelta(days=7)
+
+
+def sunday_of(d: date) -> date:
+    """Retorna o domingo que inicia a semana ANP (domingo a sábado) da data d."""
+    # weekday(): Mon=0..Sat=5, Sun=6 -> offset até domingo anterior
+    offset = (d.weekday() + 1) % 7
+    return d - timedelta(days=offset)
+
+
+def gas_semiannual_zip(path: Path) -> list[dict]:
+    """Lê ZIP semestral da Série Histórica ANP e agrupa Teresina / Gasolina por semana."""
+    by_week = defaultdict(dict)
+    with zipfile.ZipFile(path) as zf:
+        csv_name = next(n for n in zf.namelist() if n.lower().endswith(".csv"))
+        with zf.open(csv_name) as f:
+            raw = f.read().decode("utf-8-sig", errors="replace")
+    reader = csv.DictReader(io.StringIO(raw), delimiter=";")
+    for row in reader:
+        if (
+            row.get("Municipio", "").strip().upper() != "TERESINA"
+            or row.get("Estado - Sigla", "").strip().upper() != "PI"
+            or row.get("Produto", "").strip().upper() != "GASOLINA"
+        ):
+            continue
+        if row.get("Unidade de Medida", "").strip() != "R$ / litro":
+            continue
+        cnpj = re.sub(r"\D", "", row.get("CNPJ da Revenda", "")).zfill(14)
+        if not re.fullmatch(r"\d{14}", cnpj):
+            continue
+        day = datetime.strptime(row["Data da Coleta"].strip(), "%d/%m/%Y").date()
+        preco = float(row["Valor de Venda"].strip().replace(",", "."))
+        if preco <= 0:
+            continue
+        week_start = sunday_of(day)
+        endereco_parts = [
+            row.get("Nome da Rua", "").strip(),
+            row.get("Numero Rua", "").strip(),
+            row.get("Complemento", "").strip(),
+        ]
+        bairro = row.get("Bairro", "").strip() or None
+        bandeira = row.get("Bandeira", "").strip() or None
+        nome = row.get("Revenda", "").strip()
+        # Se houver duplicata do mesmo CNPJ na mesma semana, mantém a coleta mais recente
+        prev = by_week[week_start].get(cnpj)
+        if prev is None or str(day) >= prev["coleta"]:
+            by_week[week_start][cnpj] = dict(
+                cnpj=cnpj,
+                nome=nome,
+                bairro=bairro,
+                endereco=", ".join(p for p in endereco_parts if p),
+                bandeira=bandeira,
+                preco=preco,
+                coleta=str(day),
+            )
+    return [
+        dict(
+            inicio=str(ws),
+            fim=str(ws + timedelta(days=6)),
+            postos=sorted(stations.values(), key=lambda x: (x["preco"], x["nome"])),
+        )
+        for ws, stations in sorted(by_week.items())
+    ]
 
 
 def gas(path, start, end):
@@ -100,7 +176,7 @@ def solar(atlas, rates, component):
                 te=float(rate["VlrTE"].replace(",", ".")), tusd=float(rate["VlrTUSD"].replace(",", ".")))
 
 
-def sync(offline):
+def sync(offline, use_cache_if_present=False):
     CACHE.mkdir(exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     sources = {}
@@ -108,14 +184,23 @@ def sync(offline):
     def file(url):
         path = CACHE / ("fio-b.json" if url == FIO else url.split("/")[-1])
         print(path.name, flush=True)
-        if not offline:
-            response = requests.get(url, timeout=120)
+        if not offline and not (use_cache_if_present and path.exists()):
+            response = requests.get(url, timeout=180)
             response.raise_for_status()
             path.write_bytes(response.content)
         sources[url] = hashlib.sha256(path.read_bytes()).hexdigest()
         return path
 
-    series = [gas(file(url), a, b) for a, b, url in weeks()]
+    # Série histórica semestral (2025 + 1º sem. 2026) mesclada com semanas .xlsx (2º sem. 2026)
+    by_week = {}
+    for zurl in ANP_ZIPS:
+        for w in gas_semiannual_zip(file(zurl)):
+            by_week[w["inicio"]] = w
+    for a, b, url in weeks():
+        w = gas(file(url), a, b)
+        by_week[w["inicio"]] = w
+
+    series = [by_week[k] for k in sorted(by_week.keys())]
     if not any(w["postos"] for w in series):
         raise ValueError("ANP sem registros")
     movements, flight_info = flights(file)
@@ -125,7 +210,7 @@ def sync(offline):
         gasolina=dict(origem=ANP+"levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas/",
                       periodo=[series[0]["inicio"], series[-1]["fim"]],
                       cobertura={w["inicio"]: len(w["postos"]) for w in series},
-                      metodo="ANP LPC. Gasolina comum em Teresina-PI, R$/litro por CNPJ e semana. Média simples. Reajustes entre semanas consecutivas nos mesmos CNPJs.",
+                      metodo="ANP Série Histórica (2025–jun/2026) + LPC semanal (jun–dez/2026). Gasolina comum em Teresina-PI, R$/litro por CNPJ e semana. Média simples. Reajustes entre semanas consecutivas nos mesmos CNPJs.",
                       limites="Amostra variável. Bairro cadastral. Datas de observação distintas, sem inferência sobre conduta ou preço atual."),
         voos=flight_info,
         solar=dict(origem=[INPE, ANEEL, FIO, LAW, REN],
@@ -142,4 +227,6 @@ def sync(offline):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--offline", action="store_true", help="Reutiliza os arquivos em pipelines/.cache")
-    sync(parser.parse_args().offline)
+    parser.add_argument("--fill-cache", action="store_true", help="Baixa apenas arquivos ausentes em pipelines/.cache")
+    args = parser.parse_args()
+    sync(args.offline, args.fill_cache)

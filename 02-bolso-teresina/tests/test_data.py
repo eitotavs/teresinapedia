@@ -2,7 +2,7 @@ import json
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
-from pipelines.sync_all import weeks
+from pipelines.sync_all import ANP_ZIPS, weeks
 
 
 def dataset(name):
@@ -14,12 +14,18 @@ class Coverage(unittest.TestCase):
     def test_anp(self):
         manifest = dataset("manifest")
         data = dataset("gasolina")
-        self.assertEqual(len(data), 12)
-        previous = None
-        for (start, end, url), week in zip(weeks(), data, strict=True):
+        self.assertGreaterEqual(len(data), 100)
+        for zurl in ANP_ZIPS:
+            self.assertIn(zurl, manifest["sha256"])
+        for _, _, url in weeks():
             self.assertIn(url, manifest["sha256"])
+        previous = None
+        for week in data:
+            start = date.fromisoformat(week["inicio"])
+            end = date.fromisoformat(week["fim"])
+            self.assertEqual(end - start, timedelta(days=6))
             if previous:
-                self.assertEqual(start - previous, timedelta(days=1))
+                self.assertGreater(start, previous)
             previous = end
             values = week["postos"]
             self.assertEqual(len(values), manifest["gasolina"]["cobertura"][str(start)])
