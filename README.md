@@ -62,7 +62,8 @@ A **Rede Teresinapédia** transforma esses registros oficiais em **Especiais edi
 | **04** | **Meio Ambiente, Calor & 40 Anos de Cidade** | `04-calor-queimadas-40anos/` | `ambiente.teresinapedia.online` | Landsat 9, INPE BDQueimadas, MapBiomas (1985–atual) | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
 | **05** | **Desertos de Serviços & Economia Local** | `05-desertos-servicos-cnpj/` | `servicos.teresinapedia.online` | Receita Federal (CNPJ Teresina) + População IBGE | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
 | **06** | **Política, Contas Públicas & Consumidor** | `06-politica-obras-consumidor/` | `politica.teresinapedia.online` | Câmara Municipal (SAPL), TSE, DOM, TCE-PI, Consumidor.gov | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
-| **00** | **Portal Central + Copiloto Global** | `00-portal-central/` | `teresinapedia.online` | Agregação de todos os 6 Especiais | ![Fase final](https://img.shields.io/badge/Fase%20final-18181B?style=flat-square) |
+| **07** | **Termômetro da Inflação & Custo de Vida** | [`07-inflacao-e-precos/`](./07-inflacao-e-precos) | `inflacao.teresinapedia.online` | IBGE SIDRA, BCB SGS, DIEESE, SINAPI-PI, ANP | ![No ar](https://img.shields.io/badge/No%20ar-10B981?style=flat-square) |
+| **00** | **Portal Central + Copiloto Global** | `00-portal-central/` | `teresinapedia.online` | Agregação de todos os 7 Especiais | ![Fase final](https://img.shields.io/badge/Fase%20final-18181B?style=flat-square) |
 
 ---
 

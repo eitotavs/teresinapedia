@@ -1,5 +1,5 @@
 export interface Especial {
-  codigo: "01" | "02" | "03" | "04" | "05" | "06";
+  codigo: "01" | "02" | "03" | "04" | "05" | "06" | "07";
   slug: string;
   titulo: string;
   perguntaCentral: string;
@@ -82,6 +82,18 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
     modulos: ["Câmara Municipal", "Obras e contas públicas", "Reclamações de consumidores"],
     status: "planejado",
     href: process.env.NEXT_PUBLIC_ESPECIAL_06_URL,
+  },
+  {
+    codigo: "07",
+    slug: "inflacao-e-precos",
+    titulo: "Inflação e custo de vida / Termômetro da Inflação",
+    perguntaCentral: "Como o IPCA oficial evolui e o que os preços locais mostram em Teresina?",
+    descricao:
+      "Explore os 457 itens do IPCA Brasil (IBGE), compare com Fortaleza, São Luís e Recife e acompanhe Cesta Básica DIEESE, SINAPI-PI e combustíveis ANP em Teresina.",
+    fontesOficiais: ["IBGE SIDRA", "Banco Central (SGS)", "DIEESE", "SINAPI-PI", "ANP"],
+    modulos: ["Explorer IPCA Brasil", "Série histórica", "Teresina na prática", "Índices macro BCB"],
+    status: "no-ar",
+    href: process.env.NEXT_PUBLIC_ESPECIAL_07_URL || "https://teresinapedia-inflacao.vercel.app",
   },
 ];
 

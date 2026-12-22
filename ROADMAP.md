@@ -64,6 +64,16 @@
 
 ---
 
+### `07-inflacao-e-precos/` — Especial #7: Termômetro da Inflação & Custo de Vida *(no ar)*
+- **URL:** https://teresinapedia-inflacao.vercel.app *(subdomínio previsto: `inflacao.teresinapedia.online`)*
+- [x] **7.0** Projeto independente extraído do Especial #2 com Next.js, temas claro/escuro, filtros por URL, exportação PNG 2×/CSV, testes e [manifesto próprio](./07-inflacao-e-precos/public/data/manifest.json).
+- [x] **7.1** **Explorer IPCA Brasil (IBGE SIDRA `7060`)** — 457 nós (Índice Geral → 9 grupos → subgrupos → itens → subitens), busca sem acento, ranking de altas/quedas e ficha anual sob demanda (`2020+`).
+- [x] **7.2** **Série histórica & BCB SGS** — Brasil vs. RM Fortaleza, RM Recife e município de São Luís (`2012+`), série longa mensal (`1979+`: IPCA × INPC × IGP-M) e painel BCB (`433`, `188`, `189`, `4449`).
+- [x] **7.3** **Teresina na prática** — Cesta Básica DIEESE (`ago/2025+`), SINAPI-PI (`2020+`), status transparente da CEPRO-PI e combustíveis locais ANP (etanol, diesel S10/S500 e GLP com alerta de amostra reduzida).
+- [ ] **7.4** Atualização **POF 2024–2025** (a partir da divulgação oficial de **jan/2027** em **fev/2027**: 353 subitens e 17 áreas com Cuiabá/MT).
+
+---
+
 ### `00-portal-central/` — Hub Central da Rede Teresinapédia *(Construído no final)*
 - **Domínio principal:** `teresinapedia.online`
 - [ ] **0.1** **Capa Editorial Central** com vitrine de todos os Especiais publicados, telemetria agregada ao vivo e redirecionamento direto (ou *Next.js Rewrites*) para cada projeto-módulo

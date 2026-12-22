@@ -1,0 +1,96 @@
+"use client";
+import Link from "next/link";
+import {
+  BarChart3,
+  LineChart,
+  MapPin,
+  Moon,
+  Search,
+  Sun,
+} from "lucide-react";
+import { TeresinaEmblem } from "./ui/TeresinaEmblem";
+import { useTheme } from "./theme/ThemeProvider";
+
+const CENTRAL_URL = "https://www.teresinapedia.online";
+const BOLSO_URL = "https://teresinapedia-bolso.vercel.app";
+
+const sections = [
+  ["#explorer", "Explorer", Search],
+  ["#serie", "Série histórica", LineChart],
+  ["#teresina", "Teresina na prática", MapPin],
+  ["#macro", "Resumo & BCB", BarChart3],
+] as const;
+
+export function Header() {
+  const { theme, toggleTheme } = useTheme();
+  const Icon = theme === "dark" ? Sun : Moon;
+  const label = theme === "dark" ? "Claro" : "Escuro";
+  const next = theme === "dark" ? "claro" : "escuro";
+
+  return (
+    <>
+      <header className="site-header">
+        <div className="wrap mast">
+          <a
+            href={CENTRAL_URL}
+            className="brand"
+            aria-label="Central da Rede Teresinapédia"
+          >
+            <TeresinaEmblem className="size-8 shrink-0" />
+            <span>Rede Teresinapédia</span>
+          </a>
+
+          <nav className="network-nav" aria-label="Navegação da rede">
+            <a href={CENTRAL_URL}>Central</a>
+            <a href={`${CENTRAL_URL}/#projetos`}>Projetos</a>
+            <a href={`${CENTRAL_URL}/01`}>Bairros e clima</a>
+            <a href={BOLSO_URL}>Quanto custa?</a>
+          </nav>
+
+          <button
+            type="button"
+            className="mode"
+            onClick={toggleTheme}
+            aria-label={`Mudar para tema ${next}`}
+            title={`Tema ${next}`}
+          >
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        </div>
+
+        <div className="project-bar">
+          <nav
+            className="wrap project-nav"
+            aria-label="Seções do Termômetro da Inflação"
+          >
+            <Link href="/" className="project-label">
+              Termômetro da Inflação
+            </Link>
+            <span className="project-sep" aria-hidden="true" />
+            {sections.map(([href, title, Symbol]) => (
+              <a href={href} key={href} className="project-tab">
+                <Symbol aria-hidden="true" />
+                <span>{title}</span>
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <div className="mobile-nav-wrap">
+        <nav
+          className="mobile-project-nav"
+          aria-label="Seções do Termômetro da Inflação"
+        >
+          {sections.map(([href, title, Symbol]) => (
+            <a href={href} key={href} className="mobile-tab">
+              <Symbol aria-hidden="true" />
+              <span>{title}</span>
+            </a>
+          ))}
+        </nav>
+      </div>
+    </>
+  );
+}

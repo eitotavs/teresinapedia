@@ -5,7 +5,7 @@ import {
   BookOpen,
   Database,
   Download,
-  Map, CloudSun, Sparkles, Wallet, Bus, Trees, Store, Landmark,
+  Map, CloudSun, Sparkles, Wallet, Bus, Trees, Store, Landmark, TrendingUp,
 } from "lucide-react";
 import manifest from "../../public/data/manifest.json";
 import { AtlasCoverMap } from "@/components/home/AtlasCoverMap";
@@ -20,7 +20,7 @@ import { PROJECT_01_NAV } from "@/lib/catalog";
 import { ESPECIAIS, especialHref, type Especial } from "@/lib/especiais";
 import { formatDateBR, formatDecimal, formatInt } from "@/lib/format";
 
-const editionIcons = { "01": Map, "02": Wallet, "03": Bus, "04": Trees, "05": Store, "06": Landmark };
+const editionIcons = { "01": Map, "02": Wallet, "03": Bus, "04": Trees, "05": Store, "06": Landmark, "07": TrendingUp };
 const moduleIcons = { bairros: Map, clima: CloudSun, perguntar: Sparkles };
 
 const STATUS_LABELS: Record<Especial["status"], string> = {

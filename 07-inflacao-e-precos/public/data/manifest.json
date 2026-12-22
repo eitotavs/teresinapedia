@@ -1,0 +1,287 @@
+{
+  "atualizado": "2026-12-22",
+  "sha256": {
+    "https://api.bcb.gov.br/dados/serie/bcdata.sgs.188/dados?formato=json": "681640c1cb84db90acff3a000a9d8eafe207d324319f9595386ed926c7289a9e",
+    "https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados?formato=json": "946787f79124555bf0c5fdb9fda4ebea0afe1ae8196ba9c3e9c51f9f3a1ef44b",
+    "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json": "00cec41933d7898ea895c7bbe6243013c246b7b5d21c412307ea6e3a498aece2",
+    "https://api.bcb.gov.br/dados/serie/bcdata.sgs.4449/dados?formato=json": "c31b993307ae069f5ca0010d3578ff2805cadf53cd4d7011a115f087b2162680",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/1419/metadados": "86b0496760e8ed2641480d08bba504208cffc544e72e33b907ac52da31aea325",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201201%7C201202%7C201203%7C201204%7C201205%7C201206%7C201207%7C201208%7C201209%7C201210%7C201211%7C201212/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "703b3ec6ba06d7ff8dacd20aebec036db378451c60fb53c974d568856fd891e2",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201301%7C201302%7C201303%7C201304%7C201305%7C201306%7C201307%7C201308%7C201309%7C201310%7C201311%7C201312/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "6da953212e75d853a89f9284594a8e52ff2bf847684aab3d65e578846ade1c67",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201401%7C201402%7C201403%7C201404%7C201405%7C201406%7C201407%7C201408%7C201409%7C201410%7C201411%7C201412/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "57e763eaccafa576f402c7f1351a717b104482e534221ef7f2467d4ed40e2cd8",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201501%7C201502%7C201503%7C201504%7C201505%7C201506%7C201507%7C201508%7C201509%7C201510%7C201511%7C201512/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "e416c1cc01acd346651e175060b55e9bf098d35c2bba622f0c8885642240fa56",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201601%7C201602%7C201603%7C201604%7C201605%7C201606%7C201607%7C201608%7C201609%7C201610%7C201611%7C201612/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "e0641c650315dfbddf811dee6d6d86d8b0e6f58c21c1af4c007100b4fe637731",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201701%7C201702%7C201703%7C201704%7C201705%7C201706%7C201707%7C201708%7C201709%7C201710%7C201711%7C201712/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "de10847117e8262e600cf50450f93eae07515cb2478c5d857a3265cb99af49b6",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201801%7C201802%7C201803%7C201804%7C201805%7C201806%7C201807%7C201808%7C201809%7C201810%7C201811%7C201812/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "cf326ecd0627b7b3debf8f73ee6034ca3969c91ba945d27b5dd23c474501d2f2",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201901%7C201902%7C201903%7C201904%7C201905%7C201906%7C201907%7C201908%7C201909%7C201910%7C201911%7C201912/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "75179a0f8a78fb71b2026cc61ec883f3f98ebbf24924e9efc71cf0f3da65e58e",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/1737/metadados": "2c265c45ebe74cac6ecd2b675d119c90f267e4239b0ae25777e518af568f000b",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/all/variaveis/63?localidades=N1%5B1%5D": "ade970f2443df5c5ffb8b3047eb6a7486d16db20c3ac654ec4522f7b79597174",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/2296/periodos/all/variaveis/48|1196?localidades=N3[22]": "f98b429f9d69a3b147759370122201a107bd0e9055ad7d1e52f051626e259086",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/6586/periodos/all/variaveis/9327|9333?localidades=N3[22]": "aedeb62d63eafdf762adebbbb0b743f29bc6f0d75a70f2ffbc6a77264d2a8915",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/7060/metadados": "a432942a50965bb51ffddfc03af8779b4f353479efc9c4b8f074920d3574ea18",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202001%7C202002%7C202003%7C202004%7C202005%7C202006%7C202007%7C202008%7C202009%7C202010%7C202011%7C202012/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "a6226c66469a9fe8a8ee39b0e138c54b176c68a35e89dfe6949d16dc8268448d",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202101%7C202102%7C202103%7C202104%7C202105%7C202106%7C202107%7C202108%7C202109%7C202110%7C202111%7C202112/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "c9c63295777c0a4a5f8f56ad09e90481581a5567bfe295b800d70a605d4891d0",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202201%7C202202%7C202203%7C202204%7C202205%7C202206%7C202207%7C202208%7C202209%7C202210%7C202211%7C202212/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "eeeed0701070dd0a4595a114f22bf126305d69e1b1a843d0708dd0ce44fe9138",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202301%7C202302%7C202303%7C202304%7C202305%7C202306%7C202307%7C202308%7C202309%7C202310%7C202311%7C202312/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "8407dfca9da4bc832eb23b5f4c7501b281aedb13c8f054cd029dfd27fc13b8db",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202401%7C202402%7C202403%7C202404%7C202405%7C202406%7C202407%7C202408%7C202409%7C202410%7C202411%7C202412/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "72f69b449b861aa37654644b43e6d3fb73aca53f75aea1f8389a230449d32866",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202501%7C202502%7C202503%7C202504%7C202505%7C202506%7C202507%7C202508%7C202509%7C202510%7C202511%7C202512/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "bd0b84384cf2e89889cab836142a097463834a5c2c679fd5d56c816652bce832",
+    "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202601%7C202602%7C202603%7C202604%7C202605%7C202606%7C202607%7C202608%7C202609%7C202610%7C202611/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "c5a2edfd907e0134586ecf41e7e229fb651d9f3bada531a97585b4108ec8297f",
+    "https://www.dieese.org.br/analisecestabasica/2025/202508cestabasica/search.json": "30038a5aa10f33bc2bb24f6beed18f16ae6a1827f7e830385a190eac19245465",
+    "https://www.dieese.org.br/analisecestabasica/2025/202509cestabasica/search.json": "3dae669980879f929582822778566904ef2b6382671f2f5ffe075f477d90c9dc",
+    "https://www.dieese.org.br/analisecestabasica/2025/202510cestabasica/search.json": "a454f269790582df8835d3be5604a7679b604427de39b43b31cacdf071033d1e",
+    "https://www.dieese.org.br/analisecestabasica/2025/202511cestabasica/search.json": "994120ab5a5212313cf45c83ea22bad2d4cab198f64ec765731e042df0c33f3b",
+    "https://www.dieese.org.br/analisecestabasica/2025/202512cestabasica/search.json": "f4b8e7c27347302e51159700ee6f68d4b960eea5926caf78ef84dd39aa1fbb09",
+    "https://www.dieese.org.br/analisecestabasica/2026/202601cestabasica/search.json": "b33a8d4065c8fa43be409a44c5c4571b9e015d6f8e21d3d356632e0fc55d8ad6",
+    "https://www.dieese.org.br/analisecestabasica/2026/202602cestabasica/search.json": "066b017f63ac668b59ea1a6c63addf98d136c65491ff8e11b469019bf1930bf4",
+    "https://www.dieese.org.br/analisecestabasica/2026/202603cestabasica/search.json": "b4a331f393335282cef576f74c0032d0021972a070af43d16c6f8d12dbe7fde2",
+    "https://www.dieese.org.br/analisecestabasica/2026/202604cestabasica/search.json": "3c2bc62f2cb586adcfd3c6005bc40d45756507e4678ffe8bad8df60199993e09",
+    "https://www.dieese.org.br/analisecestabasica/2026/202605cestabasica/search.json": "854ec9d239ff0b301d82ada3e3ee0ae964657c309d5c71cd21b7b412335fcd12",
+    "https://www.dieese.org.br/analisecestabasica/2026/202606cestabasica/search.json": "83c7da578beec100243d39272134e48838f027b29d911002a6e98956c0c9d343",
+    "https://www.dieese.org.br/analisecestabasica/2026/202607cestabasica/search.json": "b6605506178a84baac3958ab2ffc11ed47e8c239b7eb8fbd1237c229ac3125dc",
+    "https://www.dieese.org.br/analisecestabasica/2026/202608cestabasica/search.json": "8306f061a72a6ddbaf8fb99071c9257bf008c831355e6b7bb8699d3eaef517bf",
+    "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica/search.json": "bab5bf983b44ae4a1588beec6006e83d8e24fbb7c179ef0acc386db0872d93f9",
+    "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica/search.json": "649cd4518589051a5ad6a6b7f5f6579dc4adfb1ddf29f6b43dfee1a09c55eb7b",
+    "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica/search.json": "10e20de07684cfd8c9c00712c066725fcf66ab6ed45fd2d6032c70cb4b225cae",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-06-28_2026-07-04.xlsx": "cb3d7ee14ec4e61e199e532babdce08cb805840c651b081409ff4e4766ac8b96",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-07-05_2026-07-11.xlsx": "ceff7c7c2160c0b761585149dcf2406b9015484cdecea332b1c3dcf3f4d1c0e8",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-07-12_2026-07-18.xlsx": "6c525c3b15ecd94092bdfb6dd0eb7ba15615fce226ccd8d05faaa24ae059d841",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-07-19_2026-07-25.xlsx": "19358a860e650e5313f51d9957e76ea1d962679c098422c57b025eb48921f6cb",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-07-26_2026-08-01.xlsx": "51c102bbaab6637589fbd698ed3d1d53009b215081726340aee875d699d21a72",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-08-02_2026-08-08.xlsx": "e89657aae0aeeebd28c122b243d5bf8202d834206bf1c13a5b3cbfd7e6bb6d23",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-08-09_2026-08-15.xlsx": "b3f371fcbbb3d6ed7a7b398e00440df15db5d80bc8d356372e8c50ba63648b86",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-08-16_2026-08-22.xlsx": "e855219a7cd55b197d375d2acffa4c16126614843f30b230647ac2b67b64fccd",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-08-23_2026-08-29.xlsx": "148d99397ecfcc530b11e5f43846114c12e7140e0618771e941f6abe88373269",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-08-30_2026-09-05.xlsx": "0846d5646ffd114465134b3a189813e1de919ac702b1c530d50f317e9163645f",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-09-06_2026-09-12.xlsx": "f40da41fecc036126f442d6aa0e1bb423b7261aff8d8ea47fbe701b3c1ac778b",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-09-13_2026-09-19.xlsx": "a583081cd9b638f5cacd1b9f50c685d6caf36fa0cae37173e45efcaade3390df",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-09-20_2026-09-26.xlsx": "75395dcde46eeb8e7cb7604db371fea80037af4675c428d5d53d9250842e2a42",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-09-27_2026-10-03.xlsx": "e1b7ea4e37ad3c309f1fc452bc37de4e168ed21bd6039ac162e798a11534a640",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-10-04_2026-10-10.xlsx": "3ed434cdd4fda42e6d27d4dad3358516c0fe43504de4775cc1c390b05bd7d2ef",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_10_11-2026_10_17.xlsx": "e148758e496dfa3166210358185d05c27ac4cd8c20e5071979d5559e3faaa6d6",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_10_18-2026_10_24.xlsx": "d452a988d47caf70f3099cd2a061e9576faae0a7d4a88162152688575d211eec",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_10_25-2026_10_31.xlsx": "571bbde1b2b25f968b64b07e813645c3001364082c204fdd2d5f42ea716e948c",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_01-2026_11_07.xlsx": "af61bcf432e522a8970b3a2c9ed15becf3cc4b1f9d4a4390c281cba3db88ddbe",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_08-2026_11_14.xlsx": "c7105c2d552657a56cfaef160fbad150f87c06a72d33a4c838be828797ca1135",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_15-2026_11_21.xlsx": "5eaf64b010c68b8b7e67349073e034cb7dd1b65059d2ea8140c8d498e3525a6d",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_22-2026_11_28.xlsx": "69c4054b1c0d38985f3722f8d25db00c477478fcf0d927d53f18e6a5f6318050",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_29-2026_12_05.xlsx": "f2c912aaf05f85fc7b480306a5fc47629ba85ad98b56cc18fdbab0b0caf63775",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_12_06-2026_12_12.xlsx": "5a05b256c47eb5efb844083a3869e9e34fe6c426cfbfe0ea2ddc9a041174b48c",
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_12_13-2026_12_19.xlsx": "d18440c7bc8b2d9c0e46db535e12dfe7a3bacb1232af91f82a7a5d2d487ecfbd"
+  },
+  "inflacao": {
+    "atualizado": "2026-12-22",
+    "periodo": [
+      "2012-01",
+      "2026-11"
+    ],
+    "bases": {
+      "ipcaAtual": "SIDRA 7060 (2020+)",
+      "ipcaAnterior": "SIDRA 1419 (2012–2019)"
+    },
+    "cobertura": {
+      "ibge": {
+        "origem": [
+          "https://sidra.ibge.gov.br/tabela/1737",
+          "https://sidra.ibge.gov.br/tabela/1419",
+          "https://sidra.ibge.gov.br/tabela/7060"
+        ],
+        "periodo": {
+          "1737": [
+            "1979-12",
+            "2026-11"
+          ],
+          "1419": [
+            "2012-01",
+            "2019-12"
+          ],
+          "7060": [
+            "2020-01",
+            "2026-11"
+          ],
+          "serieRegioes": {
+            "BR": [
+              "2012-01",
+              "2026-11"
+            ],
+            "FOR": [
+              "2012-01",
+              "2026-11"
+            ],
+            "SLZ": [
+              "2018-05",
+              "2026-11"
+            ],
+            "REC": [
+              "2012-01",
+              "2026-11"
+            ]
+          }
+        },
+        "cobertura": "Brasil, RMs de Fortaleza e Recife e município de São Luís. Os quatro indicadores por categoria e área ficam no cache original. Os JSONs anuais publicam o detalhamento do Brasil. O resumo compara o índice geral das quatro áreas.",
+        "limites": "O detalhe de 2012 a 2019 usa a POF 2008–2009 (1419). Desde 2020 usa a POF 2017–2018 (7060). A hierarquia e os grupos do resumo seguem a base atual. São Luís tem variação mensal desde maio de 2018. Fortaleza e Recife representam regiões metropolitanas. Séries indisponíveis e variações com traço e peso nulo na cesta aparecem como null. Peso com traço significa zero absoluto de acordo com a convenção do SIDRA."
+      },
+      "sgs": {
+        "433": {
+          "origem": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json",
+          "periodo": [
+            "1980-01",
+            "2026-11"
+          ],
+          "motivo": null
+        },
+        "188": {
+          "origem": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.188/dados?formato=json",
+          "periodo": [
+            "1979-04",
+            "2026-11"
+          ],
+          "motivo": null
+        },
+        "189": {
+          "origem": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados?formato=json",
+          "periodo": [
+            "1989-06",
+            "2026-11"
+          ],
+          "motivo": null
+        },
+        "4449": {
+          "origem": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.4449/dados?formato=json",
+          "periodo": [
+            "1991-01",
+            "2026-11"
+          ],
+          "motivo": null
+        }
+      },
+      "local": {
+        "dieeseCesta": {
+          "origem": "https://www.dieese.org.br/analisecestabasica",
+          "periodo": [
+            "2025-08",
+            "2026-11"
+          ],
+          "limites": "Tabela 1 dos boletins oficiais com índice de texto em JSON, disponível a partir de ago/2025 neste recorte. Percentual sobre o salário mínimo líquido e tempo de trabalho publicados pelo DIEESE/Conab.",
+          "mesesSemTabelaValidada": []
+        },
+        "sinapiPi": {
+          "origem": {
+            "2296": "https://servicodados.ibge.gov.br/api/v3/agregados/2296/periodos/all/variaveis/48|1196?localidades=N3[22]",
+            "6586": "https://servicodados.ibge.gov.br/api/v3/agregados/6586/periodos/all/variaveis/9327|9333?localidades=N3[22]"
+          },
+          "periodo": [
+            "2020-01",
+            "2026-11"
+          ],
+          "limites": "Mensal a partir de 2020, para o estado do Piauí. Custos em R$/m², variações em %. Campos ausentes são nulos."
+        },
+        "ceproIpc": {
+          "origem": [
+            "https://www.cepro.pi.gov.br/download/201201/CEPRO10_60fbbcf499.pdf",
+            "https://www.pi.gov.br/teresina-e-a-quarta-capital-do-pais-com-menor-custo-da-cesta-basica/"
+          ],
+          "periodo": null,
+          "limites": "A CEPRO publicou boletins históricos em PDF e informes sobre a cesta básica. Não foi encontrada API ou planilha pública validável da série mensal do IPC de Teresina."
+        },
+        "combustiveisAnp": {
+          "origem": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas/",
+          "periodo": [
+            "2026-06-28",
+            "2026-12-19"
+          ],
+          "limites": "Amostra semanal das planilhas LPC disponíveis no cache local. Média simples por produto e CNPJ usando a coleta mais recente. Diesel S10 e S500 separados, GLP em botijão de 13 kg. A amostra varia por semana.",
+          "semanasInvalidas": []
+        }
+      }
+    },
+    "limites": "Teresina não integra as 16 áreas de pesquisa do IPCA e do INPC do IBGE. Fortaleza, São Luís e Recife são recortes das respectivas áreas de pesquisa do IBGE. O IPCA é mensal. O detalhamento a partir de 2020 usa a POF 2017–2018 (SIDRA 7060). De 2012 a 2019, o detalhamento usa a POF 2008–2009 (SIDRA 1419). Os códigos, pesos e componentes das duas bases podem mudar. Símbolos de indisponibilidade são representados por null. O painel SGS usa a última competência comum às séries disponíveis, usando a mais recente se não houver interseção. O acumulado do SGS encadeia as 12 taxas mensais publicadas, com possíveis diferenças de arredondamento em relação ao acumulado oficial. O SINAPI mede custos estaduais. O levantamento da ANP tem periodicidade semanal.",
+    "sha256": {
+      "https://api.bcb.gov.br/dados/serie/bcdata.sgs.188/dados?formato=json": "681640c1cb84db90acff3a000a9d8eafe207d324319f9595386ed926c7289a9e",
+      "https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados?formato=json": "946787f79124555bf0c5fdb9fda4ebea0afe1ae8196ba9c3e9c51f9f3a1ef44b",
+      "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json": "00cec41933d7898ea895c7bbe6243013c246b7b5d21c412307ea6e3a498aece2",
+      "https://api.bcb.gov.br/dados/serie/bcdata.sgs.4449/dados?formato=json": "c31b993307ae069f5ca0010d3578ff2805cadf53cd4d7011a115f087b2162680",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/1419/metadados": "86b0496760e8ed2641480d08bba504208cffc544e72e33b907ac52da31aea325",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201201%7C201202%7C201203%7C201204%7C201205%7C201206%7C201207%7C201208%7C201209%7C201210%7C201211%7C201212/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "703b3ec6ba06d7ff8dacd20aebec036db378451c60fb53c974d568856fd891e2",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201301%7C201302%7C201303%7C201304%7C201305%7C201306%7C201307%7C201308%7C201309%7C201310%7C201311%7C201312/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "6da953212e75d853a89f9284594a8e52ff2bf847684aab3d65e578846ade1c67",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201401%7C201402%7C201403%7C201404%7C201405%7C201406%7C201407%7C201408%7C201409%7C201410%7C201411%7C201412/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "57e763eaccafa576f402c7f1351a717b104482e534221ef7f2467d4ed40e2cd8",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201501%7C201502%7C201503%7C201504%7C201505%7C201506%7C201507%7C201508%7C201509%7C201510%7C201511%7C201512/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "e416c1cc01acd346651e175060b55e9bf098d35c2bba622f0c8885642240fa56",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201601%7C201602%7C201603%7C201604%7C201605%7C201606%7C201607%7C201608%7C201609%7C201610%7C201611%7C201612/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "e0641c650315dfbddf811dee6d6d86d8b0e6f58c21c1af4c007100b4fe637731",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201701%7C201702%7C201703%7C201704%7C201705%7C201706%7C201707%7C201708%7C201709%7C201710%7C201711%7C201712/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "de10847117e8262e600cf50450f93eae07515cb2478c5d857a3265cb99af49b6",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201801%7C201802%7C201803%7C201804%7C201805%7C201806%7C201807%7C201808%7C201809%7C201810%7C201811%7C201812/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "cf326ecd0627b7b3debf8f73ee6034ca3969c91ba945d27b5dd23c474501d2f2",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/1419/periodos/201901%7C201902%7C201903%7C201904%7C201905%7C201906%7C201907%7C201908%7C201909%7C201910%7C201911%7C201912/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "75179a0f8a78fb71b2026cc61ec883f3f98ebbf24924e9efc71cf0f3da65e58e",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/1737/metadados": "2c265c45ebe74cac6ecd2b675d119c90f267e4239b0ae25777e518af568f000b",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/all/variaveis/63?localidades=N1%5B1%5D": "ade970f2443df5c5ffb8b3047eb6a7486d16db20c3ac654ec4522f7b79597174",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/2296/periodos/all/variaveis/48|1196?localidades=N3[22]": "f98b429f9d69a3b147759370122201a107bd0e9055ad7d1e52f051626e259086",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/6586/periodos/all/variaveis/9327|9333?localidades=N3[22]": "aedeb62d63eafdf762adebbbb0b743f29bc6f0d75a70f2ffbc6a77264d2a8915",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/7060/metadados": "a432942a50965bb51ffddfc03af8779b4f353479efc9c4b8f074920d3574ea18",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202001%7C202002%7C202003%7C202004%7C202005%7C202006%7C202007%7C202008%7C202009%7C202010%7C202011%7C202012/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "a6226c66469a9fe8a8ee39b0e138c54b176c68a35e89dfe6949d16dc8268448d",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202101%7C202102%7C202103%7C202104%7C202105%7C202106%7C202107%7C202108%7C202109%7C202110%7C202111%7C202112/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "c9c63295777c0a4a5f8f56ad09e90481581a5567bfe295b800d70a605d4891d0",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202201%7C202202%7C202203%7C202204%7C202205%7C202206%7C202207%7C202208%7C202209%7C202210%7C202211%7C202212/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "eeeed0701070dd0a4595a114f22bf126305d69e1b1a843d0708dd0ce44fe9138",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202301%7C202302%7C202303%7C202304%7C202305%7C202306%7C202307%7C202308%7C202309%7C202310%7C202311%7C202312/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "8407dfca9da4bc832eb23b5f4c7501b281aedb13c8f054cd029dfd27fc13b8db",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202401%7C202402%7C202403%7C202404%7C202405%7C202406%7C202407%7C202408%7C202409%7C202410%7C202411%7C202412/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "72f69b449b861aa37654644b43e6d3fb73aca53f75aea1f8389a230449d32866",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202501%7C202502%7C202503%7C202504%7C202505%7C202506%7C202507%7C202508%7C202509%7C202510%7C202511%7C202512/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "bd0b84384cf2e89889cab836142a097463834a5c2c679fd5d56c816652bce832",
+      "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/202601%7C202602%7C202603%7C202604%7C202605%7C202606%7C202607%7C202608%7C202609%7C202610%7C202611/variaveis/63%7C69%7C2265%7C66?localidades=N1%5B1%5D%7CN7%5B2301%2C2601%5D%7CN6%5B2111300%5D&classificacao=315%5Ball%5D": "c5a2edfd907e0134586ecf41e7e229fb651d9f3bada531a97585b4108ec8297f",
+      "https://www.dieese.org.br/analisecestabasica/2025/202508cestabasica/search.json": "30038a5aa10f33bc2bb24f6beed18f16ae6a1827f7e830385a190eac19245465",
+      "https://www.dieese.org.br/analisecestabasica/2025/202509cestabasica/search.json": "3dae669980879f929582822778566904ef2b6382671f2f5ffe075f477d90c9dc",
+      "https://www.dieese.org.br/analisecestabasica/2025/202510cestabasica/search.json": "a454f269790582df8835d3be5604a7679b604427de39b43b31cacdf071033d1e",
+      "https://www.dieese.org.br/analisecestabasica/2025/202511cestabasica/search.json": "994120ab5a5212313cf45c83ea22bad2d4cab198f64ec765731e042df0c33f3b",
+      "https://www.dieese.org.br/analisecestabasica/2025/202512cestabasica/search.json": "f4b8e7c27347302e51159700ee6f68d4b960eea5926caf78ef84dd39aa1fbb09",
+      "https://www.dieese.org.br/analisecestabasica/2026/202601cestabasica/search.json": "b33a8d4065c8fa43be409a44c5c4571b9e015d6f8e21d3d356632e0fc55d8ad6",
+      "https://www.dieese.org.br/analisecestabasica/2026/202602cestabasica/search.json": "066b017f63ac668b59ea1a6c63addf98d136c65491ff8e11b469019bf1930bf4",
+      "https://www.dieese.org.br/analisecestabasica/2026/202603cestabasica/search.json": "b4a331f393335282cef576f74c0032d0021972a070af43d16c6f8d12dbe7fde2",
+      "https://www.dieese.org.br/analisecestabasica/2026/202604cestabasica/search.json": "3c2bc62f2cb586adcfd3c6005bc40d45756507e4678ffe8bad8df60199993e09",
+      "https://www.dieese.org.br/analisecestabasica/2026/202605cestabasica/search.json": "854ec9d239ff0b301d82ada3e3ee0ae964657c309d5c71cd21b7b412335fcd12",
+      "https://www.dieese.org.br/analisecestabasica/2026/202606cestabasica/search.json": "83c7da578beec100243d39272134e48838f027b29d911002a6e98956c0c9d343",
+      "https://www.dieese.org.br/analisecestabasica/2026/202607cestabasica/search.json": "b6605506178a84baac3958ab2ffc11ed47e8c239b7eb8fbd1237c229ac3125dc",
+      "https://www.dieese.org.br/analisecestabasica/2026/202608cestabasica/search.json": "8306f061a72a6ddbaf8fb99071c9257bf008c831355e6b7bb8699d3eaef517bf",
+      "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica/search.json": "bab5bf983b44ae4a1588beec6006e83d8e24fbb7c179ef0acc386db0872d93f9",
+      "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica/search.json": "649cd4518589051a5ad6a6b7f5f6579dc4adfb1ddf29f6b43dfee1a09c55eb7b",
+      "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica/search.json": "10e20de07684cfd8c9c00712c066725fcf66ab6ed45fd2d6032c70cb4b225cae",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-06-28_2026-07-04.xlsx": "cb3d7ee14ec4e61e199e532babdce08cb805840c651b081409ff4e4766ac8b96",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-07-05_2026-07-11.xlsx": "ceff7c7c2160c0b761585149dcf2406b9015484cdecea332b1c3dcf3f4d1c0e8",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-07-12_2026-07-18.xlsx": "6c525c3b15ecd94092bdfb6dd0eb7ba15615fce226ccd8d05faaa24ae059d841",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-07-19_2026-07-25.xlsx": "19358a860e650e5313f51d9957e76ea1d962679c098422c57b025eb48921f6cb",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-07-26_2026-08-01.xlsx": "51c102bbaab6637589fbd698ed3d1d53009b215081726340aee875d699d21a72",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-08-02_2026-08-08.xlsx": "e89657aae0aeeebd28c122b243d5bf8202d834206bf1c13a5b3cbfd7e6bb6d23",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-08-09_2026-08-15.xlsx": "b3f371fcbbb3d6ed7a7b398e00440df15db5d80bc8d356372e8c50ba63648b86",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-08-16_2026-08-22.xlsx": "e855219a7cd55b197d375d2acffa4c16126614843f30b230647ac2b67b64fccd",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-08-23_2026-08-29.xlsx": "148d99397ecfcc530b11e5f43846114c12e7140e0618771e941f6abe88373269",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-08-30_2026-09-05.xlsx": "0846d5646ffd114465134b3a189813e1de919ac702b1c530d50f317e9163645f",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-09-06_2026-09-12.xlsx": "f40da41fecc036126f442d6aa0e1bb423b7261aff8d8ea47fbe701b3c1ac778b",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-09-13_2026-09-19.xlsx": "a583081cd9b638f5cacd1b9f50c685d6caf36fa0cae37173e45efcaade3390df",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-09-20_2026-09-26.xlsx": "75395dcde46eeb8e7cb7604db371fea80037af4675c428d5d53d9250842e2a42",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-09-27_2026-10-03.xlsx": "e1b7ea4e37ad3c309f1fc452bc37de4e168ed21bd6039ac162e798a11534a640",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026-10-04_2026-10-10.xlsx": "3ed434cdd4fda42e6d27d4dad3358516c0fe43504de4775cc1c390b05bd7d2ef",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_10_11-2026_10_17.xlsx": "e148758e496dfa3166210358185d05c27ac4cd8c20e5071979d5559e3faaa6d6",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_10_18-2026_10_24.xlsx": "d452a988d47caf70f3099cd2a061e9576faae0a7d4a88162152688575d211eec",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_10_25-2026_10_31.xlsx": "571bbde1b2b25f968b64b07e813645c3001364082c204fdd2d5f42ea716e948c",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_01-2026_11_07.xlsx": "af61bcf432e522a8970b3a2c9ed15becf3cc4b1f9d4a4390c281cba3db88ddbe",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_08-2026_11_14.xlsx": "c7105c2d552657a56cfaef160fbad150f87c06a72d33a4c838be828797ca1135",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_15-2026_11_21.xlsx": "5eaf64b010c68b8b7e67349073e034cb7dd1b65059d2ea8140c8d498e3525a6d",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_22-2026_11_28.xlsx": "69c4054b1c0d38985f3722f8d25db00c477478fcf0d927d53f18e6a5f6318050",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_11_29-2026_12_05.xlsx": "f2c912aaf05f85fc7b480306a5fc47629ba85ad98b56cc18fdbab0b0caf63775",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_12_06-2026_12_12.xlsx": "5a05b256c47eb5efb844083a3869e9e34fe6c426cfbfe0ea2ddc9a041174b48c",
+      "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arquivos-lpc/2026/revendas_lpc_2026_12_13-2026_12_19.xlsx": "d18440c7bc8b2d9c0e46db535e12dfe7a3bacb1232af91f82a7a5d2d487ecfbd"
+    },
+    "arquivos": {
+      "resumo.json": "e53512bb9027c11fbfb43db64ee4da9076177b4e8bc67a3bf4ce981548aa804d",
+      "hierarquia.json": "18d88854d56881a67502b7bf24166f75c89af09c9af5d612cfdf1e05b9aa75f9",
+      "teresina.json": "522218168c1bd07dcf5962da1c2d0b7368d907d8c021c9c4b3914ea79e82234d",
+      "subitens-2012.json": "4ed7b1746203498d6d616ae0bd24484a4e5657092c52335eb8f07551da7fc19e",
+      "subitens-2013.json": "9f755c29e75073b91162daa410320c1a4d94a47249920c59eccbee88cbd69b9d",
+      "subitens-2014.json": "a46513175277e3328f19bb078cf53a647beffde3d282aee0e9acc3bb33fdafd3",
+      "subitens-2015.json": "94013253537b5fa9e91d6558c2ed2e8c738aa8d63556dbdb5d24b41488c5e81a",
+      "subitens-2016.json": "27769cb988da51291e302560b4b2712c730c6d43d8694c43f5f670e19ef48161",
+      "subitens-2017.json": "d14b87af8fe19d115e84178f4022475642200a419623142dae59964071640ceb",
+      "subitens-2018.json": "fca2da7d6c9fead445e0c73681f7fd78cf0f1820441921b35a3dc46cf50df3ae",
+      "subitens-2019.json": "3fcd93dbeede9fdde72b77fba21606dd1e06323d32426de89f9b0fb2086cbb49",
+      "subitens-2020.json": "a2cc3375c44ee80cbd137785df7a5c1053b2588d0e2fcd07b7a2d82fb7ee7178",
+      "subitens-2021.json": "7d1374496c8ae33e478819416e304b85b34782691a01d4806ecba37699231dcf",
+      "subitens-2022.json": "fffdc7e545c2c2751f5479c38f7845525cc25c3c0624543e6ec37e1b415871c0",
+      "subitens-2023.json": "f299bd661a0e385b00ad47edad66bd84bf4f7675a55d78e84619af37d97defe3",
+      "subitens-2024.json": "f4836d5e2d56fd8c2dfd8611a99f2630c6791af93948d94c564b00b497b7decb",
+      "subitens-2025.json": "9f43bd23ffa8eb342e8a779f0067acc1ef2ca38033d81f61b09ed1ac7378f832",
+      "subitens-2026.json": "9457b6f4b33b4caa8a04dcbc1a3fa312958402796d806b1183b799372c92b63e"
+    }
+  }
+}
