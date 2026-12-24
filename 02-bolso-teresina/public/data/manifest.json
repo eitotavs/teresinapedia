@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-22",
+  "atualizado": "2026-12-24",
   "sha256": {
     "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/shpc/dsas/ca/ca-2025-01.zip": "674d69b09a1e6571e39b2fceedeed1d3b12d21e097bcec11d2d93ba7f7370a09",
     "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/shpc/dsas/ca/ca-2025-02.zip": "73faa3197a3813baa8c057b13045ea4cd799c45e51957b5094be90558f95258a",
@@ -43,8 +43,8 @@
     "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/09%20-%20Setembro/VRA_20269.csv": "0e34563cae699c40a1adc6a76877a6807483128293decc97a199250fb2651d7f",
     "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20(VRA)/2026/10%20-%20Outubro/VRA_202610.csv": "802b8b3b73b766720f004e6856ba40f1b5a9d69d085fe20151ad67378aeb0d99",
     "https://labren.ccst.inpe.br/projetos/atlas_2017/TILTED_LATITUDE_PI_sedes-munic_(csv).zip": "13b7600d6b865612878ed16785f2ec13033fcebd96bf1e432902456effb94b3a",
-    "https://dadosabertos.aneel.gov.br/dataset/5a583f3e-1646-4f67-bf0f-69db4203e89e/resource/fcf2906c-7c32-4b9b-a637-054e7a5234f4/download/tarifas-homologadas-distribuidoras-energia-eletrica.csv": "65ae79375ffd079ac908dca9b5f3017e86fea05bd1aea7e2632b19bf432d6184",
-    "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=e8717aa8-2521-453f-bf16-fbb9a16eea39&filters=%7B%22NumCPFCNPJ%22%3A%2206840748000189%22%2C%22DscComponenteTarifario%22%3A%22TUSD_FioB%22%2C%22DscSubGrupoTarifario%22%3A%22B1%22%2C%22DscModalidadeTarifaria%22%3A%22Convencional%22%2C%22DscBaseTarifaria%22%3A%22Tarifa+de+Aplica%C3%A7%C3%A3o%22%2C%22DscSubClasseConsumidor%22%3A%22Residencial%22%2C%22DscDetalheConsumidor%22%3A%22N%C3%A3o+se+aplica%22%7D": "1f5686680d81eab9f6d35684979a7997f31c185fa7579aee3b14e4b8031e7878"
+    "https://dadosabertos.aneel.gov.br/dataset/5a583f3e-1646-4f67-bf0f-69db4203e89e/resource/fcf2906c-7c32-4b9b-a637-054e7a5234f4/download/tarifas-homologadas-distribuidoras-energia-eletrica.csv": "4df36b56739842546ae680ea9bfb505738f081a649c552a6ec7238c355d4ad03",
+    "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=e8717aa8-2521-453f-bf16-fbb9a16eea39&filters=%7B%22NumCPFCNPJ%22%3A%2206840748000189%22%2C%22DscComponenteTarifario%22%3A%22TUSD_FioB%22%2C%22DscSubGrupoTarifario%22%3A%22B1%22%2C%22DscModalidadeTarifaria%22%3A%22Convencional%22%2C%22DscBaseTarifaria%22%3A%22Tarifa+de+Aplica%C3%A7%C3%A3o%22%2C%22DscSubClasseConsumidor%22%3A%22Residencial%22%2C%22DscDetalheConsumidor%22%3A%22N%C3%A3o+se+aplica%22%7D": "7d89338a262d67b94a34db3768c725adaeba509b0d0a439ac0df2f2a7a59135f"
   },
   "gasolina": {
     "origem": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas/",

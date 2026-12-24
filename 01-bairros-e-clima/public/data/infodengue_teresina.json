@@ -6,7 +6,7 @@
     "https://open-meteo.com/"
   ],
   "status": "real",
-  "updated_at": "2026-12-13T04:34:46Z",
+  "updated_at": "2026-12-24T18:33:29Z",
   "municipio": {
     "ibge": "2211001",
     "nome": "Teresina",
@@ -14,65 +14,65 @@
     "populacao_ref": 868523
   },
   "latest": {
-    "se": 202648,
+    "se": 202650,
     "ano": 2026,
-    "semana": 48,
-    "label": "SE 48/26",
-    "data_ini": "2026-11-29",
-    "casos": 3,
-    "casos_est": 39.0,
+    "semana": 50,
+    "label": "SE 50/26",
+    "data_ini": "2026-12-13",
+    "casos": 4,
+    "casos_est": 33.0,
     "casos_est_min": 13,
-    "casos_est_max": 113,
-    "incidencia_100k": 4.49,
-    "rt": 0.85,
-    "p_rt1": 0.23,
+    "casos_est_max": 91,
+    "incidencia_100k": 3.8,
+    "rt": 0.82,
+    "p_rt1": 0.19,
     "nivel": 1,
     "nivel_label": "Verde (Baixo risco)",
     "receptivo": 0,
     "transmissao": 0,
-    "temp_med": 31.93,
-    "temp_max": 37.57,
-    "umid_med": 48.73,
-    "chuva_mm": 1.2,
-    "versao_modelo": "2026-12-09"
+    "temp_med": 32.37,
+    "temp_max": 38.79,
+    "umid_med": 49.56,
+    "chuva_mm": 0.4,
+    "versao_modelo": "2026-12-21"
   },
   "previous": {
-    "se": 202647,
+    "se": 202649,
     "ano": 2026,
-    "semana": 47,
-    "label": "SE 47/26",
-    "data_ini": "2026-11-22",
-    "casos": 22,
-    "casos_est": 51.0,
-    "casos_est_min": 31,
-    "casos_est_max": 95,
-    "incidencia_100k": 5.87,
-    "rt": 1.11,
-    "p_rt1": 0.7,
+    "semana": 49,
+    "label": "SE 49/26",
+    "data_ini": "2026-12-06",
+    "casos": 13,
+    "casos_est": 36.0,
+    "casos_est_min": 19,
+    "casos_est_max": 73,
+    "incidencia_100k": 4.14,
+    "rt": 0.86,
+    "p_rt1": 0.25,
     "nivel": 1,
     "nivel_label": "Verde (Baixo risco)",
     "receptivo": 0,
     "transmissao": 0,
-    "temp_med": 32.49,
-    "temp_max": 38.67,
-    "umid_med": 43.34,
-    "chuva_mm": 0.6,
-    "versao_modelo": "2026-12-09"
+    "temp_med": 32.07,
+    "temp_max": 38.0,
+    "umid_med": 48.91,
+    "chuva_mm": 3.1,
+    "versao_modelo": "2026-12-21"
   },
   "current_weather": {
-    "time": "2026-12-13T01:30",
-    "temperature_c": 28.3,
-    "humidity_pct": 68.0,
-    "precipitation_mm": 0.0,
-    "wind_speed_kmh": 10.2,
-    "wind_direction_deg": 350.0
+    "time": "2026-12-24T15:30",
+    "temperature_c": 37.4,
+    "humidity_pct": 33.0,
+    "precipitation_mm": 0.05,
+    "wind_speed_kmh": 8.4,
+    "wind_direction_deg": 133.0
   },
   "climatologia_mensal": [
     {
       "mes": 1,
       "label": "Jan",
       "is_bro_bro": false,
-      "temp_max_media": 32.5,
+      "temp_max_media": 32.4,
       "temp_media": 27.3,
       "umid_media": 76.3,
       "chuva_media_mm": 254.0,
@@ -84,7 +84,7 @@
       "label": "Fev",
       "is_bro_bro": false,
       "temp_max_media": 31.5,
-      "temp_media": 26.6,
+      "temp_media": 26.5,
       "umid_media": 81.8,
       "chuva_media_mm": 264.4,
       "dias_acima_36_ano": 0.5,
@@ -142,30 +142,30 @@
       "temp_media": 28.7,
       "umid_media": 51.6,
       "chuva_media_mm": 12.7,
-      "dias_acima_36_ano": 3.2,
+      "dias_acima_36_ano": 2.8,
       "dias_acima_38_ano": 0.0
     },
     {
       "mes": 8,
       "label": "Ago",
       "is_bro_bro": false,
-      "temp_max_media": 36.3,
+      "temp_max_media": 36.2,
       "temp_media": 30.0,
       "umid_media": 45.1,
       "chuva_media_mm": 4.8,
-      "dias_acima_36_ano": 20.5,
+      "dias_acima_36_ano": 19.8,
       "dias_acima_38_ano": 1.0
     },
     {
       "mes": 9,
       "label": "Set",
       "is_bro_bro": true,
-      "temp_max_media": 38.0,
+      "temp_max_media": 37.9,
       "temp_media": 31.4,
       "umid_media": 43.1,
       "chuva_media_mm": 1.1,
       "dias_acima_36_ano": 29.8,
-      "dias_acima_38_ano": 16.8
+      "dias_acima_38_ano": 15.8
     },
     {
       "mes": 10,
@@ -176,7 +176,7 @@
       "umid_media": 48.2,
       "chuva_media_mm": 16.0,
       "dias_acima_36_ano": 29.5,
-      "dias_acima_38_ano": 21.8
+      "dias_acima_38_ano": 21.5
     },
     {
       "mes": 11,
@@ -184,48 +184,48 @@
       "is_bro_bro": true,
       "temp_max_media": 37.5,
       "temp_media": 31.4,
-      "umid_media": 51.5,
-      "chuva_media_mm": 25.7,
+      "umid_media": 51.4,
+      "chuva_media_mm": 25.8,
       "dias_acima_36_ano": 25.5,
-      "dias_acima_38_ano": 14.8
+      "dias_acima_38_ano": 15.0
     },
     {
       "mes": 12,
       "label": "Dez",
       "is_bro_bro": true,
-      "temp_max_media": 35.1,
-      "temp_media": 29.3,
-      "umid_media": 64.7,
-      "chuva_media_mm": 117.3,
-      "dias_acima_36_ano": 14.0,
-      "dias_acima_38_ano": 1.7
+      "temp_max_media": 35.5,
+      "temp_media": 29.6,
+      "umid_media": 63.4,
+      "chuva_media_mm": 91.6,
+      "dias_acima_36_ano": 13.5,
+      "dias_acima_38_ano": 3.5
     }
   ],
   "extremos_clima": {
     "periodo_inicio": "2023-01-01",
-    "periodo_fim": "2026-11-29",
+    "periodo_fim": "2026-12-13",
     "dia_mais_quente": {
       "date": "2023-10-28",
-      "temp_max": 40.8
+      "temp_max": 40.7
     },
     "dia_mais_chuvoso": {
       "date": "2024-02-21",
       "rain_mm": 60.4
     },
-    "total_dias_acima_36": 493,
-    "total_dias_acima_38": 224
+    "total_dias_acima_36": 500,
+    "total_dias_acima_38": 229
   },
-  "correlacao_chuva_lag2sem": 0.338,
+  "correlacao_chuva_lag2sem": 0.341,
   "resumo_anual": [
     {
       "ano": 2026,
-      "semanas": 48,
-      "casos_notificados": 11577,
-      "casos_estimados": 11728,
+      "semanas": 50,
+      "casos_notificados": 11629,
+      "casos_estimados": 11749,
       "pico_se": 202622,
       "pico_casos": 928.0,
       "semanas_alerta_alto": 22,
-      "chuva_total_mm": 1156.7
+      "chuva_total_mm": 1171.2
     },
     {
       "ano": 2025,
@@ -277,7 +277,7 @@
       "receptivo": 0,
       "transmissao": 1,
       "temp_med": 26.4,
-      "temp_max": 33.3,
+      "temp_max": 33.2,
       "umid_med": 80.6,
       "chuva_mm": 28.4,
       "versao_modelo": "2024-01-18"
@@ -323,7 +323,7 @@
       "receptivo": 0,
       "transmissao": 1,
       "temp_med": 25.0,
-      "temp_max": 31.2,
+      "temp_max": 31.1,
       "umid_med": 84.4,
       "chuva_mm": 76.2,
       "versao_modelo": "2024-01-25"
@@ -391,7 +391,7 @@
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
       "transmissao": 1,
-      "temp_med": 26.1,
+      "temp_med": 26.0,
       "temp_max": 32.5,
       "umid_med": 82.7,
       "chuva_mm": 32.5,
@@ -414,7 +414,7 @@
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
       "transmissao": 1,
-      "temp_med": 26.3,
+      "temp_med": 26.2,
       "temp_max": 32.6,
       "umid_med": 83.3,
       "chuva_mm": 57.5,
@@ -460,7 +460,7 @@
       "nivel_label": "Laranja (Transmissão sustentada)",
       "receptivo": 0,
       "transmissao": 1,
-      "temp_med": 26.6,
+      "temp_med": 26.5,
       "temp_max": 32.6,
       "umid_med": 81.1,
       "chuva_mm": 44.7,
@@ -483,7 +483,7 @@
       "nivel_label": "Vermelho (Alta incidência)",
       "receptivo": 0,
       "transmissao": 1,
-      "temp_med": 27.0,
+      "temp_med": 26.9,
       "temp_max": 33.7,
       "umid_med": 79.6,
       "chuva_mm": 40.8,
@@ -530,7 +530,7 @@
       "receptivo": 0,
       "transmissao": 1,
       "temp_med": 24.9,
-      "temp_max": 31.9,
+      "temp_max": 31.8,
       "umid_med": 86.6,
       "chuva_mm": 85.0,
       "versao_modelo": "2024-03-26"
@@ -553,7 +553,7 @@
       "receptivo": 0,
       "transmissao": 1,
       "temp_med": 25.1,
-      "temp_max": 30.6,
+      "temp_max": 30.5,
       "umid_med": 87.4,
       "chuva_mm": 78.3,
       "versao_modelo": "2024-04-01"
@@ -622,7 +622,7 @@
       "receptivo": 0,
       "transmissao": 0,
       "temp_med": 26.2,
-      "temp_max": 31.9,
+      "temp_max": 31.8,
       "umid_med": 83.3,
       "chuva_mm": 42.8,
       "versao_modelo": "2024-04-22"
@@ -828,8 +828,8 @@
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
       "transmissao": 0,
-      "temp_med": 27.6,
-      "temp_max": 33.4,
+      "temp_med": 27.5,
+      "temp_max": 33.3,
       "umid_med": 61.9,
       "chuva_mm": 0.9,
       "versao_modelo": "2024-06-24"
@@ -852,7 +852,7 @@
       "receptivo": 0,
       "transmissao": 0,
       "temp_med": 28.3,
-      "temp_max": 35.0,
+      "temp_max": 34.9,
       "umid_med": 54.3,
       "chuva_mm": 0.0,
       "versao_modelo": "2024-07-01"
@@ -3776,7 +3776,7 @@
       "temp_max": 35.59,
       "umid_med": 53.47,
       "chuva_mm": 30.8,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-16"
     },
     {
       "se": 202550,
@@ -3799,7 +3799,7 @@
       "temp_max": 35.85,
       "umid_med": 52.88,
       "chuva_mm": 54.3,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202551,
@@ -3822,7 +3822,7 @@
       "temp_max": 34.81,
       "umid_med": 58.97,
       "chuva_mm": 40.2,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202552,
@@ -3845,7 +3845,7 @@
       "temp_max": 30.15,
       "umid_med": 78.06,
       "chuva_mm": 61.1,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202553,
@@ -3868,7 +3868,7 @@
       "temp_max": 34.23,
       "umid_med": 65.02,
       "chuva_mm": 33.2,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202601,
@@ -3891,7 +3891,7 @@
       "temp_max": 34.93,
       "umid_med": 57.39,
       "chuva_mm": 7.2,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202602,
@@ -3914,7 +3914,7 @@
       "temp_max": 35.09,
       "umid_med": 55.11,
       "chuva_mm": 19.4,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202603,
@@ -3937,7 +3937,7 @@
       "temp_max": 31.85,
       "umid_med": 77.85,
       "chuva_mm": 94.9,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202604,
@@ -3960,7 +3960,7 @@
       "temp_max": 31.93,
       "umid_med": 78.39,
       "chuva_mm": 68.0,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202605,
@@ -3983,7 +3983,7 @@
       "temp_max": 31.59,
       "umid_med": 77.34,
       "chuva_mm": 29.6,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202606,
@@ -4006,7 +4006,7 @@
       "temp_max": 29.18,
       "umid_med": 85.51,
       "chuva_mm": 59.3,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202607,
@@ -4029,7 +4029,7 @@
       "temp_max": 29.8,
       "umid_med": 84.47,
       "chuva_mm": 62.2,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202608,
@@ -4052,7 +4052,7 @@
       "temp_max": 29.61,
       "umid_med": 84.33,
       "chuva_mm": 123.3,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202609,
@@ -4075,7 +4075,7 @@
       "temp_max": 29.58,
       "umid_med": 86.48,
       "chuva_mm": 80.9,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202610,
@@ -4098,7 +4098,7 @@
       "temp_max": 30.96,
       "umid_med": 83.14,
       "chuva_mm": 43.9,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202611,
@@ -4121,7 +4121,7 @@
       "temp_max": 30.27,
       "umid_med": 83.78,
       "chuva_mm": 53.9,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202612,
@@ -4144,7 +4144,7 @@
       "temp_max": 30.77,
       "umid_med": 81.89,
       "chuva_mm": 20.0,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202613,
@@ -4167,7 +4167,7 @@
       "temp_max": 29.84,
       "umid_med": 87.14,
       "chuva_mm": 105.1,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202614,
@@ -4190,7 +4190,7 @@
       "temp_max": 30.48,
       "umid_med": 84.77,
       "chuva_mm": 48.0,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202615,
@@ -4213,7 +4213,7 @@
       "temp_max": 30.24,
       "umid_med": 85.98,
       "chuva_mm": 81.3,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202616,
@@ -4236,7 +4236,7 @@
       "temp_max": 29.77,
       "umid_med": 86.26,
       "chuva_mm": 89.6,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202617,
@@ -4259,7 +4259,7 @@
       "temp_max": 30.78,
       "umid_med": 79.46,
       "chuva_mm": 13.7,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202618,
@@ -4282,7 +4282,7 @@
       "temp_max": 31.48,
       "umid_med": 73.49,
       "chuva_mm": 32.1,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202619,
@@ -4305,7 +4305,7 @@
       "temp_max": 31.13,
       "umid_med": 79.57,
       "chuva_mm": 43.5,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202620,
@@ -4328,7 +4328,7 @@
       "temp_max": 32.32,
       "umid_med": 70.18,
       "chuva_mm": 7.1,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202621,
@@ -4351,7 +4351,7 @@
       "temp_max": 33.05,
       "umid_med": 61.88,
       "chuva_mm": 1.1,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202622,
@@ -4374,7 +4374,7 @@
       "temp_max": 33.22,
       "umid_med": 61.41,
       "chuva_mm": 3.4,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202623,
@@ -4397,7 +4397,7 @@
       "temp_max": 34.03,
       "umid_med": 54.33,
       "chuva_mm": 0.4,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202624,
@@ -4420,7 +4420,7 @@
       "temp_max": 34.16,
       "umid_med": 56.12,
       "chuva_mm": 0.3,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202625,
@@ -4443,7 +4443,7 @@
       "temp_max": 33.77,
       "umid_med": 57.28,
       "chuva_mm": 9.3,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202626,
@@ -4466,7 +4466,7 @@
       "temp_max": 33.31,
       "umid_med": 53.47,
       "chuva_mm": 5.0,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202627,
@@ -4489,7 +4489,7 @@
       "temp_max": 33.78,
       "umid_med": 57.44,
       "chuva_mm": 0.8,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202628,
@@ -4512,7 +4512,7 @@
       "temp_max": 32.66,
       "umid_med": 60.66,
       "chuva_mm": 19.2,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202629,
@@ -4535,7 +4535,7 @@
       "temp_max": 33.49,
       "umid_med": 55.34,
       "chuva_mm": 3.6,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202630,
@@ -4558,7 +4558,7 @@
       "temp_max": 34.41,
       "umid_med": 56.08,
       "chuva_mm": 5.1,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202631,
@@ -4581,7 +4581,7 @@
       "temp_max": 34.67,
       "umid_med": 48.96,
       "chuva_mm": 0.8,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202632,
@@ -4604,7 +4604,7 @@
       "temp_max": 35.37,
       "umid_med": 50.46,
       "chuva_mm": 1.1,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202633,
@@ -4627,7 +4627,7 @@
       "temp_max": 36.02,
       "umid_med": 41.82,
       "chuva_mm": 0.0,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202634,
@@ -4650,7 +4650,7 @@
       "temp_max": 36.7,
       "umid_med": 43.72,
       "chuva_mm": 0.1,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202635,
@@ -4673,7 +4673,7 @@
       "temp_max": 37.28,
       "umid_med": 46.99,
       "chuva_mm": 0.3,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202636,
@@ -4696,7 +4696,7 @@
       "temp_max": 37.43,
       "umid_med": 44.33,
       "chuva_mm": 0.1,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202637,
@@ -4719,7 +4719,7 @@
       "temp_max": 38.02,
       "umid_med": 42.56,
       "chuva_mm": 0.0,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202638,
@@ -4742,7 +4742,7 @@
       "temp_max": 37.46,
       "umid_med": 46.52,
       "chuva_mm": 1.7,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202639,
@@ -4751,12 +4751,12 @@
       "label": "SE 39/26",
       "data_ini": "2026-09-27",
       "casos": 54,
-      "casos_est": 55.0,
+      "casos_est": 54.0,
       "casos_est_min": 54,
-      "casos_est_max": 60,
-      "incidencia_100k": 6.33,
-      "rt": 0.93,
-      "p_rt1": 0.35,
+      "casos_est_max": 54,
+      "incidencia_100k": 6.22,
+      "rt": 0.91,
+      "p_rt1": 0.31,
       "nivel": 1,
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
@@ -4765,7 +4765,7 @@
       "temp_max": 37.09,
       "umid_med": 49.86,
       "chuva_mm": 1.3,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202640,
@@ -4773,13 +4773,13 @@
       "semana": 40,
       "label": "SE 40/26",
       "data_ini": "2026-10-04",
-      "casos": 50,
-      "casos_est": 53.0,
-      "casos_est_min": 50,
-      "casos_est_max": 61,
-      "incidencia_100k": 6.1,
-      "rt": 0.89,
-      "p_rt1": 0.26,
+      "casos": 51,
+      "casos_est": 51.0,
+      "casos_est_min": 51,
+      "casos_est_max": 51,
+      "incidencia_100k": 5.87,
+      "rt": 0.86,
+      "p_rt1": 0.21,
       "nivel": 1,
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
@@ -4788,7 +4788,7 @@
       "temp_max": 38.66,
       "umid_med": 38.24,
       "chuva_mm": 0.6,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202641,
@@ -4797,12 +4797,12 @@
       "label": "SE 41/26",
       "data_ini": "2026-10-11",
       "casos": 35,
-      "casos_est": 40.0,
+      "casos_est": 36.0,
       "casos_est_min": 35,
-      "casos_est_max": 51,
-      "incidencia_100k": 4.61,
-      "rt": 0.7,
-      "p_rt1": 0.04,
+      "casos_est_max": 41,
+      "incidencia_100k": 4.14,
+      "rt": 0.65,
+      "p_rt1": 0.02,
       "nivel": 1,
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
@@ -4811,7 +4811,7 @@
       "temp_max": 38.51,
       "umid_med": 44.15,
       "chuva_mm": 0.4,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202642,
@@ -4820,12 +4820,12 @@
       "label": "SE 42/26",
       "data_ini": "2026-10-18",
       "casos": 59,
-      "casos_est": 67.0,
-      "casos_est_min": 60,
-      "casos_est_max": 83,
-      "incidencia_100k": 7.71,
-      "rt": 1.29,
-      "p_rt1": 0.92,
+      "casos_est": 61.0,
+      "casos_est_min": 59,
+      "casos_est_max": 69,
+      "incidencia_100k": 7.02,
+      "rt": 1.23,
+      "p_rt1": 0.87,
       "nivel": 1,
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
@@ -4834,7 +4834,7 @@
       "temp_max": 38.73,
       "umid_med": 43.89,
       "chuva_mm": 1.2,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202643,
@@ -4842,13 +4842,13 @@
       "semana": 43,
       "label": "SE 43/26",
       "data_ini": "2026-10-25",
-      "casos": 38,
-      "casos_est": 50.0,
-      "casos_est_min": 41,
-      "casos_est_max": 69,
-      "incidencia_100k": 5.76,
-      "rt": 0.98,
-      "p_rt1": 0.46,
+      "casos": 39,
+      "casos_est": 43.0,
+      "casos_est_min": 39,
+      "casos_est_max": 54,
+      "incidencia_100k": 4.95,
+      "rt": 0.91,
+      "p_rt1": 0.34,
       "nivel": 1,
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
@@ -4857,7 +4857,7 @@
       "temp_max": 37.55,
       "umid_med": 50.81,
       "chuva_mm": 3.6,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202644,
@@ -4866,12 +4866,12 @@
       "label": "SE 44/26",
       "data_ini": "2026-11-01",
       "casos": 32,
-      "casos_est": 47.5,
-      "casos_est_min": 37,
-      "casos_est_max": 73,
-      "incidencia_100k": 5.47,
-      "rt": 0.88,
-      "p_rt1": 0.25,
+      "casos_est": 38.0,
+      "casos_est_min": 33,
+      "casos_est_max": 51,
+      "incidencia_100k": 4.38,
+      "rt": 0.78,
+      "p_rt1": 0.13,
       "nivel": 1,
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
@@ -4880,7 +4880,7 @@
       "temp_max": 38.6,
       "umid_med": 45.84,
       "chuva_mm": 1.3,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202645,
@@ -4889,12 +4889,12 @@
       "label": "SE 45/26",
       "data_ini": "2026-11-08",
       "casos": 26,
-      "casos_est": 45.0,
-      "casos_est_min": 31,
-      "casos_est_max": 73,
-      "incidencia_100k": 5.18,
-      "rt": 0.86,
-      "p_rt1": 0.22,
+      "casos_est": 35.0,
+      "casos_est_min": 28,
+      "casos_est_max": 51,
+      "incidencia_100k": 4.03,
+      "rt": 0.77,
+      "p_rt1": 0.13,
       "nivel": 1,
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
@@ -4903,7 +4903,7 @@
       "temp_max": 37.67,
       "umid_med": 49.03,
       "chuva_mm": 4.8,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202646,
@@ -4911,13 +4911,13 @@
       "semana": 46,
       "label": "SE 46/26",
       "data_ini": "2026-11-15",
-      "casos": 21,
-      "casos_est": 44.0,
-      "casos_est_min": 28,
-      "casos_est_max": 83,
-      "incidencia_100k": 5.07,
+      "casos": 24,
+      "casos_est": 36.0,
+      "casos_est_min": 26,
+      "casos_est_max": 52,
+      "incidencia_100k": 4.14,
       "rt": 0.91,
-      "p_rt1": 0.33,
+      "p_rt1": 0.35,
       "nivel": 1,
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 1,
@@ -4926,7 +4926,7 @@
       "temp_max": 35.5,
       "umid_med": 59.06,
       "chuva_mm": 6.4,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202647,
@@ -4934,13 +4934,13 @@
       "semana": 47,
       "label": "SE 47/26",
       "data_ini": "2026-11-22",
-      "casos": 22,
-      "casos_est": 51.0,
-      "casos_est_min": 31,
-      "casos_est_max": 95,
-      "incidencia_100k": 5.87,
-      "rt": 1.11,
-      "p_rt1": 0.7,
+      "casos": 34,
+      "casos_est": 49.0,
+      "casos_est_min": 38,
+      "casos_est_max": 70,
+      "incidencia_100k": 5.64,
+      "rt": 1.32,
+      "p_rt1": 0.9,
       "nivel": 1,
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
@@ -4949,7 +4949,7 @@
       "temp_max": 38.67,
       "umid_med": 43.34,
       "chuva_mm": 0.6,
-      "versao_modelo": "2026-12-09"
+      "versao_modelo": "2026-12-21"
     },
     {
       "se": 202648,
@@ -4957,22 +4957,68 @@
       "semana": 48,
       "label": "SE 48/26",
       "data_ini": "2026-11-29",
-      "casos": 3,
-      "casos_est": 39.0,
-      "casos_est_min": 13,
-      "casos_est_max": 113,
-      "incidencia_100k": 4.49,
-      "rt": 0.85,
-      "p_rt1": 0.23,
+      "casos": 21,
+      "casos_est": 40.0,
+      "casos_est_min": 27,
+      "casos_est_max": 66,
+      "incidencia_100k": 4.61,
+      "rt": 1.02,
+      "p_rt1": 0.54,
       "nivel": 1,
       "nivel_label": "Verde (Baixo risco)",
       "receptivo": 0,
       "transmissao": 0,
-      "temp_med": 31.93,
-      "temp_max": 37.57,
-      "umid_med": 48.73,
-      "chuva_mm": 1.2,
-      "versao_modelo": "2026-12-09"
+      "temp_med": 31.66,
+      "temp_max": 37.25,
+      "umid_med": 51.39,
+      "chuva_mm": 12.2,
+      "versao_modelo": "2026-12-21"
+    },
+    {
+      "se": 202649,
+      "ano": 2026,
+      "semana": 49,
+      "label": "SE 49/26",
+      "data_ini": "2026-12-06",
+      "casos": 13,
+      "casos_est": 36.0,
+      "casos_est_min": 19,
+      "casos_est_max": 73,
+      "incidencia_100k": 4.14,
+      "rt": 0.86,
+      "p_rt1": 0.25,
+      "nivel": 1,
+      "nivel_label": "Verde (Baixo risco)",
+      "receptivo": 0,
+      "transmissao": 0,
+      "temp_med": 32.07,
+      "temp_max": 38.0,
+      "umid_med": 48.91,
+      "chuva_mm": 3.1,
+      "versao_modelo": "2026-12-21"
+    },
+    {
+      "se": 202650,
+      "ano": 2026,
+      "semana": 50,
+      "label": "SE 50/26",
+      "data_ini": "2026-12-13",
+      "casos": 4,
+      "casos_est": 33.0,
+      "casos_est_min": 13,
+      "casos_est_max": 91,
+      "incidencia_100k": 3.8,
+      "rt": 0.82,
+      "p_rt1": 0.19,
+      "nivel": 1,
+      "nivel_label": "Verde (Baixo risco)",
+      "receptivo": 0,
+      "transmissao": 0,
+      "temp_med": 32.37,
+      "temp_max": 38.79,
+      "umid_med": 49.56,
+      "chuva_mm": 0.4,
+      "versao_modelo": "2026-12-21"
     }
   ]
 }

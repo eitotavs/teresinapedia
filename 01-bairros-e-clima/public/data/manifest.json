@@ -2,7 +2,7 @@
   "project": "Teresinapédia (THE em Dados)",
   "municipality": "Teresina - PI",
   "ibge_code": "2211001",
-  "updated_at": "2026-12-13T16:39:47Z",
+  "updated_at": "2026-12-24T18:33:29Z",
   "datasets": {
     "ibge_censo_2022": {
       "title": "IBGE Censo 2022 — Bairros e Entorno dos Domicílios",
@@ -20,12 +20,12 @@
       "title": "Monitor InfoDengue + Clima — Teresina (2211001)",
       "source": "InfoDengue (Fiocruz/FGV) + Open-Meteo",
       "status": "real",
-      "records": 205,
+      "records": 207,
       "files": [
         "public/data/infodengue_teresina.json"
       ],
-      "notes": "Série semanal real de SE 01/23 a SE 48/26 (nível atual: Verde (Baixo risco)).",
-      "updated_at": "2026-12-13T04:34:46Z"
+      "notes": "Série semanal real de SE 01/23 a SE 50/26 (nível atual: Verde (Baixo risco)).",
+      "updated_at": "2026-12-24T18:33:29Z"
     },
     "landsat_calor_teresina": {
       "title": "Mapa Térmico Real por Satélite (Landsat 9 · B-R-O Bró)",
