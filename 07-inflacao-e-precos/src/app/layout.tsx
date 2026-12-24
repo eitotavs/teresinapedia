@@ -1,12 +1,25 @@
+import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Header } from "@/components/Header";
 import manifest from "../../public/data/manifest.json";
 
-export const metadata = {
+export const metadata: Metadata = {
+  metadataBase: new URL("https://www.teresinapedia.online"),
   title: "Termômetro da Inflação | Rede Teresinapédia",
   description:
     "Acompanhe o IPCA mensal do IBGE (Brasil e capitais/RMs do Nordeste), a hierarquia completa de produtos e serviços e os indicadores de custo de vida coletados em Teresina e no Piauí.",
+  alternates: { canonical: "/inflacao" },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Teresinapédia",
+    title: "Termômetro da Inflação | Rede Teresinapédia",
+    description:
+      "IPCA oficial do IBGE, Cesta Básica DIEESE, SINAPI-PI e combustíveis ANP em Teresina.",
+    url: "/inflacao",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 const init =
@@ -60,7 +73,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <span>Termômetro da Inflação</span>
               </div>
               <div className="footer-links">
-                <a href="/data/manifest.json">Fontes e métodos em JSON</a>
+                <a href="/inflacao/data/manifest.json">Fontes e métodos em JSON</a>
                 <span aria-hidden="true">·</span>
                 <span>Projeto cívico apartidário</span>
               </div>

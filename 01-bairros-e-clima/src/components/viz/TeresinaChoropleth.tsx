@@ -379,7 +379,6 @@ export function TeresinaChoropleth({
   const fadedStroke = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.08)";
   const zoneInnerStroke = isDark ? "rgba(9, 9, 11, 0.45)" : "rgba(255, 255, 255, 0.55)";
   const hoverStroke = isDark ? "#FFFFFF" : "#09090B";
-  const hoverContrastFill = isThermal ? "#22D3EE" : "#F59E0B";
 
   const handleAreaKey = (
     event: React.KeyboardEvent<SVGPathElement>,
@@ -495,8 +494,8 @@ export function TeresinaChoropleth({
             className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
             aria-hidden="true"
           />
-          <span className="font-display text-[11px] font-bold tracking-[0.14em] text-[var(--ink)] uppercase">
-            MAPA TERESINA
+          <span className="font-display text-[11px] font-semibold tracking-tight text-[var(--ink)]">
+            Mapa de Teresina
           </span>
         </div>
 
@@ -657,7 +656,11 @@ export function TeresinaChoropleth({
                   ? missingFill
                   : interpolateScaleColor(norm, isDark, isThermal);
 
-              const fill = isHovered ? hoverContrastFill : baseFill;
+              const fill = baseFill;
+              const hasActivePreview =
+                activeMode === "zonas"
+                  ? Boolean(previewZone)
+                  : Boolean(previewBairroId);
 
               const stroke = isSelected
                 ? hoverStroke
@@ -670,7 +673,7 @@ export function TeresinaChoropleth({
                 : fadedStroke;
 
               const strokeWidth = isHovered
-                ? 2.1 / zoom
+                ? 2.2 / zoom
                 : isSelected
                 ? 2.0 / zoom
                 : activeMode === "zonas"
@@ -689,7 +692,13 @@ export function TeresinaChoropleth({
                   d={item.d}
                   fill={fill}
                   fillOpacity={
-                    isHovered ? 1 : inZona ? 0.94 : 0.18
+                    isHovered
+                      ? 1
+                      : !inZona
+                      ? 0.16
+                      : hasActivePreview
+                      ? 0.58
+                      : 0.94
                   }
                   stroke={stroke}
                   strokeWidth={strokeWidth}

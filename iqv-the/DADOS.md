@@ -74,7 +74,7 @@ O arquivo [`dados/iqv_the_v1_bairros.csv`](./dados/iqv_the_v1_bairros.csv) usa c
 | `pilar_infra` | decimal / vazio | `0,0` a `100,0` | Nota do **Pilar 4 — Infraestrutura & Mobilidade Urbana** (peso `15%`) |
 | `pilar_educacao` | decimal / vazio | `0,0` a `100,0` | Nota do **Pilar 5 — Educação & Capital Humano** (peso `15%`, régua `75–100%`) |
 
-### 3.2. Os 16 Indicadores Brutos + 2 Derivados Auditáveis
+### 3.2. As 19 Variáveis Oficiais de Entrada + 2 Derivadas Auditáveis
 
 | Coluna | Pilar | Unidade | Baliza no IQV-THE | Descrição |
 | :--- | :---: | :---: | :--- | :--- |

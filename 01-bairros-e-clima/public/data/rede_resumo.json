@@ -1,0 +1,257 @@
+{
+  "geradoEm": "2026-12-24T18:23:30Z",
+  "gasolina": {
+    "inicio": "2026-12-13",
+    "fim": "2026-12-19",
+    "semanasTotal": 102,
+    "n": 24,
+    "media": 6.56,
+    "min": 6.37,
+    "max": 6.89,
+    "baratos": [
+      {
+        "nome": "POSTO NOSSA SENHORA DE FATIMA 2",
+        "bairro": "CENTRO",
+        "bandeira": "BRANCA",
+        "preco": 6.37,
+        "coleta": "2026-12-14"
+      },
+      {
+        "nome": "PLANALTO PETROLEO CAJUINA LTDA",
+        "bairro": "SAO JOAO",
+        "bandeira": "BRANCA",
+        "preco": 6.39,
+        "coleta": "2026-12-17"
+      },
+      {
+        "nome": "PLANALTO PETROLEO UNIAO LTDA",
+        "bairro": "MEMORARE",
+        "bandeira": "IPIRANGA",
+        "preco": 6.39,
+        "coleta": "2026-12-16"
+      },
+      {
+        "nome": "POSTO FLEX COMBUSTIVEIS LTDA",
+        "bairro": "MORROS",
+        "bandeira": "BRANCA",
+        "preco": 6.39,
+        "coleta": "2026-12-15"
+      },
+      {
+        "nome": "POSTO MERCURY SAO CRISTOVAO",
+        "bairro": "SAO CRISTOVAO",
+        "bandeira": "SABBÁ",
+        "preco": 6.39,
+        "coleta": "2026-12-14"
+      }
+    ],
+    "caros": [
+      {
+        "nome": "POSTO MAIS SAO JOAQUIM LTDA",
+        "bairro": "SAO JOAQUIM",
+        "bandeira": "SABBÁ",
+        "preco": 6.89,
+        "coleta": "2026-12-16"
+      },
+      {
+        "nome": "CACIQUE PETROLEO LTDA",
+        "bairro": "NOIVOS",
+        "bandeira": "SABBÁ",
+        "preco": 6.79,
+        "coleta": "2026-12-14"
+      },
+      {
+        "nome": "CACIQUE PETROLEO LTDA",
+        "bairro": "PICARRA",
+        "bandeira": "VIBRA",
+        "preco": 6.79,
+        "coleta": "2026-12-15"
+      }
+    ]
+  },
+  "combustiveis": {
+    "fim": "2026-12-19",
+    "itens": [
+      {
+        "produto": "Diesel S10",
+        "unidade": "R$ / litro",
+        "precoMedio": 7.537,
+        "n": 11
+      },
+      {
+        "produto": "Diesel S500",
+        "unidade": "R$ / litro",
+        "precoMedio": 7.14,
+        "n": 2
+      },
+      {
+        "produto": "Etanol",
+        "unidade": "R$ / litro",
+        "precoMedio": 4.693,
+        "n": 21
+      },
+      {
+        "produto": "GLP",
+        "unidade": "R$ / 13 kg",
+        "precoMedio": 110.0,
+        "n": 1
+      }
+    ]
+  },
+  "voos": {
+    "periodo": [
+      "2025-11",
+      "2026-10"
+    ],
+    "totalMovimentos": 8489,
+    "piorHora": {
+      "hora": "01h",
+      "riscoPct": 19.3,
+      "riscoN": 86,
+      "n": 445
+    },
+    "melhorHora": {
+      "hora": "05h",
+      "riscoPct": 0.8,
+      "riscoN": 2,
+      "n": 255
+    },
+    "pioresHoras": [
+      {
+        "hora": "01h",
+        "riscoPct": 19.3,
+        "riscoN": 86,
+        "n": 445
+      },
+      {
+        "hora": "17h",
+        "riscoPct": 10.0,
+        "riscoN": 72,
+        "n": 717
+      },
+      {
+        "hora": "22h",
+        "riscoPct": 9.8,
+        "riscoN": 18,
+        "n": 184
+      }
+    ],
+    "companhias": [
+      {
+        "codigo": "GLO",
+        "nome": "GOL",
+        "riscoPct": 6.3,
+        "n": 1421
+      },
+      {
+        "codigo": "TAM",
+        "nome": "LATAM",
+        "riscoPct": 7.3,
+        "n": 4724
+      },
+      {
+        "codigo": "AZU",
+        "nome": "Azul",
+        "riscoPct": 8.3,
+        "n": 2342
+      }
+    ]
+  },
+  "solar": {
+    "mediaWhDia": 5582,
+    "picoMes": "set",
+    "picoWhDia": 6490,
+    "minMes": "jan",
+    "minWhDia": 4935,
+    "te": 212.54,
+    "tusd": 792.79,
+    "fioB": 490.76,
+    "tarifaKwh": 1.005,
+    "resolucao": "RESOLUÇÃO HOMOLOGATÓRIA Nº 3.621, DE 2 DE DEZEMBRO DE 2026",
+    "inicio": "2026-12-02",
+    "fim": "2027-12-01"
+  },
+  "inflacao": {
+    "ultimaRef": "2026-11",
+    "br": {
+      "m": 0.36,
+      "ano": 4.47,
+      "a12": 4.82
+    },
+    "regioes": {
+      "BR": {
+        "m": 0.36,
+        "ano": 4.47,
+        "a12": 4.82
+      },
+      "FOR": {
+        "m": 0.22,
+        "ano": 5.04,
+        "a12": 5.22
+      },
+      "SLZ": {
+        "m": 0.46,
+        "ano": 5.69,
+        "a12": 5.49
+      },
+      "REC": {
+        "m": 0.02,
+        "ano": 4.53,
+        "a12": 5.1
+      }
+    },
+    "gruposAlta": [
+      {
+        "nome": "Alimentação e bebidas",
+        "m": 1.7,
+        "ano": 7.25,
+        "a12": 7.54
+      },
+      {
+        "nome": "Despesas pessoais",
+        "m": 0.63,
+        "ano": 5.27,
+        "a12": 5.65
+      },
+      {
+        "nome": "Comunicação",
+        "m": 0.53,
+        "ano": 4.06,
+        "a12": 4.44
+      }
+    ],
+    "gruposQueda": [
+      {
+        "nome": "Artigos de residência",
+        "m": -0.61,
+        "ano": 2.63,
+        "a12": 3.29
+      },
+      {
+        "nome": "Transportes",
+        "m": -0.37,
+        "ano": 1.85,
+        "a12": 2.6
+      },
+      {
+        "nome": "Saúde e cuidados pessoais",
+        "m": -0.31,
+        "ano": 4.6,
+        "a12": 5.14
+      }
+    ],
+    "cestaBasica": {
+      "mes": "2026-11",
+      "valor": 780.76,
+      "anteriorValor": 715.44,
+      "varMesPct": 9.13,
+      "pctSalarioMin": 52.07,
+      "horasTrabalho": "105:58"
+    },
+    "sinapiPi": {
+      "mes": "2026-11",
+      "custoComDeson": 1880.32,
+      "varMesComDeson": 0.04
+    }
+  }
+}

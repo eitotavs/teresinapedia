@@ -7,6 +7,7 @@ import json
 import re
 import shutil
 import subprocess
+import unicodedata
 import zipfile
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -70,6 +71,17 @@ def sunday_of(d: date) -> date:
     return d - timedelta(days=offset)
 
 
+def normalize_bairro(raw: object) -> str | None:
+    """Padroniza bairro ANP em caixa alta sem acento para evitar duplicatas (ex.: SÃO CRISTÓVÃO)."""
+    if raw is None:
+        return None
+    text = str(raw).strip()
+    if not text:
+        return None
+    folded = "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
+    return re.sub(r"\s+", " ", folded).upper()
+
+
 def gas_semiannual_zip(path: Path) -> list[dict]:
     """Lê ZIP semestral da Série Histórica ANP e agrupa Teresina / Gasolina por semana."""
     by_week = defaultdict(dict)
@@ -100,7 +112,7 @@ def gas_semiannual_zip(path: Path) -> list[dict]:
             row.get("Numero Rua", "").strip(),
             row.get("Complemento", "").strip(),
         ]
-        bairro = row.get("Bairro", "").strip() or None
+        bairro = normalize_bairro(row.get("Bairro"))
         bandeira = row.get("Bandeira", "").strip() or None
         nome = row.get("Revenda", "").strip()
         # Se houver duplicata do mesmo CNPJ na mesma semana, mantém a coleta mais recente
@@ -141,7 +153,7 @@ def gas(path, start, end):
             if (not re.fullmatch(r"\d{14}", cnpj) or not start <= day <= end
                     or row[12] != "R$ / litro" or not row[13] > 0 or cnpj in stations):
                 raise ValueError(row)
-            stations[cnpj] = dict(cnpj=cnpj, nome=row[2] or row[1], bairro=row[6],
+            stations[cnpj] = dict(cnpj=cnpj, nome=row[2] or row[1], bairro=normalize_bairro(row[6]),
                                    endereco=", ".join(str(v) for v in row[3:6] if v is not None),
                                    bandeira=row[10], preco=row[13], coleta=str(day))
     finally:

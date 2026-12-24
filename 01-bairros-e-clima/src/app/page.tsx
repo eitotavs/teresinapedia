@@ -8,6 +8,7 @@ import {
   Map, CloudSun, Sparkles, Wallet, Bus, Trees, Store, Landmark, TrendingUp,
 } from "lucide-react";
 import manifest from "../../public/data/manifest.json";
+import redeResumoJson from "../../public/data/rede_resumo.json";
 import { AtlasCoverMap } from "@/components/home/AtlasCoverMap";
 import { PonteEstaiadaBg } from "@/components/home/PonteEstaiadaBg";
 import { Header } from "@/components/layout/Header";
@@ -19,6 +20,54 @@ import { dengue, geo, ibge } from "@/lib/atlas-data";
 import { PROJECT_01_NAV } from "@/lib/catalog";
 import { ESPECIAIS, especialHref, type Especial } from "@/lib/especiais";
 import { formatDateBR, formatDecimal, formatInt } from "@/lib/format";
+import type { RedeResumo } from "@/lib/rede-resumo";
+
+const redeResumo = redeResumoJson as unknown as RedeResumo;
+
+type LiveChip = { label: string; value: string };
+
+function formatBRL(v: number | null | undefined, digits = 2): string {
+  if (v == null) return "—";
+  return `R$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+}
+
+function formatRefMes(ref: string): string {
+  const meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const [y, m] = ref.split("-");
+  const idx = Number(m) - 1;
+  return meses[idx] ? `${meses[idx]}/${y.slice(2)}` : ref;
+}
+
+function getLiveChips(codigo: Especial["codigo"]): LiveChip[] {
+  if (codigo === "01") {
+    const topBairro = [...ibge.bairros]
+      .filter((b) => b.iqv_elegivel !== false && b.indice_urbano != null)
+      .sort((a, b) => (b.indice_urbano ?? 0) - (a.indice_urbano ?? 0))[0];
+    const anoAtual = dengue.resumo_anual[0];
+    return [
+      topBairro ? { label: "Top IQV", value: `${topBairro.nome} · ${formatDecimal(topBairro.indice_urbano)}` } : null,
+      anoAtual ? { label: `Dengue ${anoAtual.ano}`, value: `${formatInt(anoAtual.casos_notificados)} notif.` } : null,
+    ].filter((c): c is LiveChip => Boolean(c));
+  }
+  if (codigo === "02") {
+    const g = redeResumo.gasolina;
+    const p = redeResumo.voos.piorHora;
+    return [
+      g.min != null && g.max != null ? { label: "Gasolina", value: `${formatBRL(g.min)}–${formatBRL(g.max)} (n=${g.n})` } : null,
+      p ? { label: "Pior voo SBTE", value: `${p.hora} · ${formatDecimal(p.riscoPct)}% risco` } : null,
+    ].filter((c): c is LiveChip => Boolean(c));
+  }
+  if (codigo === "07") {
+    const c = redeResumo.inflacao.cestaBasica;
+    const br = redeResumo.inflacao.br;
+    const varStr = c.varMesPct != null ? ` (${c.varMesPct >= 0 ? "+" : ""}${formatDecimal(c.varMesPct)}%)` : "";
+    return [
+      { label: `Cesta ${formatRefMes(c.mes)}`, value: `${formatBRL(c.valor)}${varStr}` },
+      br.a12 != null ? { label: "IPCA 12m", value: `${br.a12 >= 0 ? "+" : ""}${formatDecimal(br.a12)}%` } : null,
+    ].filter((c): c is LiveChip => Boolean(c));
+  }
+  return [];
+}
 
 const editionIcons = { "01": Map, "02": Wallet, "03": Bus, "04": Trees, "05": Store, "06": Landmark, "07": TrendingUp };
 const moduleIcons = { bairros: Map, clima: CloudSun, perguntar: Sparkles };
@@ -48,6 +97,7 @@ function EspecialRow({ especial }: { especial: Especial }) {
   const isLive = status === "no-ar" && Boolean(href);
   const isProject01 = especial.codigo === "01";
   const isExternal = Boolean(href && /^https?:\/\//.test(href));
+  const liveChips = isLive ? getLiveChips(especial.codigo) : [];
 
   return (
     <article
@@ -69,6 +119,20 @@ function EspecialRow({ especial }: { especial: Especial }) {
         </div>
         <p className="portal-row-question">{especial.perguntaCentral}</p>
         <p className="portal-row-description">{especial.descricao}</p>
+
+        {liveChips.length > 0 && (
+          <ul aria-label={`Destaques atuais de ${especial.titulo}`} className="mt-2.5 flex flex-wrap gap-2">
+            {liveChips.map((chip) => (
+              <li
+                key={chip.label}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs"
+              >
+                <span className="text-[var(--ink-secondary)]">{chip.label}:</span>
+                <span className="font-mono font-semibold tabular-nums text-[var(--ink)]">{chip.value}</span>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className="portal-row-meta">
           <ul aria-label={`Módulos de ${especial.titulo}`} className="portal-row-tags">
@@ -110,6 +174,10 @@ function EspecialRow({ especial }: { especial: Especial }) {
               Abrir projeto <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
           )
+        ) : especial.href && /^\/(?![\/\\])/.test(especial.href) ? (
+          <Link href={especial.href} className="portal-text-link">
+            Ver na fila <ArrowUpRight className="size-4" aria-hidden="true" />
+          </Link>
         ) : (
           <span className="portal-row-pending">No roadmap</span>
         )}

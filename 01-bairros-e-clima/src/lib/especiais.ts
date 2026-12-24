@@ -33,7 +33,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
     fontesOficiais: ["ANP", "ANAC", "INPE", "ANEEL"],
     modulos: ["Preços de combustíveis", "Pontualidade de voos", "Simulador solar"],
     status: "no-ar",
-    href: process.env.NEXT_PUBLIC_ESPECIAL_02_URL || "https://teresinapedia-bolso.vercel.app",
+    href: process.env.NEXT_PUBLIC_ESPECIAL_02_URL || "/bolso",
   },
   {
     codigo: "03",
@@ -45,7 +45,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
     fontesOficiais: ["ANEEL", "Inthegra/STRANS", "TCE-PI"],
     modulos: ["Mapa dos apagões", "Linhas e paradas"],
     status: "planejado",
-    href: process.env.NEXT_PUBLIC_ESPECIAL_03_URL,
+    href: process.env.NEXT_PUBLIC_ESPECIAL_03_URL || "/infra",
   },
   {
     codigo: "04",
@@ -57,7 +57,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
     fontesOficiais: ["NASA/USGS Landsat", "INPE", "MapBiomas", "INMET", "Open-Meteo", "IBGE"],
     modulos: ["Ilhas de calor", "Queimadas e vento", "Evolução urbana"],
     status: "planejado",
-    href: process.env.NEXT_PUBLIC_ESPECIAL_04_URL,
+    href: process.env.NEXT_PUBLIC_ESPECIAL_04_URL || "/ambiente",
   },
   {
     codigo: "05",
@@ -69,7 +69,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
     fontesOficiais: ["Receita Federal (CNPJ)", "IBGE"],
     modulos: ["Oferta de serviços", "Negócios por habitante"],
     status: "planejado",
-    href: process.env.NEXT_PUBLIC_ESPECIAL_05_URL,
+    href: process.env.NEXT_PUBLIC_ESPECIAL_05_URL || "/servicos",
   },
   {
     codigo: "06",
@@ -81,7 +81,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
     fontesOficiais: ["Câmara Municipal (SAPL)", "TSE", "Diário Oficial de Teresina", "TCE-PI", "Consumidor.gov.br"],
     modulos: ["Câmara Municipal", "Obras e contas públicas", "Reclamações de consumidores"],
     status: "planejado",
-    href: process.env.NEXT_PUBLIC_ESPECIAL_06_URL,
+    href: process.env.NEXT_PUBLIC_ESPECIAL_06_URL || "/politica",
   },
   {
     codigo: "07",
@@ -93,7 +93,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
     fontesOficiais: ["IBGE SIDRA", "Banco Central (SGS)", "DIEESE", "SINAPI-PI", "ANP"],
     modulos: ["Explorer IPCA Brasil", "Série histórica", "Teresina na prática", "Índices macro BCB"],
     status: "no-ar",
-    href: process.env.NEXT_PUBLIC_ESPECIAL_07_URL || "https://teresinapedia-inflacao.vercel.app",
+    href: process.env.NEXT_PUBLIC_ESPECIAL_07_URL || "/inflacao",
   },
 ];
 

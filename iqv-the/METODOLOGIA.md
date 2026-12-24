@@ -81,7 +81,7 @@ Essa escolha evita o "teatro metodológico" de chamar de *IDH* ou *IPS* um índi
 
 ## 4. Arquitetura dos 5 Pilares, Indicadores e Justificativa dos Pesos
 
-O `IQV-THE v1.0` organiza **16 indicadores reais e não-redundantes** em **5 pilares independentes** (nenhuma variável entra em mais de um pilar).
+O `IQV-THE v1.0` organiza **18 indicadores compostos a partir de 19 variáveis oficiais** em **5 pilares independentes** (nenhuma variável entra em mais de um pilar; o esgoto escalonado combina `esgoto_rede_pct` e `esgoto_adequado_pct`).
 
 ### 4.1. Pesos Inter-Pilares e Justificativa Territorial
 

@@ -1,6 +1,6 @@
 # Roadmap & Controle de Projetos — Rede Teresinapédia (THE em Dados)
 
-> Cada **Especial** é um projeto independente dentro de `Projetos Teresina/` — construído com profundidade editorial máxima, lançado aos poucos em subdomínio próprio e conectado ao final pelo **`00-portal-central/`**.
+> Cada **Especial** é um projeto independente dentro de `Projetos Teresina/` — construído com profundidade editorial máxima, lançado em rota própria sob **`teresinapedia.online/<slug>`** (via `basePath` + *Next.js Rewrites*) e conectado pelo portal central.
 
 ---
 
@@ -15,7 +15,7 @@
 ## Mapa dos Projetos Independentes
 
 ### `01-bairros-e-clima/` — Especial #1: Raio-X dos Bairros & Clima *(v1 pronta)*
-- **Subdomínio sugerido:** `bairros.teresinapedia.online`
+- **Rota oficial:** `teresinapedia.online/01` *(módulos: `/bairros`, `/clima`, `/perguntar`)*
 - [x] **1.1** Base Next.js + identidade original Azul Cobalto + exportação PNG/CSV + URL sync
 - [x] **1.2** **Raio-X dos 123 Bairros (`/bairros`)** — *IBGE Censo 2022 (Tabelas 9923, 9922, 10171 + Malha CD2022)*: mapa coroplético, 12 indicadores, Índice Urbano, aba Por Zona (5 zonas), ranking, comparador A vs B, Card Wrapped e tabela CSV
 - [x] **1.3** **Clima, B-R-O Bró & Dengue (`/clima`)** — *Open-Meteo (2023–2026) + InfoDengue (`2211001`)*: climatologia mensal do B-R-O Bró cruzada com arborização + série semanal de dengue, boletim PNG e tabela CSV
@@ -25,7 +25,7 @@
 ---
 
 ### `02-bolso-teresina/` — Especial #2: O Bolso do Teresinense *(em desenvolvimento)*
-- **Subdomínio sugerido:** `bolso.teresinapedia.online`
+- **Rota oficial:** `teresinapedia.online/bolso` *(projeto Vercel: `teresinapedia-bolso`)*
 - [x] **2.0** Base independente com Next.js, temas claro e escuro, filtros por URL, PNG 2×, CSV e [manifesto das fontes](./02-bolso-teresina/public/data/manifest.json). Testes, lint, tipagem, build e QA local no Chrome.
 - [x] **2.1** **Radar da Gasolina** (`/`) — ANP, 314 observações de gasolina comum em 12 semanas de 27/09 a 19/12/2026. Ranking, fichas, bairro, bandeira e evolução semanal. Altas e quedas entre os mesmos CNPJs em semanas consecutivas, sem inferir conduta.
 - [x] **2.2a** **Voos no Petrônio Portella** (`/voos`) — ANAC VRA, 386 partidas previstas de SBTE em outubro de 2026, linha N. Pontualidade, atrasos >30 min, cancelamentos e frequência histórica por companhia, destino e hora, com tamanho da amostra.
@@ -36,14 +36,14 @@
 ---
 
 ### `03-energia-e-onibus/` — Especial #3: Energia & Mobilidade Urbana
-- **Subdomínio sugerido:** `infra.teresinapedia.online`
+- **Rota prevista:** `teresinapedia.online/infra` *(página "Na fila" já reservada no portal)*
 - [ ] **3.1** **Mapa dos Apagões** — *ANEEL (DEC/FEC Equatorial Piauí)*: ranking dos conjuntos elétricos de Teresina, limite regulatório, sazonalidade e fichas por conjunto
 - [ ] **3.2** **Cadê o Ônibus?** — *Inthegra/STRANS + Transparência/TCE-PI*: cobertura de linhas e paradas por zona, intervalos críticos e histórico de subsídios públicos
 
 ---
 
 ### `04-calor-queimadas-40anos/` — Especial #4: Meio Ambiente, Calor & Memória Urbana
-- **Subdomínio sugerido:** `ambiente.teresinapedia.online`
+- **Rota prevista:** `teresinapedia.online/ambiente` *(página "Na fila" já reservada no portal)*
 - [ ] **4.1** **Ilhas de Calor no B-R-O Bró** — *Dados térmicos de superfície + INMET/Open-Meteo + arborização IBGE*: mapa térmico e Índice de Forno por bairro
 - [ ] **4.2** **Radar de Queimadas & Vento** — *INPE BDQueimadas (Teresina, Timon-MA e entorno) + Open-Meteo vento*: focos ativos/sazonais, vetor do vento e alerta de fumaça por zona
 - [ ] **4.3** **Teresina em 40 Anos** — *MapBiomas (1985 → atual)*: slider temporal da mancha urbana, vegetação nativa e margens dos rios Poti e Parnaíba
@@ -51,13 +51,13 @@
 ---
 
 ### `05-desertos-servicos-cnpj/` — Especial #5: Economia Local & Serviços nos Bairros
-- **Subdomínio sugerido:** `servicos.teresinapedia.online`
+- **Rota prevista:** `teresinapedia.online/servicos` *(página "Na fila" já reservada no portal)*
 - [ ] **5.1** **Desertos de Serviços e Negócios** — *Receita Federal (CNPJ Teresina) + População IBGE*: farmácias, mercados, academias, clínicas e escolas por 10 mil hab. + oportunidade comercial
 
 ---
 
 ### `06-politica-obras-consumidor/` — Especial #6: Política, Contas Públicas & Consumidor
-- **Subdomínio sugerido:** `politica.teresinapedia.online`
+- **Rota prevista:** `teresinapedia.online/politica` *(página "Na fila" já reservada no portal)*
 - [ ] **6.1** **Hemiciclo da Câmara de Teresina** — *Câmara Municipal (SAPL) + TSE*: hemiciclo interativo dos 29 vereadores, fichas individuais (`?ficha=...`) e classificação por IA (projetos de impacto vs. homenagens)
 - [ ] **6.2** **Diário Oficial & Obras Públicas** — *DOM Teresina + TCE-PI (SAGRES / Obras Web)*: feed traduzido por IA, mapa de obras com status/valores/aditivos e visão total vs. per capita
 - [ ] **6.3** **Empresas que Mais Dão Dor de Cabeça** — *Consumidor.gov.br (`Teresina - PI`)*: ranking de reclamações, índice de solução, tempo médio de resposta, nota e agrupamento temático por IA
@@ -65,7 +65,7 @@
 ---
 
 ### `07-inflacao-e-precos/` — Especial #7: Termômetro da Inflação & Custo de Vida *(no ar)*
-- **URL:** https://teresinapedia-inflacao.vercel.app *(subdomínio previsto: `inflacao.teresinapedia.online`)*
+- **Rota oficial:** `teresinapedia.online/inflacao` *(projeto Vercel: `teresinapedia-inflacao`)*
 - [x] **7.0** Projeto independente extraído do Especial #2 com Next.js, temas claro/escuro, filtros por URL, exportação PNG 2×/CSV, testes e [manifesto próprio](./07-inflacao-e-precos/public/data/manifest.json).
 - [x] **7.1** **Explorer IPCA Brasil (IBGE SIDRA `7060`)** — 457 nós (Índice Geral → 9 grupos → subgrupos → itens → subitens), busca sem acento, ranking de altas/quedas e ficha anual sob demanda (`2020+`).
 - [x] **7.2** **Série histórica & BCB SGS** — Brasil vs. RM Fortaleza, RM Recife e município de São Luís (`2012+`), série longa mensal (`1979+`: IPCA × INPC × IGP-M) e painel BCB (`433`, `188`, `189`, `4449`).

@@ -47,6 +47,8 @@ export async function exportElementAsPng(
       cacheBust: true,
       pixelRatio: 2,
       backgroundColor: bgColor,
+      filter: (node) =>
+        !(node instanceof HTMLElement && node.hasAttribute("data-skip")),
       style: {
         padding: "20px",
       },

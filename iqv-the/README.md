@@ -64,7 +64,7 @@ O **`IQV-THE v1.0`** nasceu para responder com rigor estatístico a uma pergunta
 
 O `IQV-THE v1.0` segue os **10 passos do Manual OCDE/JRC (2008)** (*Handbook on Constructing Composite Indicators*), combinando a lente de equidade intraurbana do **IQVU-BH** com a disciplina matemática não-compensatória do **IDH (PNUD)**.
 
-São **16 indicadores reais e não-redundantes** (nenhuma variável aparece em mais de um pilar), organizados em **5 pilares independentes**:
+São **18 indicadores compostos a partir de 19 variáveis oficiais** (nenhuma variável aparece em mais de um pilar), organizados em **5 pilares independentes**:
 
 ```mermaid
 flowchart LR
@@ -173,7 +173,7 @@ O `IQV-THE v1.0` combina exclusivamente duas famílias de fontes públicas abert
 
 ### 1. Sem instalar nada (Excel, Google Sheets, Power BI, QGIS)
 Baixe diretamente os arquivos prontos da pasta [`dados/`](./dados):
-- [`dados/iqv_the_v1_bairros.csv`](./dados/iqv_the_v1_bairros.csv) — todos os 123 bairros + 5 pilares + 16 indicadores (UTF-8 com BOM, abre acentos corretamente no Excel).
+- [`dados/iqv_the_v1_bairros.csv`](./dados/iqv_the_v1_bairros.csv) — todos os 123 bairros + 5 pilares + 18 indicadores (19 variáveis oficiais; UTF-8 com BOM, abre acentos corretamente no Excel).
 - [`dados/iqv_the_v1_zonas.csv`](./dados/iqv_the_v1_zonas.csv) — consolidado das 5 zonas + município.
 - [`dados/iqv_the_v1_bairros.json`](./dados/iqv_the_v1_bairros.json) — formato estruturado para APIs, scripts e web.
 

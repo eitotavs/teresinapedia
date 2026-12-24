@@ -93,7 +93,7 @@ export default function Solar() {
       <Intro
         title="Quanto eu economizaria com energia solar?"
         source="INPE · ANEEL · Equatorial PI"
-        href="/data/manifest.json"
+        href="/bolso/data/manifest.json"
       >
         Simulação residencial B1 convencional para uma unidade em Teresina.
         Projetamos 12 ciclos de dezembro de 2026 a novembro de 2027 com a mesma

@@ -54,15 +54,15 @@ A **Rede Teresinapédia** transforma esses registros oficiais em **Especiais edi
 
 <br />
 
-| # | Especial | Pasta | Subdomínio Previsto | Fontes Oficiais | Status |
+| # | Especial | Pasta | Rota Oficial | Fontes Oficiais | Status |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| **01** | **Raio-X dos Bairros, Qualidade de Vida & Clima** | [`01-bairros-e-clima/`](./01-bairros-e-clima) | `bairros.teresinapedia.online` | IBGE Censo 2022, NASA Landsat 9, InfoDengue, Open-Meteo | ![Pronto v1](https://img.shields.io/badge/Pronto%20v1-10B981?style=flat-square) |
-| **02** | **O Bolso do Teresinense** *(Gasolina, Voos & Solar)* | `02-bolso-teresina/` | `bolso.teresinapedia.online` | ANP, ANAC VRA (`SBTE`), INPE Atlas Solar, ANEEL | ![Próximo](https://img.shields.io/badge/Próximo-3B82F6?style=flat-square) |
-| **03** | **Energia & Mobilidade Urbana** *(Apagões & Ônibus)* | `03-energia-e-onibus/` | `infra.teresinapedia.online` | ANEEL (DEC/FEC), Inthegra/STRANS, TCE-PI | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
-| **04** | **Meio Ambiente, Calor & 40 Anos de Cidade** | `04-calor-queimadas-40anos/` | `ambiente.teresinapedia.online` | Landsat 9, INPE BDQueimadas, MapBiomas (1985–atual) | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
-| **05** | **Desertos de Serviços & Economia Local** | `05-desertos-servicos-cnpj/` | `servicos.teresinapedia.online` | Receita Federal (CNPJ Teresina) + População IBGE | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
-| **06** | **Política, Contas Públicas & Consumidor** | `06-politica-obras-consumidor/` | `politica.teresinapedia.online` | Câmara Municipal (SAPL), TSE, DOM, TCE-PI, Consumidor.gov | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
-| **07** | **Termômetro da Inflação & Custo de Vida** | [`07-inflacao-e-precos/`](./07-inflacao-e-precos) | `inflacao.teresinapedia.online` | IBGE SIDRA, BCB SGS, DIEESE, SINAPI-PI, ANP | ![No ar](https://img.shields.io/badge/No%20ar-10B981?style=flat-square) |
+| **01** | **Raio-X dos Bairros, Qualidade de Vida & Clima** | [`01-bairros-e-clima/`](./01-bairros-e-clima) | `teresinapedia.online/01` | IBGE Censo 2022, NASA Landsat 9, InfoDengue, Open-Meteo | ![Pronto v1](https://img.shields.io/badge/Pronto%20v1-10B981?style=flat-square) |
+| **02** | **O Bolso do Teresinense** *(Gasolina, Voos & Solar)* | `02-bolso-teresina/` | `teresinapedia.online/bolso` | ANP, ANAC VRA (`SBTE`), INPE Atlas Solar, ANEEL | ![No ar](https://img.shields.io/badge/No%20ar-10B981?style=flat-square) |
+| **03** | **Energia & Mobilidade Urbana** *(Apagões & Ônibus)* | `03-energia-e-onibus/` | `teresinapedia.online/infra` | ANEEL (DEC/FEC), Inthegra/STRANS, TCE-PI | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
+| **04** | **Meio Ambiente, Calor & 40 Anos de Cidade** | `04-calor-queimadas-40anos/` | `teresinapedia.online/ambiente` | Landsat 9, INPE BDQueimadas, MapBiomas (1985–atual) | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
+| **05** | **Desertos de Serviços & Economia Local** | `05-desertos-servicos-cnpj/` | `teresinapedia.online/servicos` | Receita Federal (CNPJ Teresina) + População IBGE | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
+| **06** | **Política, Contas Públicas & Consumidor** | `06-politica-obras-consumidor/` | `teresinapedia.online/politica` | Câmara Municipal (SAPL), TSE, DOM, TCE-PI, Consumidor.gov | ![Na fila](https://img.shields.io/badge/Na%20fila-27272A?style=flat-square) |
+| **07** | **Termômetro da Inflação & Custo de Vida** | [`07-inflacao-e-precos/`](./07-inflacao-e-precos) | `teresinapedia.online/inflacao` | IBGE SIDRA, BCB SGS, DIEESE, SINAPI-PI, ANP | ![No ar](https://img.shields.io/badge/No%20ar-10B981?style=flat-square) |
 | **00** | **Portal Central + Copiloto Global** | `00-portal-central/` | `teresinapedia.online` | Agregação de todos os 7 Especiais | ![Fase final](https://img.shields.io/badge/Fase%20final-18181B?style=flat-square) |
 
 ---

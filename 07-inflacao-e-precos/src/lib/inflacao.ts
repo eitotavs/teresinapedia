@@ -622,7 +622,7 @@ export async function fetchResumo(
   fetchFn: typeof fetch = fetch,
 ): Promise<ResumoData | null> {
   const data = await fetchJsonSafe<ResumoData>(
-    "/data/inflacao/resumo.json",
+    "/inflacao/data/inflacao/resumo.json",
     fetchFn,
   );
   if (!data || !data.meta || !Array.isArray(data.meses)) return null;
@@ -633,7 +633,7 @@ export async function fetchHierarquia(
   fetchFn: typeof fetch = fetch,
 ): Promise<HierarquiaData | null> {
   const data = await fetchJsonSafe<HierarquiaData>(
-    "/data/inflacao/hierarquia.json",
+    "/inflacao/data/inflacao/hierarquia.json",
     fetchFn,
   );
   if (!data || !Array.isArray(data.nodes)) return null;
@@ -644,7 +644,7 @@ export async function fetchTeresina(
   fetchFn: typeof fetch = fetch,
 ): Promise<TeresinaData | null> {
   const data = await fetchJsonSafe<TeresinaData>(
-    "/data/inflacao/teresina.json",
+    "/inflacao/data/inflacao/teresina.json",
     fetchFn,
   );
   if (!data || !data.meta) return null;
@@ -660,7 +660,7 @@ export async function fetchSubitensAno(
     return subitensCache.get(ano) ?? null;
   }
   const data = await fetchJsonSafe<SubitensAnoData>(
-    `/data/inflacao/subitens-${ano}.json`,
+    `/inflacao/data/inflacao/subitens-${ano}.json`,
     fetchFn,
   );
   const valid =

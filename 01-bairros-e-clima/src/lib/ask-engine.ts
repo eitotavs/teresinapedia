@@ -1,6 +1,18 @@
 import type { AskMessage, AskResponse, AnswerBlock } from "./ask-types";
 import type { BairroRecord, IbgeCensoDataset, InfoDengueDataset } from "./types";
+import type { RedeResumo } from "./rede-resumo";
 import { METRIC_DOCS } from "./metrics-docs";
+
+const fmtBRL = (n: number | null | undefined, digits = 2) =>
+  n == null ? "Não disponível" : `R$ ${n.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+const fmtPctSigned = (n: number | null | undefined) =>
+  n == null ? "—" : `${n >= 0 ? "+" : ""}${n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+const fmtRef = (ref: string) => {
+  const m = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const [y, mm] = ref.split("-");
+  return m[Number(mm) - 1] ? `${m[Number(mm) - 1]}/${y}` : ref;
+};
+const fmtDateBR = (iso: string) => iso.split("-").reverse().join("/");
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const fmt = (n: number | null | undefined, suffix = "") => n == null ? "Não disponível" : `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}${suffix}`;
@@ -39,7 +51,7 @@ const metrics: Metric[] = [
 const pillars = (b: BairroRecord) => ([{label:"Saneamento",value:b.pilar_saneamento ?? null,weight:30},{label:"Clima B-R-O Bró",value:b.pilar_clima_verde ?? null,weight:25},{label:"Acessibilidade",value:b.pilar_caminhabilidade ?? null,weight:15},{label:"Infra & Mobilidade",value:b.pilar_infra ?? null,weight:15},{label:"Educação",value:b.pilar_educacao ?? null,weight:15}]);
 const sources = ["IBGE Censo 2022", "NASA/USGS Landsat 9"];
 const ficha = (b: BairroRecord) => ({label:`Abrir ficha de ${b.nome}`,href:`/bairros?ficha=${encodeURIComponent(b.id)}`});
-export function buildAnswer(question: string, history: AskMessage[], ibge: IbgeCensoDataset, dengue: InfoDengueDataset | null): AskResponse {
+export function buildAnswer(question: string, history: AskMessage[], ibge: IbgeCensoDataset, dengue: InfoDengueDataset | null, rede?: RedeResumo | null): AskResponse {
   const q = norm(question); let selected = matches(question, ibge.bairros);
   const zones = ibge.zonas.filter(z => new RegExp(`\\b${norm(z.zona)}\\b`).test(q));
   if (zones.length && /\bzona\b/.test(q)) selected = selected.filter(b => norm(b.nome) !== "centro");
@@ -48,7 +60,132 @@ export function buildAnswer(question: string, history: AskMessage[], ibge: IbgeC
   if (selected.length === 1 && /compar|\bvs\b|\bversus\b/.test(q) && /\bcom\b/.test(q) && previous.length && previous[0].id !== selected[0].id) selected = [previous[0],selected[0]];
   const metric = metrics.find(m => m.pattern.test(q));
   const base: AskResponse = {answer:"",mode:"local",blocks:[],links:[],sources,followUps:[]};
-  if (/homicid|violencia|criminalidade|assalto|\brenda\b|\bideb\b/.test(q)) return {...base,answer:"Esta consulta não dispõe de dados auditados por bairro para violência, homicídios, renda ou IDEB. A ausência nesta base não significa que não existam outras fontes. Você pode consultar saneamento, arborização, temperatura de superfície e o IQV-THE aqui.",links:[{label:"Explorar bairros",href:"/bairros"}],followUps:["Como funciona o IQV-THE?","Como está o Mocambinho em arborização?"]};
+  if (/homicid|violencia|criminalidade|assalto|\brenda\b|\bideb\b/.test(q)) return {...base,answer:"Esta consulta não dispõe de dados auditados por bairro para violência, homicídios, renda ou IDEB. A ausência nesta base não significa que não existam outras fontes. Você pode consultar saneamento, arborização, temperatura de superfície, IQV-THE, gasolina, voos, energia solar, cesta básica e IPCA aqui.",links:[{label:"Explorar bairros",href:"/bairros"}],followUps:["Como funciona o IQV-THE?","Onde está a gasolina mais barata?"]};
+  if (rede && /gasolin|combustiv|etanol|diesel|glp|botijao|abastec|postos?(?!\s+de\s+saude)/.test(q)) {
+    const g = rede.gasolina;
+    const etanol = rede.combustiveis.itens.find((i) => i.produto.toLowerCase().includes("etanol"));
+    const ratio = etanol && g.media ? (etanol.precoMedio / g.media) * 100 : null;
+    const extras = rede.combustiveis.itens
+      .filter((i) => i.n > 0)
+      .map((i) => `- **${i.produto}:** ${fmtBRL(i.precoMedio, 2)} (n=${i.n}${i.n <= 5 ? " · amostra reduzida" : ""})`)
+      .join("\n");
+    const blocks: AnswerBlock[] = [
+      {
+        type: "stat_grid",
+        items: [
+          { label: "Mais barata", value: fmtBRL(g.min) },
+          { label: `Média (n=${g.n})`, value: fmtBRL(g.media) },
+          { label: "Mais cara", value: fmtBRL(g.max) },
+          { label: "Etanol / gas.", value: ratio != null ? `${ratio.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—" },
+        ],
+      },
+      {
+        type: "ranking_list",
+        title: "Postos mais baratos na semana",
+        items: g.baratos.map((p, i) => ({
+          id: `posto-${i}`,
+          name: `${p.nome}${p.bairro ? ` · ${p.bairro}` : ""}`,
+          value: p.preco,
+          formatted: fmtBRL(p.preco),
+        })),
+      },
+    ];
+    return {
+      ...base,
+      answer: `### Combustíveis em Teresina · ANP\nRecorte semanal de **${fmtDateBR(g.inicio)} a ${fmtDateBR(g.fim)}** (${g.n} postos de gasolina comum coletados).\n\n${ratio != null ? `O etanol está em **${ratio.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%** da média da gasolina (${ratio <= 70 ? "na faixa favorável de referência de 70%" : "acima da referência prática de 70%"}).\n\n` : ""}${extras ? `**Outros combustíveis (${fmtDateBR(rede.combustiveis.fim)}):**\n${extras}\n\n` : ""}Preços cadastrais da ANP; não substituem o valor no painel hoje e não inferem conduta comercial.`,
+      blocks,
+      sources: ["ANP LPC"],
+      links: [{ label: "Abrir Radar da Gasolina", href: "/bolso" }, { label: "Ver inflação e ANP", href: "/inflacao" }],
+      followUps: ["Qual horário mais atrasa voo em Teresina?", "Quanto está a cesta básica?"],
+    };
+  }
+  if (rede && /voo|aviao|aeroport|atras|cancelament|sbte|petronio|azul|latam|\btam\b|\bgol\b|\bglo\b/.test(q)) {
+    const v = rede.voos;
+    const blocks: AnswerBlock[] = [
+      {
+        type: "stat_grid",
+        items: [
+          { label: "Movimentos", value: v.totalMovimentos.toLocaleString("pt-BR") },
+          { label: "Pior faixa", value: v.piorHora ? `${v.piorHora.hora} · ${fmt(v.piorHora.riscoPct, "%")}` : "—" },
+          { label: "Melhor faixa", value: v.melhorHora ? `${v.melhorHora.hora} · ${fmt(v.melhorHora.riscoPct, "%")}` : "—" },
+        ],
+      },
+      {
+        type: "ranking_list",
+        title: "Risco histórico por companhia (atraso >30 min ou cancel.)",
+        items: v.companhias.map((c) => ({
+          id: c.codigo,
+          name: `${c.nome} (n=${c.n.toLocaleString("pt-BR")})`,
+          value: c.riscoPct,
+          formatted: fmt(c.riscoPct, "%"),
+        })),
+      },
+    ];
+    return {
+      ...base,
+      answer: `### Voos no Petrônio Portella (SBTE)\nSérie ANAC VRA de **${fmtRef(v.periodo[0])} a ${fmtRef(v.periodo[1])}** (${v.totalMovimentos.toLocaleString("pt-BR")} partidas e chegadas previstas, Linha N).\n\n- **Faixas mais críticas (n≥50):** ${v.pioresHoras.map((h) => `${h.hora} (${fmt(h.riscoPct, "%")}, n=${h.n})`).join(" · ")}.\n- **Faixa mais pontual:** ${v.melhorHora ? `${v.melhorHora.hora} (${fmt(v.melhorHora.riscoPct, "%")}, n=${v.melhorHora.n})` : "—"}.\n\nRisco histórico não é previsão individual; exclui outliers com amostra mínima.`,
+      blocks,
+      sources: ["ANAC VRA (SBTE)"],
+      links: [{ label: "Abrir Voos em /bolso", href: "/bolso/voos" }],
+      followUps: ["Energia solar compensa em Teresina?", "Onde está a gasolina mais barata?"],
+    };
+  }
+  if (rede && /\bsolar\b|placa solar|fotovolt|equatorial|fio b|conta de luz|kwh/.test(q)) {
+    const s = rede.solar;
+    const blocks: AnswerBlock[] = [
+      {
+        type: "stat_grid",
+        items: [
+          { label: `Pico (${s.picoMes})`, value: `${s.picoWhDia.toLocaleString("pt-BR")} Wh/m²` },
+          { label: "Média anual", value: `${s.mediaWhDia.toLocaleString("pt-BR")} Wh/m²` },
+          { label: "Tarifa B1", value: `${fmtBRL(s.tarifaKwh, 3)}/kWh` },
+          { label: "Fio B", value: `${fmtBRL(s.fioB / 1000, 3)}/kWh` },
+        ],
+      },
+    ];
+    return {
+      ...base,
+      answer: `### Energia Solar em Teresina · B1 Convencional\nIrradiação média anual de **${s.mediaWhDia.toLocaleString("pt-BR")} Wh/m²·dia**, com pico em **${s.picoMes}** (${s.picoWhDia.toLocaleString("pt-BR")} Wh/m²·dia) e mínimo em **${s.minMes}** (${s.minWhDia.toLocaleString("pt-BR")} Wh/m²·dia).\n\n- **Tarifa Equatorial PI (${s.resolucao}):** TE ${fmtBRL(s.te)}/MWh + TUSD ${fmtBRL(s.tusd)}/MWh (**${fmtBRL(s.tarifaKwh, 3)}/kWh**).\n- **Fio B:** ${fmtBRL(s.fioB)}/MWh na vigência ${fmtDateBR(s.inicio)} a ${fmtDateBR(s.fim)}.\n\nA simulação GD II usa cobrança escalonada do Fio B (60% em 2026, 75% em 2027) e não inclui tributos ou bandeiras.`,
+      blocks,
+      sources: ["INPE Atlas Solar 2017", "ANEEL Tarifas Homologadas"],
+      links: [{ label: "Abrir Simulador Solar", href: "/bolso/solar" }],
+      followUps: ["Onde está a gasolina mais barata?", "Quanto está a cesta básica?"],
+    };
+  }
+  if (rede && /cesta basic|ipca|inflac|dieese|sinapi|custo de vida|salario minim|mais subiu/.test(q)) {
+    const inf = rede.inflacao;
+    const c = inf.cestaBasica;
+    const si = inf.sinapiPi;
+    const blocks: AnswerBlock[] = [
+      {
+        type: "stat_grid",
+        items: [
+          { label: `Cesta ${fmtRef(c.mes)}`, value: fmtBRL(c.valor) },
+          { label: "Do salário mín.", value: `${c.pctSalarioMin.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` },
+          { label: `IPCA BR (${fmtRef(inf.ultimaRef)})`, value: fmtPctSigned(inf.br.a12) },
+          { label: "SINAPI-PI", value: `${fmtBRL(si.custoComDeson)}/m²` },
+        ],
+      },
+      {
+        type: "comparison_table",
+        title: `IPCA ${fmtRef(inf.ultimaRef)} — Brasil e capitais próximas`,
+        columns: ["Brasil", "Fortaleza", "São Luís", "Recife"],
+        rows: [
+          { label: "No mês", values: ["BR", "FOR", "SLZ", "REC"].map((k) => fmtPctSigned(inf.regioes[k]?.m)) },
+          { label: "No ano", values: ["BR", "FOR", "SLZ", "REC"].map((k) => fmtPctSigned(inf.regioes[k]?.ano)) },
+          { label: "12 meses", values: ["BR", "FOR", "SLZ", "REC"].map((k) => fmtPctSigned(inf.regioes[k]?.a12)) },
+        ],
+      },
+    ];
+    return {
+      ...base,
+      answer: `### Inflação & Custo de Vida · ${fmtRef(inf.ultimaRef)}\n- **Cesta básica em Teresina (DIEESE, ${fmtRef(c.mes)}):** **${fmtBRL(c.valor)}**${c.varMesPct != null ? ` (**${fmtPctSigned(c.varMesPct)}** no mês)` : ""} — equivalente a **${c.horasTrabalho}h** de trabalho.\n- **Maiores altas do IPCA no mês:** ${inf.gruposAlta.map((g) => `${g.nome} (${fmtPctSigned(g.m)})`).join(" · ")}.\n- **Quedas no mês:** ${inf.gruposQueda.map((g) => `${g.nome} (${fmtPctSigned(g.m)})`).join(" · ")}.\n- **SINAPI-PI (${fmtRef(si.mes)}):** ${fmtBRL(si.custoComDeson)}/m² (com desoneração).\n\nTeresina não integra as 16 áreas de pesquisa do IPCA do IBGE; por isso comparamos com Fortaleza, São Luís e Recife.`,
+      blocks,
+      sources: ["IBGE SIDRA (7060/2296/6586)", "DIEESE/Conab"],
+      links: [{ label: "Abrir Termômetro da Inflação", href: "/inflacao" }],
+      followUps: ["Onde está a gasolina mais barata?", "Como está a dengue em Teresina?"],
+    };
+  }
   if (/metodolog|como funciona|como calcul|formula|pilares|pesos/.test(q) && (!metric || metric.key === "indice_urbano" || /iqv|qiv|qualidade de vida/.test(q))) {
     const d=METRIC_DOCS.indice_urbano;
     return {...base,answer:`### Como funciona o IQV-THE v1.0\n${d.shortDefinition}\n\n- Saneamento & Saúde Ambiental: **30%**\n- Clima B-R-O Bró: **25%**\n- Acessibilidade: **15%**\n- Infra & Mobilidade: **15%**\n- Educação: **15%**\n\nDentro de cada pilar, os indicadores usam média aritmética ponderada e balizas fixas. Entre pilares, usa-se **média geométrica ponderada**, que penaliza desequilíbrios, com piso 1. ${d.formula}\n\n**Elegibilidade:** 121 bairros têm ao menos 50 domicílios e os cinco pilares. Santa Rosa tem 2 domicílios e sigilo; Redonda tem 22. Árvores Verdes é elegível com clima parcial, pois não há pixel Landsat válido.\n\n${d.limitations}`,links:[{label:"Explorar bairros",href:"/bairros"}],followUps:["Qual o melhor bairro em IQV?","Como está o Jóquei?"]};
@@ -103,5 +240,5 @@ export function buildAnswer(question: string, history: AskMessage[], ibge: IbgeC
     const list=valid.sort((a,b)=>(Number(a[m.key])-Number(b[m.key]))*(asc?1:-1)).slice(0,5);
     return {...base,answer:`### ${asc?"Menores":"Maiores"} valores de ${m.label}${zone?` na zona ${zone.zona}`:""}\nForam considerados bairros com pelo menos 50 domicílios e dados disponíveis${m.key==="indice_urbano"?", elegíveis ao IQV":""}.${m.key==="temp_superficie_c"?" A temperatura de superfície Landsat não é temperatura do ar.":""}`,blocks:[{type:"ranking_list",items:list.map(b=>({id:b.id,name:b.nome,value:Number(b[m.key]),formatted:fmt(Number(b[m.key]),m.unit)}))}],links:[{label:`Ver mapa de ${m.label}`,href:`/bairros?metrica=${m.key}&aba=mapa`}],followUps:["Como funciona o IQV-THE?","Quais bairros sofrem déficit de sombra?"]};
   }
-  return {...base,answer:"Posso ajudar a explorar os dados dos bairros, o IQV-THE, arborização, infraestrutura, clima e dengue. Experimente informar um bairro ou um indicador.",links:[{label:"Explorar bairros",href:"/bairros"},{label:"Ver clima",href:"/clima"}],followUps:["Como funciona o IQV-THE?","Como está o Jóquei?"]};
+  return {...base,answer:"Posso ajudar com dados dos 123 bairros (IQV-THE, arborização, calor e saneamento), clima e dengue, gasolina/etanol, voos no Petrônio Portella, energia solar, cesta básica e IPCA. Experimente perguntar direto sobre um bairro ou tema.",links:[{label:"Explorar bairros",href:"/bairros"},{label:"Ver /bolso",href:"/bolso"},{label:"Ver /inflacao",href:"/inflacao"}],followUps:["Onde está a gasolina mais barata?","Quanto está a cesta básica?","Como está o Jóquei?"]};
 }

@@ -44,6 +44,7 @@ export function InsightsBox({
 
           <button
             type="button"
+            data-skip
             onClick={handleExport}
             disabled={exporting}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-ink)] disabled:opacity-50"

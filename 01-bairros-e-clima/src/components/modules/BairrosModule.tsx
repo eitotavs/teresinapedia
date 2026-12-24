@@ -24,6 +24,7 @@ import {
   formatPct,
 } from "@/lib/format";
 import { exportElementAsPng } from "@/lib/export";
+import { landsatById } from "@/lib/atlas-data";
 import { ModuleTabs } from "@/components/layout/ModuleTabs";
 import { CornerCard } from "@/components/ui/CornerCard";
 import { KpiCard } from "@/components/ui/KpiCard";
@@ -558,6 +559,7 @@ export function BairrosModule() {
         calcadaIlusoriaPop: 0,
         desertoMobilidade: [] as BairroRecord[],
         desertoMobilidadePop: 0,
+        idososCalcada: [] as BairroRecord[],
       };
     }
 
@@ -676,6 +678,19 @@ export function BairrosModule() {
       .filter((b) => (b.ponto_onibus_pct ?? 100) < 5)
       .reduce((acc, b) => acc + b.populacao, 0);
 
+    // 4. Paradoxo 60+: bairros mais idosos (elegíveis) × calçada livre / rampa / calor
+    const idososCalcada = [...base]
+      .filter(
+        (b) =>
+          b.iqv_elegivel !== false &&
+          typeof b.pct_idosos_60plus === "number"
+      )
+      .sort(
+        (a, b) =>
+          (b.pct_idosos_60plus ?? 0) - (a.pct_idosos_60plus ?? 0) ||
+          b.populacao - a.populacao
+      );
+
     return {
       abismoEsgoto,
       abismoEsgotoPop,
@@ -690,6 +705,7 @@ export function BairrosModule() {
       calcadaIlusoriaPop,
       desertoMobilidade,
       desertoMobilidadePop,
+      idososCalcada,
     };
   }, [censo, zona]);
 
@@ -2218,6 +2234,76 @@ export function BairrosModule() {
                   </button>
                 </div>
               </section>
+
+              {/* Card 4: Paradoxo 60+ (Mais idosos, menos calçada livre) */}
+              {analisesData.idososCalcada.length > 0 && (
+                <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+                  <div className="p-5 sm:p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="font-mono text-[10px] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400">
+                          Demografia &amp; acessibilidade
+                        </div>
+                        <h3 className="font-display mt-1 text-base font-bold text-[var(--ink)] sm:text-lg">
+                          Mais idosos, menos calçada livre
+                        </h3>
+                        <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--ink-secondary)]">
+                          Bairros elegíveis com maior parcela de moradores 60+ anos
+                          cruzados com calçada livre de obstáculos, rampa e calor de
+                          superfície (Landsat 9 · 10/09/2025).
+                        </p>
+                      </div>
+                      <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                        Top {Math.min(8, analisesData.idososCalcada.length)} bairros 60+
+                      </span>
+                    </div>
+
+                    <div className="mt-4 overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-[var(--border)] text-[11px] text-[var(--ink-muted)]">
+                            <th className="py-2 pr-3 font-medium">Bairro</th>
+                            <th className="px-3 py-2 text-right font-medium">60+ anos</th>
+                            <th className="px-3 py-2 text-right font-medium">Calçada livre</th>
+                            <th className="px-3 py-2 text-right font-medium">Rampa</th>
+                            <th className="py-2 pl-3 text-right font-medium">Solo (LST)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[var(--border)]/60">
+                          {analisesData.idososCalcada.slice(0, 8).map((b) => (
+                            <tr
+                              key={b.id}
+                              onClick={() => updateParams({ ficha: b.id })}
+                              className="cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]"
+                            >
+                              <td className="py-2.5 pr-3">
+                                <div className="font-medium text-[var(--ink)]">{b.nome}</div>
+                                <div className="text-[10px] text-[var(--ink-muted)]">
+                                  Zona {b.zona} · {formatInt(b.populacao)} hab.
+                                </div>
+                              </td>
+                              <td className="px-3 py-2.5 text-right font-mono font-semibold text-[var(--ink)] tabular-nums">
+                                {formatPct(b.pct_idosos_60plus ?? null, 1)}
+                              </td>
+                              <td className="px-3 py-2.5 text-right font-mono text-amber-700 tabular-nums dark:text-amber-400">
+                                {formatPct(b.calcada_livre_pct ?? null, 1)}
+                              </td>
+                              <td className="px-3 py-2.5 text-right font-mono text-[var(--ink-secondary)] tabular-nums">
+                                {formatPct(b.rampa_pct ?? null, 1)}
+                              </td>
+                              <td className="py-2.5 pl-3 text-right font-mono text-[var(--ink-secondary)] tabular-nums">
+                                {b.temp_superficie_c != null
+                                  ? `${formatDecimal(b.temp_superficie_c, 1)}°C`
+                                  : "—"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </section>
+              )}
             </>
           )}
         </div>
@@ -2482,7 +2568,7 @@ export function BairrosModule() {
                   `wrapped-${wrappedBairro.nome
                     .toLowerCase()
                     .replace(/\s+/g, "-")}.png`,
-                  "IBGE Censo 2022"
+                  "IBGE Censo 2022 · NASA Landsat 9 (10/09/2025)"
                 );
                 setExportingWrapped(false);
               }}
@@ -2597,6 +2683,49 @@ export function BairrosModule() {
                     </div>
                   )}
 
+                  {/* Selo térmico Landsat 9 + Amplitude interna p90−p10 */}
+                  {(() => {
+                    const thermal = landsatById[wrappedBairro.id];
+                    const hasLst = wrappedBairro.temp_superficie_c != null;
+                    const p10 = thermal?.temp_superficie_p10_c ?? null;
+                    const p90 = thermal?.temp_superficie_p90_c ?? null;
+                    const amp =
+                      p10 !== null && p90 !== null ? p90 - p10 : null;
+                    const tag =
+                      amp === null
+                        ? null
+                        : amp >= 8
+                        ? "Dois Climas"
+                        : amp <= 2.5 && (wrappedBairro.temp_superficie_c ?? 0) >= 45
+                        ? "Chapa de Concreto"
+                        : null;
+                    return (
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-[11px]">
+                        <div className="flex items-center gap-1.5">
+                          <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
+                          <span className="text-[var(--ink-secondary)]">
+                            Solo (Landsat 9 · 10/09/2025):{" "}
+                            <strong className="font-mono text-[var(--ink)] tabular-nums">
+                              {hasLst
+                                ? `${formatDecimal(wrappedBairro.temp_superficie_c, 1)}°C`
+                                : "Sem leitura"}
+                            </strong>
+                          </span>
+                        </div>
+                        {amp !== null && (
+                          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--ink-muted)] tabular-nums">
+                            Δ {formatDecimal(amp, 1)}°C (p10–p90)
+                            {tag && (
+                              <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 font-sans font-semibold text-amber-700 dark:text-amber-400">
+                                {tag}
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()}
+
                   {/* Grade dos 6 indicadores */}
                   <div className="mt-4 grid grid-cols-2 gap-2.5">
                     {(
@@ -2681,9 +2810,9 @@ export function BairrosModule() {
                   </div>
 
                   {/* Rodapé de assinatura do pôster */}
-                  <div className="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-3 font-mono text-[10px] text-[var(--ink-muted)]">
-                    <span>Fonte: IBGE · Censo 2022</span>
-                    <span>Teresina · PI</span>
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-1 border-t border-[var(--border)] pt-3 font-mono text-[9.5px] text-[var(--ink-muted)]">
+                    <span>IBGE Censo 2022 · Landsat 9 (solo, 10/09/2025 ~10h15)</span>
+                    <span>teresinapedia.online</span>
                   </div>
                 </div>
               </CornerCard>
@@ -3214,6 +3343,101 @@ export function BairrosModule() {
                 ))}
               </div>
             </div>
+
+            {/* Mini-faixa discreta: Chapa de Concreto (p10–p90) & Paradoxo 60+ */}
+            {(() => {
+              const thermal = landsatById[activeFicha.id];
+              const p10 = thermal?.temp_superficie_p10_c ?? null;
+              const p90 = thermal?.temp_superficie_p90_c ?? null;
+              const mean = activeFicha.temp_superficie_c ?? null;
+              const amp = p10 !== null && p90 !== null ? p90 - p10 : null;
+              const scalePos = (v: number) =>
+                Math.max(0, Math.min(100, ((v - 38) / (54 - 38)) * 100));
+              const thermalTag =
+                amp === null
+                  ? null
+                  : amp >= 8
+                  ? "Dois Climas"
+                  : amp <= 2.5 && (mean ?? 0) >= 45
+                  ? "Chapa de Concreto"
+                  : null;
+              const idosos = activeFicha.pct_idosos_60plus ?? null;
+              const livre = activeFicha.calcada_livre_pct ?? null;
+              const riscoDuplo =
+                idosos !== null && idosos >= 18 && livre !== null && livre < 10;
+
+              if (amp === null && idosos === null) return null;
+
+              return (
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-xs">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[var(--ink)]">
+                      Perfil térmico &amp; 60+
+                    </span>
+                    <span className="font-mono text-[10px] text-[var(--ink-muted)]">
+                      Landsat 9 (solo) · IBGE
+                    </span>
+                  </div>
+
+                  {amp !== null && p10 !== null && p90 !== null && (
+                    <div className="mb-2.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="text-[var(--ink-secondary)]">
+                          Amplitude interna (p10–p90)
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[var(--ink)] tabular-nums">
+                          Δ {formatDecimal(amp, 1)}°C
+                          {thermalTag && (
+                            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-sans text-[10px] font-semibold text-amber-700 dark:text-amber-400">
+                              {thermalTag}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="relative mt-1.5 h-2 rounded-full bg-[var(--border)]">
+                        <div
+                          className="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-blue-500 via-amber-500 to-rose-500"
+                          style={{
+                            left: `${scalePos(p10)}%`,
+                            width: `${Math.max(3, scalePos(p90) - scalePos(p10))}%`,
+                          }}
+                        />
+                        {mean !== null && (
+                          <div
+                            className="absolute top-1/2 h-3 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--ink)]"
+                            style={{ left: `${scalePos(mean)}%` }}
+                          />
+                        )}
+                      </div>
+                      <div className="mt-1 flex justify-between font-mono text-[10px] text-[var(--ink-muted)] tabular-nums">
+                        <span>p10: {formatDecimal(p10, 1)}°C</span>
+                        <span>p90: {formatDecimal(p90, 1)}°C</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {idosos !== null && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/70 pt-2 text-[11px]">
+                      <span className="text-[var(--ink-secondary)]">
+                        60+:{" "}
+                        <strong className="font-mono text-[var(--ink)] tabular-nums">
+                          {formatPct(idosos, 1)}
+                        </strong>{" "}
+                        · Calçada livre:{" "}
+                        <strong className="font-mono text-[var(--ink)] tabular-nums">
+                          {formatPct(livre, 1)}
+                        </strong>
+                      </span>
+                      {riscoDuplo && (
+                        <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-400">
+                          Risco duplo
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
               <div className="p-4">

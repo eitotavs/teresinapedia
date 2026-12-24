@@ -12,7 +12,7 @@ import { TeresinaEmblem } from "./ui/TeresinaEmblem";
 import { useTheme } from "./theme/ThemeProvider";
 
 const CENTRAL_URL = "https://www.teresinapedia.online";
-const BOLSO_URL = "https://teresinapedia-bolso.vercel.app";
+const BOLSO_URL = "https://www.teresinapedia.online/bolso";
 
 const sections = [
   ["#explorer", "Explorer", Search],

@@ -663,7 +663,7 @@ export default function InflacaoPage() {
           <h1>Quanto a inflação está pesando no bolso em Teresina?</h1>
           <div className="source">
             <a
-              href="/data/manifest.json"
+              href="/inflacao/data/manifest.json"
               className="source-pill"
               title="Ver manifesto de fontes e hashes"
             >

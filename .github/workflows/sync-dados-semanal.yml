@@ -1,0 +1,65 @@
+name: Sync semanal de dados (01 e 02)
+
+on:
+  schedule:
+    # Segundas-feiras às 06:00 em Teresina (09:00 UTC)
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-semanal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: 02-bolso-teresina/pipelines/requirements.txt
+
+      - name: Instalar dependências
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends libarchive-tools
+          python -m pip install --upgrade pip
+          pip install -r 02-bolso-teresina/pipelines/requirements.txt
+
+      - name: Atualizar InfoDengue + Open-Meteo (Projeto 01)
+        working-directory: 01-bairros-e-clima
+        run: python pipelines/fetch_infodengue.py
+
+      - name: Atualizar ANP / ANAC / Solar (Projeto 02)
+        working-directory: 02-bolso-teresina
+        run: python pipelines/sync_all.py
+
+      - name: Atualizar resumo da rede e auditar dados
+        run: |
+          python scripts/build-rede-resumo.py
+          python scripts/audit-dados.py
+
+      - name: Abrir/atualizar PR se houver mudanças nos JSONs
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: bot/sync-semanal
+          delete-branch: true
+          commit-message: "chore(dados): sync semanal (01 InfoDengue + 02 ANP/ANAC/Solar)"
+          title: "chore(dados): atualização semanal (01 e 02)"
+          body: |
+            Atualização automática dos datasets públicos de **01-bairros-e-clima** (`InfoDengue` + `Open-Meteo`) e **02-bolso-teresina** (`ANP` + `ANAC` + `INPE/ANEEL`).
+
+            - Auditoria executada via `python scripts/audit-dados.py` (confira o log do job antes de fazer merge).
+            - Nota: `02-bolso-teresina/pipelines/sync_all.py` ainda define `last_start` manualmente para a cobertura `.xlsx` da ANP; parametrize essa data quando quiser puxar novas semanas automaticamente.
+          labels: |
+            dados
+            automated
+          add-paths: |
+            01-bairros-e-clima/public/data/
+            02-bolso-teresina/public/data/

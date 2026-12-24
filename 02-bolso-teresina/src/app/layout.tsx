@@ -1,12 +1,25 @@
+import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Header } from "@/components/Header";
 import manifest from "../../public/data/manifest.json";
 
-export const metadata = {
+export const metadata: Metadata = {
+  metadataBase: new URL("https://www.teresinapedia.online"),
   title: "Quanto Custa, Teresina? | Rede Teresinapédia",
   description:
     "Compare preços de gasolina em Teresina, consulte partidas no Petrônio Portella e simule a geração solar residencial.",
+  alternates: { canonical: "/bolso" },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Teresinapédia",
+    title: "Quanto Custa, Teresina? | Rede Teresinapédia",
+    description:
+      "Compare preços de gasolina em Teresina, consulte pontualidade de voos no Petrônio Portella e simule a geração solar residencial.",
+    url: "/bolso",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 const init =
@@ -60,7 +73,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <span>Quanto Custa, Teresina?</span>
               </div>
               <div className="footer-links">
-                <a href="/data/manifest.json">Fontes e métodos em JSON</a>
+                <a href="/bolso/data/manifest.json">Fontes e métodos em JSON</a>
                 <span aria-hidden="true">·</span>
                 <span>Projeto cívico apartidário</span>
               </div>
