@@ -193,7 +193,7 @@ function EspecialRow({ especial }: { especial: Especial }) {
 
       <div className="portal-row-action">
         {isLive && href ? (
-          isExternal ? (
+          isExternal || !isProject01 ? (
             <a href={href} className="portal-cta portal-row-cta">
               Abrir projeto <ArrowUpRight className="size-4" aria-hidden="true" />
             </a>

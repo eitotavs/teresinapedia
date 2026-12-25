@@ -482,7 +482,7 @@ export function ApagoesClient({ data }: { data: ApagoesDataset }) {
               OpenStreetMap, entorno do IBGE 2022 e calor de superfície Landsat 9.
             </p>
           </div>
-          <Link href="/onibus" className="btn-primary">
+          <Link href="/onibus" prefetch={false} className="btn-primary">
             <span>Explorar Ônibus &amp; Calor</span>
             <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
           </Link>

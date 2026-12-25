@@ -659,7 +659,7 @@ export function OnibusClient({
               Piauí e o cruzamento Apagão × Clima.
             </p>
           </div>
-          <Link href="/" className="btn-ghost">
+          <Link href="/" prefetch={false} className="btn-ghost">
             <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
             <span>Voltar para Mapa dos Apagões</span>
           </Link>

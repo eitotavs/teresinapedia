@@ -15,12 +15,12 @@ import {
   Search,
 } from "lucide-react";
 import type { DatasetStatusEntry, RedeStatus, StatusNivel } from "@/lib/rede-status";
-import { formatDateBR, formatInt } from "@/lib/format";
+import { formatInt } from "@/lib/format";
 
 function formatUpdated(iso: string | null): string {
   if (!iso) return "—";
-  if (/^\d{4}-\d{2}-\d{2}/.test(iso)) return formatDateBR(iso);
-  return iso;
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
 }
 
 function StatusPill({ status }: { status: StatusNivel }) {

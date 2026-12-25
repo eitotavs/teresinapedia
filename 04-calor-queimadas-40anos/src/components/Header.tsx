@@ -84,6 +84,7 @@ export function Header() {
           >
             <Link
               href="/"
+              prefetch={false}
               className="hover-surface inline-flex min-h-8 items-center whitespace-nowrap rounded-md px-3 text-xs font-semibold text-[var(--ink)]"
             >
               Teresina em 40 Verões
@@ -98,6 +99,7 @@ export function Header() {
                 <Link
                   key={href}
                   href={href}
+                  prefetch={false}
                   aria-current={active ? "page" : undefined}
                   className={`btn-press inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold ${
                     active
@@ -125,6 +127,7 @@ export function Header() {
               <Link
                 key={href}
                 href={href}
+                prefetch={false}
                 aria-current={active ? "page" : undefined}
                 className={`btn-press inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold ${
                   active

@@ -57,13 +57,14 @@ export function Header() {
             className="wrap project-nav"
             aria-label="Módulos de Luz e Linha"
           >
-            <Link href="/" className="project-label">
+            <Link href="/" prefetch={false} className="project-label">
               Especial #03 · Luz e Linha
             </Link>
             <span className="project-sep" aria-hidden="true" />
             {routes.map(([href, title, Symbol]) => (
               <Link
                 href={href}
+                prefetch={false}
                 key={href}
                 className="project-tab"
                 aria-current={href === path ? "page" : undefined}
@@ -84,6 +85,7 @@ export function Header() {
           {routes.map(([href, title, Symbol]) => (
             <Link
               href={href}
+              prefetch={false}
               key={href}
               className="mobile-tab"
               aria-current={href === path ? "page" : undefined}
