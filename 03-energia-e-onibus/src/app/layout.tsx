@@ -9,7 +9,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: light)", color: "#F4EFE6" },
     { media: "(prefers-color-scheme: dark)", color: "#09090B" },
   ],
 };
@@ -51,7 +51,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body>
+      <body className="atlas-mesh-bg">
         <a className="skip" href="#conteudo">
           Pular para o conteúdo
         </a>

@@ -221,7 +221,7 @@ export function MapBiomasTimeline({
       {/* Barra de controles temporais */}
       <div
         data-skip="true"
-        className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 sm:p-4"
+        className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-3.5 sm:p-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -342,7 +342,7 @@ export function MapBiomasTimeline({
       {/* Palco visual: Composição territorial animada + Área empilhada 1985–2025 */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[0.95fr_1.25fr]">
         {/* Anel territorial + barras GSAP */}
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-4">
           <div className="flex items-center justify-between gap-3">
             <div ref={yearBadgeRef}>
               <div className="text-[11px] font-semibold text-[var(--accent-ink)]">
@@ -456,7 +456,7 @@ export function MapBiomasTimeline({
         </div>
 
         {/* Gráfico de área empilhada (1985–2025) clicável */}
-        <div className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <div className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span className="font-display text-sm font-bold text-[var(--ink)]">
               Evolução da cobertura do município ({firstYear}–{lastYear})

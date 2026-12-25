@@ -145,16 +145,8 @@ export function PageIntro({
   methodology: ReactNode;
 }) {
   return (
-    <section className="mb-6 pt-3 sm:pt-5">
-      <div className="font-mono-num text-xs font-medium text-[var(--accent-ink)]">
-        {editionLabel}
-      </div>
-      <h1 className="hero-title mt-2">{title}</h1>
-      <p className="mt-3 max-w-[68ch] text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]">
-        {subtitle}
-      </p>
-
-      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+    <section className="mb-4 pt-2 sm:pt-3">
+      <div className="flex flex-wrap items-center gap-2">
         <a
           href={sourceHref}
           target="_blank"
@@ -165,11 +157,16 @@ export function PageIntro({
           <span>{sourceLabel}</span>
         </a>
         <span className="font-mono-num text-xs text-[var(--ink-muted)]">
-          Atualizado em {updatedLabel}
+          {editionLabel} · Atualizado em {updatedLabel}
         </span>
       </div>
 
-      <details className="methodology mt-4">
+      <h1 className="hero-title mt-2">{title}</h1>
+      <p className="mt-1.5 max-w-[74ch] text-xs leading-snug text-[var(--ink-secondary)] sm:text-sm">
+        {subtitle}
+      </p>
+
+      <details className="methodology mt-3">
         <summary>
           <BookOpen
             className="size-4 shrink-0 text-[var(--accent-ink)]"
@@ -252,7 +249,7 @@ export function ActiveFilterBar({
   onClear: () => void;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs shadow-[var(--glass-highlight)] backdrop-blur-md">
       <div className="flex min-w-0 flex-wrap items-center gap-2 text-[var(--ink-secondary)]">
         <span className="font-semibold text-[var(--ink)]">Recorte ativo:</span>
         <span className="min-w-0 break-words">{summary}</span>

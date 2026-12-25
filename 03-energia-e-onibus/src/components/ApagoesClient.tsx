@@ -188,66 +188,10 @@ export function ApagoesClient({ data }: { data: ApagoesDataset }) {
         }
       />
 
-      {/* Resumo editorial com botão próprio de PNG */}
-      <SummaryCard
-        exportName="teresina-resumo-apagoes-aneel"
-        sourceCredit={`ANEEL Dados Abertos (geração ${fmtDateBR(data.aneel_data_geracao)}) · Equatorial Piauí`}
-      >
-        <p>
-          Em <span className="hl-mark">{r.ano_completo_mais_recente}</span>{" "}
-          (último ano fechado), o teresinense nos{" "}
-          <span className="hl-mark">
-            {r.conjuntos_ativos_exclusivos} conjuntos exclusivos da capital
-          </span>{" "}
-          ficou em média{" "}
-          <span className="hl-mark">{fmtHours(r.dec_exclusivos_completo)}</span>{" "}
-          sem luz (limite médio de{" "}
-          {fmtHours(r.limite_dec_exclusivos_completo, 1)}), uma queda forte em
-          relação ao pico de 26,88 h em 2021.
-        </p>
-        <p>
-          Ainda assim,{" "}
-          <span className="hl-mark">
-            {r.conjuntos_acima_limite_dec_completo} dos{" "}
-            {r.conjuntos_ativos_total} conjuntos
-          </span>{" "}
-          que atendem Teresina estouraram o teto da ANEEL em{" "}
-          {r.ano_completo_mais_recente}: nos urbanos exclusivos,{" "}
-          <span className="hl-mark">
-            {r.pior_conjunto_exclusivo.nome} ({fmtHours(r.pior_conjunto_exclusivo.dec)})
-          </span>{" "}
-          teve quase o dobro de horas no escuro de{" "}
-          <span className="hl-mark">
-            {r.melhor_conjunto_exclusivo.nome} ({fmtHours(r.melhor_conjunto_exclusivo.dec)})
-          </span>
-          ; na borda norte/rural,{" "}
-          <span className="hl-mark">
-            {r.pior_conjunto_geral.nome} atingiu{" "}
-            {fmtHours(r.pior_conjunto_geral.dec)}
-          </span>{" "}
-          (mais que o dobro do teto de {fmtHours(r.pior_conjunto_geral.limite_dec, 1)}).
-        </p>
-        <p>
-          Entre {r.compensacao_serie_ano_inicio} e {fmtYmBR(r.ultimo_mes_apurado)},
-          a Equatorial Piauí pagou{" "}
-          <span className="hl-mark">
-            {fmtBRL(r.compensacao_acumulada_todos_rs, true)}
-          </span>{" "}
-          em compensações por violação de continuidade nos conjuntos de Teresina
-          — e os apagões atingem o pico no{" "}
-          <span className="hl-mark">
-            período chuvoso ({fmtHours(cc.dec_medio_mensal_chuvoso_jan_abr)}/mês,
-            máximo em {cc.pior_mes.label})
-          </span>
-          , com segunda alta no B-R-O Bró (
-          {fmtHours(cc.dec_medio_mensal_bro_bro_set_dez)}/mês).
-        </p>
-      </SummaryCard>
-
       {/* Filtros sincronizados na URL */}
       <section
         aria-label="Filtros do Mapa dos Apagões"
-        className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
       >
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
           <span>Ano de apuração</span>
@@ -323,7 +267,7 @@ export function ApagoesClient({ data }: { data: ApagoesDataset }) {
             className={`min-h-[42px] rounded-[10px] border px-3 text-left text-xs font-semibold transition-colors ${
               somenteViolacao
                 ? "border-[var(--rose-border)] bg-[var(--rose-bg)] text-[var(--rose-ink)]"
-                : "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)]"
+                : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] shadow-[var(--glass-highlight)] backdrop-blur-md"
             }`}
           >
             {somenteViolacao
@@ -338,6 +282,27 @@ export function ApagoesClient({ data }: { data: ApagoesDataset }) {
         hasFilters={hasFilters}
         onClear={() => clear(stress ? ["stress"] : [])}
       />
+
+      {/* Painel 1: Ranking de Conjuntos Elétricos — abre logo na primeira dobra */}
+      <Panel
+        title={`Quanto tempo cada conjunto elétrico ficou sem luz em ${ano}?`}
+        subtitle="Clique em qualquer conjunto para abrir a ficha completa com evolução mensal, causas das interrupções e o Guia de Compensação ANEEL."
+        source={`ANEEL Dados Abertos · Equatorial Piauí (${ano})`}
+        metric="dec_fec"
+        rows={rankingCsv}
+        exportSlug={`teresina-apagoes-conjuntos-${ano}`}
+        headerRight={
+          <span className="badge">
+            {pluralize(filtered.length, "conjunto", "conjuntos")}
+          </span>
+        }
+      >
+        <ConjuntosBarChart
+          items={filtered}
+          selectedId={selectedConjunto?.id ?? null}
+          onSelect={(id) => change({ ficha: id })}
+        />
+      </Panel>
 
       {/* 4 KPIs do recorte */}
       <section
@@ -412,27 +377,6 @@ export function ApagoesClient({ data }: { data: ApagoesDataset }) {
         </div>
       </section>
 
-      {/* Painel 1: Ranking de Conjuntos Elétricos */}
-      <Panel
-        title={`Quanto tempo cada conjunto elétrico ficou sem luz em ${ano}?`}
-        subtitle="Clique em qualquer conjunto para abrir a ficha completa com evolução mensal, causas das interrupções e o Guia de Compensação ANEEL."
-        source={`ANEEL Dados Abertos · Equatorial Piauí (${ano})`}
-        metric="dec_fec"
-        rows={rankingCsv}
-        exportSlug={`teresina-apagoes-conjuntos-${ano}`}
-        headerRight={
-          <span className="badge">
-            {pluralize(filtered.length, "conjunto", "conjuntos")}
-          </span>
-        }
-      >
-        <ConjuntosBarChart
-          items={filtered}
-          selectedId={selectedConjunto?.id ?? null}
-          onSelect={(id) => change({ ficha: id })}
-        />
-      </Panel>
-
       {/* Painel 2: Extra #03a — Apagão × Clima */}
       <Panel
         title="Apagão × Clima: a luz cai mais no B-R-O Bró ou na temporada de chuvas?"
@@ -466,6 +410,62 @@ export function ApagoesClient({ data }: { data: ApagoesDataset }) {
           onSelectYear={(y) => change({ ano: String(y) })}
         />
       </Panel>
+
+      {/* Resumo editorial no final (padrão da Rede Teresinapédia) */}
+      <SummaryCard
+        exportName="teresina-resumo-apagoes-aneel"
+        sourceCredit={`ANEEL Dados Abertos (geração ${fmtDateBR(data.aneel_data_geracao)}) · Equatorial Piauí`}
+      >
+        <p>
+          Em <span className="hl-mark">{r.ano_completo_mais_recente}</span>{" "}
+          (último ano fechado), o teresinense nos{" "}
+          <span className="hl-mark">
+            {r.conjuntos_ativos_exclusivos} conjuntos exclusivos da capital
+          </span>{" "}
+          ficou em média{" "}
+          <span className="hl-mark">{fmtHours(r.dec_exclusivos_completo)}</span>{" "}
+          sem luz (limite médio de{" "}
+          {fmtHours(r.limite_dec_exclusivos_completo, 1)}), uma queda forte em
+          relação ao pico de 26,88 h em 2021.
+        </p>
+        <p>
+          Ainda assim,{" "}
+          <span className="hl-mark">
+            {r.conjuntos_acima_limite_dec_completo} dos{" "}
+            {r.conjuntos_ativos_total} conjuntos
+          </span>{" "}
+          que atendem Teresina estouraram o teto da ANEEL em{" "}
+          {r.ano_completo_mais_recente}: nos urbanos exclusivos,{" "}
+          <span className="hl-mark">
+            {r.pior_conjunto_exclusivo.nome} ({fmtHours(r.pior_conjunto_exclusivo.dec)})
+          </span>{" "}
+          teve quase o dobro de horas no escuro de{" "}
+          <span className="hl-mark">
+            {r.melhor_conjunto_exclusivo.nome} ({fmtHours(r.melhor_conjunto_exclusivo.dec)})
+          </span>
+          ; na borda norte/rural,{" "}
+          <span className="hl-mark">
+            {r.pior_conjunto_geral.nome} atingiu{" "}
+            {fmtHours(r.pior_conjunto_geral.dec)}
+          </span>{" "}
+          (mais que o dobro do teto de {fmtHours(r.pior_conjunto_geral.limite_dec, 1)}).
+        </p>
+        <p>
+          Entre {r.compensacao_serie_ano_inicio} e {fmtYmBR(r.ultimo_mes_apurado)},
+          a Equatorial Piauí pagou{" "}
+          <span className="hl-mark">
+            {fmtBRL(r.compensacao_acumulada_todos_rs, true)}
+          </span>{" "}
+          em compensações por violação de continuidade nos conjuntos de Teresina
+          — e os apagões atingem o pico no{" "}
+          <span className="hl-mark">
+            período chuvoso ({fmtHours(cc.dec_medio_mensal_chuvoso_jan_abr)}/mês,
+            máximo em {cc.pior_mes.label})
+          </span>
+          , com segunda alta no B-R-O Bró (
+          {fmtHours(cc.dec_medio_mensal_bro_bro_set_dez)}/mês).
+        </p>
+      </SummaryCard>
 
       {/* Chamada natural para o módulo 3.2 */}
       <section className="panel-card">

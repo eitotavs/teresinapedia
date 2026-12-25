@@ -7,24 +7,27 @@
 
 :root {
   color-scheme: light;
-  --bg: #ffffff;
-  --surface: #f8fafc;
-  --surface-elevated: #ffffff;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --ink: #09090b;
-  --ink-secondary: #475569;
-  --ink-muted: #64748b;
+  --bg: #f4efe6;
+  --surface: rgba(250, 247, 241, 0.56);
+  --surface-solid: rgba(250, 247, 241, 0.96);
+  --surface-elevated: rgba(236, 229, 216, 0.68);
+  --glass-inner: rgba(244, 239, 230, 0.50);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --border: rgba(17, 24, 39, 0.13);
+  --border-strong: rgba(17, 24, 39, 0.22);
+  --ink: #111827;
+  --ink-secondary: #263042;
+  --ink-muted: #475569;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.1);
+  --accent-soft: rgba(37, 99, 235, 0.13);
   --accent-ink: #1d4ed8;
-  --chart-grid: rgba(15, 23, 42, 0.08);
-  --overlay: rgba(9, 9, 11, 0.56);
+  --chart-grid: rgba(17, 24, 39, 0.08);
+  --overlay: rgba(17, 24, 39, 0.48);
 
   /* Cores semânticas (usadas apenas em dados térmicos, alertas e legendas) */
-  --sem-emerald: #059669;
-  --sem-emerald-soft: rgba(5, 150, 105, 0.11);
+  --sem-emerald: #047857;
+  --sem-emerald-soft: rgba(16, 185, 129, 0.11);
   --sem-amber: #d97706;
   --sem-amber-soft: rgba(217, 119, 6, 0.12);
   --sem-rose: #dc2626;
@@ -40,19 +43,22 @@
 .dark {
   color-scheme: dark;
   --bg: #09090b;
-  --surface: #111113;
-  --surface-elevated: #18181b;
-  --border: #242429;
-  --border-strong: #32323a;
-  --ink: #fafafa;
-  --ink-secondary: #a1a1aa;
-  --ink-muted: #71717a;
+  --surface: rgba(17, 17, 21, 0.50);
+  --surface-solid: rgba(17, 17, 21, 0.95);
+  --surface-elevated: rgba(28, 28, 35, 0.66);
+  --glass-inner: rgba(9, 9, 13, 0.44);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --ink: #ffffff;
+  --ink-secondary: #e4e4e7;
+  --ink-muted: #c4c4cc;
   --accent: #3b82f6;
   --accent-hover: #2563eb;
-  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-soft: rgba(59, 130, 246, 0.18);
   --accent-ink: #60a5fa;
-  --chart-grid: rgba(255, 255, 255, 0.08);
-  --overlay: rgba(0, 0, 0, 0.76);
+  --chart-grid: rgba(255, 255, 255, 0.10);
+  --overlay: rgba(0, 0, 0, 0.74);
 
   --sem-emerald: #34d399;
   --sem-emerald-soft: rgba(16, 185, 129, 0.14);
@@ -85,6 +91,31 @@ body {
   flex-direction: column;
   min-height: 100dvh;
   background-color: var(--bg);
+  color: var(--ink);
+}
+
+/* Superfície base com Mesh Estático B — Cobalto + Solar (padrão da Rede Teresinapédia) */
+.atlas-mesh-bg {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(52% 58% at 14% 12%, rgba(37, 99, 235, 0.14), transparent 72%),
+    radial-gradient(46% 54% at 88% 14%, rgba(245, 158, 11, 0.16), transparent 70%),
+    radial-gradient(48% 50% at 55% 96%, rgba(234, 88, 12, 0.07), transparent 74%);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+
+.dark .atlas-mesh-bg {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(52% 58% at 14% 12%, rgba(37, 99, 235, 0.24), transparent 72%),
+    radial-gradient(46% 54% at 88% 14%, rgba(245, 158, 11, 0.18), transparent 70%),
+    radial-gradient(48% 50% at 55% 96%, rgba(30, 64, 175, 0.14), transparent 74%);
+  background-attachment: fixed;
+}
+
+select option {
+  background-color: var(--surface-solid);
   color: var(--ink);
 }
 
@@ -178,11 +209,14 @@ textarea {
   top: 12px;
 }
 
-/* Superfícies & botões interativos com transições explícitas (sem transition: all) */
+/* Superfícies translúcidas com vidro fosco (padrão Rede Teresinapédia) */
 .card-surface {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
+  box-shadow: var(--glass-highlight);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .btn-press {
@@ -250,9 +284,11 @@ dialog.tp-dialog::backdrop {
   overflow: hidden;
   border-radius: 18px;
   border: 1px solid var(--border-strong);
-  background-color: var(--surface-elevated);
+  background-color: var(--surface-solid);
   color: var(--ink);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), var(--glass-highlight);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   animation: tp-modal-in 180ms var(--ease-out);
 }
 

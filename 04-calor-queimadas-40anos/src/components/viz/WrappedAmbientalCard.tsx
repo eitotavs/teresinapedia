@@ -86,7 +86,7 @@ export function WrappedAmbientalCard({
               : `Fora do ranking oficial · ${bairro.motivo_inelegivel ?? "Cobertura parcial"}`}
           </p>
 
-          <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+          <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-4">
             <div className="flex items-baseline justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
                 <Flame
@@ -123,7 +123,7 @@ export function WrappedAmbientalCard({
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2.5">
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-3">
               <div className="text-[11px] text-[var(--ink-muted)]">
                 Superfície Landsat 9
               </div>
@@ -137,7 +137,7 @@ export function WrappedAmbientalCard({
               </div>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-3">
               <div className="inline-flex items-center gap-1 text-[11px] text-[var(--ink-muted)]">
                 <Trees
                   className="size-3.5 text-[var(--sem-emerald)]"
@@ -153,7 +153,7 @@ export function WrappedAmbientalCard({
               </div>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-3">
               <div className="text-[11px] text-[var(--ink-muted)]">
                 Pico térmico (p90)
               </div>
@@ -165,7 +165,7 @@ export function WrappedAmbientalCard({
               </div>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-3">
               <div className="inline-flex items-center gap-1 text-[11px] text-[var(--ink-muted)]">
                 <ShieldAlert
                   className="size-3.5 text-[var(--sem-amber)]"
@@ -184,7 +184,7 @@ export function WrappedAmbientalCard({
             </div>
           </div>
 
-          <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+          <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
             Contexto da cidade (MapBiomas Col. 11): entre 1985 e 2025, a mancha
             urbana cresceu{" "}
             <strong className="text-[var(--ink)]">

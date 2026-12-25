@@ -150,41 +150,77 @@ export function QuarentaAnosModule({
         }
       />
 
-      <InsightsSummary
-        sourceCredit={`MapBiomas Brasil ${activeData.colecao} (${firstYear}–${lastYear} · IBGE 2211001)`}
-        exportName="teresina-40-anos-mapbiomas-resumo"
+      {/* Seletores sincronizados via URL */}
+      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
+          <span>Ano em foco no slider</span>
+          <select
+            aria-label="Ano em foco"
+            value={selectedYear}
+            onChange={(e) =>
+              setParams({
+                ano: Number(e.target.value) === lastYear ? null : e.target.value,
+              })
+            }
+            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 font-mono-num text-[var(--ink)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+          >
+            {yearsDesc.map((s) => (
+              <option key={s.ano} value={s.ano}>
+                {s.ano} — Urbana {formatPct(s.urbana_pct)} · Veg. Nativa{" "}
+                {formatPct(s.vegetacao_nativa_pct)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
+          <span>Comparar com o ano</span>
+          <select
+            aria-label="Comparar com o ano"
+            value={compareYear}
+            onChange={(e) =>
+              setParams({
+                comparar:
+                  Number(e.target.value) === firstYear ? null : e.target.value,
+              })
+            }
+            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 font-mono-num text-[var(--ink)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+          >
+            {activeData.serie_anual.map((s) => (
+              <option key={s.ano} value={s.ano}>
+                {s.ano} — Urbana {formatHa(s.urbana_ha)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <ActiveFilterBar
+        summary={activeSummary}
+        hasFilters={hasFilters}
+        onClear={() => clearParams(true)}
+      />
+
+      {/* Painel 1: Slider temporal GSAP + Área empilhada — abre logo na primeira dobra */}
+      <DataPanel
+        title={`Teresina ano a ano (${firstYear} → ${lastYear})`}
+        subtitle="Arraste o slider ou aperte Animar para acompanhar quatro décadas de uso da terra em Teresina."
+        sourceCredit={`MapBiomas Brasil ${activeData.colecao} (30m · IBGE 2211001)`}
+        metricId="mapbiomas_cobertura"
+        csvRows={serieCsvRows}
+        exportSlug="teresina-mapbiomas-41-anos"
+        testId="panel-timeline-40anos"
       >
-        <p>
-          Em {activeData.anos_total} anos ({firstYear}–{lastYear}), a área
-          urbanizada de Teresina saltou de{" "}
-          <span className="hl-mark">{formatHa(r.urbana_inicio_ha)}</span> para{" "}
-          <span className="hl-mark">{formatHa(r.urbana_fim_ha)}</span> —{" "}
-          <span className="hl-mark">
-            {formatDec(r.urbana_fator ?? 2.7, 2)}× maior
-          </span>{" "}
-          (+{formatInt(r.urbana_campos_futebol)} campos de futebol de cidade
-          nova).
-        </p>
-        <p>
-          No mesmo período, o município perdeu{" "}
-          <span className="hl-mark">
-            {formatHa(Math.abs(r.vegetacao_delta_ha))} de vegetação nativa (
-            {formatDec(r.vegetacao_delta_pct ?? -21, 1)}%)
-          </span>{" "}
-          — o equivalente a{" "}
-          <span className="hl-mark">
-            {formatInt(r.vegetacao_campos_futebol_perdidos)} campos de futebol
-          </span>{" "}
-          — enquanto agropecuária/pastagem subiu de{" "}
-          {formatHa(r.agropecuaria_inicio_ha)} para{" "}
-          <span className="hl-mark">{formatHa(r.agropecuaria_fim_ha)}</span> e a
-          lâmina de rios e lagoas recuou{" "}
-          <span className="hl-mark">
-            {formatSigned(r.agua_delta_ha, " ha")}
-          </span>
-          .
-        </p>
-      </InsightsSummary>
+        <MapBiomasTimeline
+          serie={activeData.serie_anual}
+          selectedYear={selectedYear}
+          compareYear={compareYear}
+          onSelectYear={(yr) =>
+            setParams({ ano: yr === lastYear ? null : String(yr) }, true)
+          }
+          onOpenYearFicha={(yr) => setParams({ ficha: `ano:${yr}` })}
+        />
+      </DataPanel>
 
       {/* KPIs */}
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -261,78 +297,6 @@ export function QuarentaAnosModule({
           </p>
         </button>
       </div>
-
-      {/* Seletores sincronizados via URL */}
-      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-          <span>Ano em foco no slider</span>
-          <select
-            aria-label="Ano em foco"
-            value={selectedYear}
-            onChange={(e) =>
-              setParams({
-                ano: Number(e.target.value) === lastYear ? null : e.target.value,
-              })
-            }
-            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 font-mono-num text-[var(--ink)]"
-          >
-            {yearsDesc.map((s) => (
-              <option key={s.ano} value={s.ano}>
-                {s.ano} — Urbana {formatPct(s.urbana_pct)} · Veg. Nativa{" "}
-                {formatPct(s.vegetacao_nativa_pct)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-          <span>Comparar com o ano</span>
-          <select
-            aria-label="Comparar com o ano"
-            value={compareYear}
-            onChange={(e) =>
-              setParams({
-                comparar:
-                  Number(e.target.value) === firstYear ? null : e.target.value,
-              })
-            }
-            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 font-mono-num text-[var(--ink)]"
-          >
-            {activeData.serie_anual.map((s) => (
-              <option key={s.ano} value={s.ano}>
-                {s.ano} — Urbana {formatHa(s.urbana_ha)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      <ActiveFilterBar
-        summary={activeSummary}
-        hasFilters={hasFilters}
-        onClear={() => clearParams(true)}
-      />
-
-      {/* Painel 1: Slider temporal GSAP + Área empilhada */}
-      <DataPanel
-        title={`Teresina ano a ano (${firstYear} → ${lastYear})`}
-        subtitle="Arraste o slider ou aperte Animar para acompanhar quatro décadas de uso da terra em Teresina."
-        sourceCredit={`MapBiomas Brasil ${activeData.colecao} (30m · IBGE 2211001)`}
-        metricId="mapbiomas_cobertura"
-        csvRows={serieCsvRows}
-        exportSlug="teresina-mapbiomas-41-anos"
-        testId="panel-timeline-40anos"
-      >
-        <MapBiomasTimeline
-          serie={activeData.serie_anual}
-          selectedYear={selectedYear}
-          compareYear={compareYear}
-          onSelectYear={(yr) =>
-            setParams({ ano: yr === lastYear ? null : String(yr) }, true)
-          }
-          onOpenYearFicha={(yr) => setParams({ ficha: `ano:${yr}` })}
-        />
-      </DataPanel>
 
       {/* Painel 2: Comparador direto Ano A vs Ano B + Timon */}
       <DataPanel
@@ -414,7 +378,7 @@ export function QuarentaAnosModule({
           </div>
 
           {activeData.timon_comparativo && (
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-4 text-xs">
               <div className="font-display text-sm font-bold text-[var(--ink)]">
                 Do outro lado do rio: Timon (MA)
               </div>
@@ -470,7 +434,7 @@ export function QuarentaAnosModule({
             {activeData.subclasses.slice(0, 9).map((sc) => (
               <div
                 key={sc.classe}
-                className="flex min-w-0 flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-xs"
+                className="flex min-w-0 flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-3 text-xs"
               >
                 <div className="min-w-0">
                   <div className="break-words font-semibold text-[var(--ink)]">
@@ -562,7 +526,7 @@ export function QuarentaAnosModule({
           <button
             type="button"
             onClick={() => setShowFullTable((v) => !v)}
-            className="btn-press hover-surface inline-flex min-h-10 cursor-pointer items-center rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--accent-ink)]"
+            className="btn-press hover-surface inline-flex min-h-10 cursor-pointer items-center rounded-full border border-[var(--border)] bg-[var(--glass-inner)] px-4 text-xs font-semibold text-[var(--accent-ink)]"
           >
             {showFullTable
               ? "Mostrar os 12 anos mais recentes"
@@ -570,6 +534,43 @@ export function QuarentaAnosModule({
           </button>
         </div>
       </DataPanel>
+
+      {/* Resumo editorial no final (padrão da Rede Teresinapédia) */}
+      <InsightsSummary
+        sourceCredit={`MapBiomas Brasil ${activeData.colecao} (${firstYear}–${lastYear} · IBGE 2211001)`}
+        exportName="teresina-40-anos-mapbiomas-resumo"
+      >
+        <p>
+          Em {activeData.anos_total} anos ({firstYear}–{lastYear}), a área
+          urbanizada de Teresina saltou de{" "}
+          <span className="hl-mark">{formatHa(r.urbana_inicio_ha)}</span> para{" "}
+          <span className="hl-mark">{formatHa(r.urbana_fim_ha)}</span> —{" "}
+          <span className="hl-mark">
+            {formatDec(r.urbana_fator ?? 2.7, 2)}× maior
+          </span>{" "}
+          (+{formatInt(r.urbana_campos_futebol)} campos de futebol de cidade
+          nova).
+        </p>
+        <p>
+          No mesmo período, o município perdeu{" "}
+          <span className="hl-mark">
+            {formatHa(Math.abs(r.vegetacao_delta_ha))} de vegetação nativa (
+            {formatDec(r.vegetacao_delta_pct ?? -21, 1)}%)
+          </span>{" "}
+          — o equivalente a{" "}
+          <span className="hl-mark">
+            {formatInt(r.vegetacao_campos_futebol_perdidos)} campos de futebol
+          </span>{" "}
+          — enquanto agropecuária/pastagem subiu de{" "}
+          {formatHa(r.agropecuaria_inicio_ha)} para{" "}
+          <span className="hl-mark">{formatHa(r.agropecuaria_fim_ha)}</span> e a
+          lâmina de rios e lagoas recuou{" "}
+          <span className="hl-mark">
+            {formatSigned(r.agua_delta_ha, " ha")}
+          </span>
+          .
+        </p>
+      </InsightsSummary>
 
       {/* Ficha detalhada do ano (?ficha=ano:...) */}
       {fichaAno && (

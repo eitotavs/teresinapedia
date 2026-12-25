@@ -108,7 +108,7 @@ export function FireMapSvg({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)]">
+    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--glass-inner)]">
       <div className="relative">
         {/* HUD superior esquerdo */}
         <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[235px] rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)]/95 px-3 py-2 text-xs shadow-sm backdrop-blur-md">

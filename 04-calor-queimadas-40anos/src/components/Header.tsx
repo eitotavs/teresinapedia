@@ -20,8 +20,8 @@ const ROUTES = [
 const NETWORK_LINKS = [
   { href: "/", label: "Central" },
   { href: "/#projetos", label: "Projetos" },
+  { href: "/01", label: "Bairros e clima" },
   { href: "/status", label: "Status" },
-  { href: "/perguntar", label: "Perguntar" },
 ] as const;
 
 export function Header() {
@@ -33,7 +33,7 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)] pt-[env(safe-area-inset-top,0px)] shadow-[var(--glass-highlight)] backdrop-blur-md">
         <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
@@ -77,7 +77,7 @@ export function Header() {
           </button>
         </div>
 
-        <div className="hidden border-t border-[var(--border)] bg-[var(--surface)] md:block">
+        <div className="hidden border-t border-[var(--border)] md:block">
           <nav
             aria-label="Módulos de Teresina em 40 Verões"
             className="mx-auto flex max-w-[1320px] items-center gap-1 px-6 py-1.5"
@@ -103,7 +103,7 @@ export function Header() {
                   aria-current={active ? "page" : undefined}
                   className={`btn-press inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold ${
                     active
-                      ? "bg-[var(--accent)] text-white"
+                      ? "bg-[#2563eb] text-white"
                       : "hover-surface text-[var(--ink-secondary)]"
                   }`}
                 >
@@ -119,7 +119,7 @@ export function Header() {
       <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] z-50 flex justify-center px-3 md:hidden">
         <nav
           aria-label="Módulos de Teresina em 40 Verões"
-          className="pointer-events-auto flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)]/95 p-1 shadow-xl backdrop-blur-md"
+          className="pointer-events-auto flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface-solid)] p-1 shadow-xl backdrop-blur-md"
         >
           {ROUTES.map(({ href, shortLabel, Icon }) => {
             const active = pathname === href;
@@ -131,7 +131,7 @@ export function Header() {
                 aria-current={active ? "page" : undefined}
                 className={`btn-press inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold ${
                   active
-                    ? "bg-[var(--accent)] text-white"
+                    ? "bg-[#2563eb] text-white"
                     : "text-[var(--ink-secondary)]"
                 }`}
               >

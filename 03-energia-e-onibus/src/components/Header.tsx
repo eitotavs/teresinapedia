@@ -36,8 +36,8 @@ export function Header() {
           <nav className="network-nav" aria-label="Navegação da rede">
             <a href={`${CENTRAL_URL}/`}>Central</a>
             <a href={`${CENTRAL_URL}/#projetos`}>Projetos</a>
+            <a href={`${CENTRAL_URL}/01`}>Bairros e clima</a>
             <a href={`${CENTRAL_URL}/status`}>Status</a>
-            <a href={`${CENTRAL_URL}/perguntar`}>Perguntar</a>
           </nav>
 
           <button

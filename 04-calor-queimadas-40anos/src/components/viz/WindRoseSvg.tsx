@@ -39,7 +39,7 @@ export function WindRoseSvg({
   const [tx, ty] = polarToXY(wind.direcao_transporte_deg, maxR * 0.82);
 
   return (
-    <div className="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+    <div className="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-display text-sm font-bold text-[var(--ink)]">
           Rosa dos ventos · {modeLabel}

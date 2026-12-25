@@ -206,48 +206,116 @@ export function QueimadasModule({
         }
       />
 
-      <InsightsSummary
-        sourceCredit="INPE BDQueimadas (2016–2026) + Open-Meteo Archive (2023–2026)"
-        exportName="teresina-queimadas-vento-resumo"
+      {/* Filtros sincronizados via URL */}
+      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
+          <span>Escopo no mapa</span>
+          <select
+            aria-label="Filtrar escopo dos focos"
+            value={escopo}
+            onChange={(e) =>
+              setParams({
+                escopo: e.target.value === "todos" ? null : e.target.value,
+              })
+            }
+            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+          >
+            <option value="todos">Teresina + Timon + Entorno</option>
+            <option value="teresina">Somente Teresina (PI)</option>
+            <option value="timon">Somente Timon (MA)</option>
+            <option value="entorno">Somente entorno imediato</option>
+          </select>
+        </label>
+
+        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
+          <span>Ano plotado no mapa</span>
+          <select
+            aria-label="Filtrar ano dos focos"
+            value={anoMapa}
+            onChange={(e) =>
+              setParams({
+                ano: e.target.value === "todos" ? null : e.target.value,
+              })
+            }
+            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+          >
+            <option value="todos">2024–2026 (3 anos)</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+          </select>
+        </label>
+
+        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
+          <span>Estação no mapa</span>
+          <select
+            aria-label="Filtrar estação"
+            value={periodo}
+            onChange={(e) =>
+              setParams({
+                periodo: e.target.value === "todos" ? null : e.target.value,
+              })
+            }
+            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+          >
+            <option value="todos">Ano inteiro (Jan–Dez)</option>
+            <option value="bro_bro">Somente B-R-O Bró (Set–Dez)</option>
+            <option value="fora_bro">Fora do B-R-O Bró (Jan–Ago)</option>
+          </select>
+        </label>
+
+        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
+          <span>Regime da Rosa dos Ventos</span>
+          <select
+            aria-label="Escolher regime de vento"
+            value={ventoMode}
+            onChange={(e) =>
+              setParams({
+                vento: e.target.value === "bro_bro" ? null : e.target.value,
+              })
+            }
+            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+          >
+            <option value="bro_bro">B-R-O Bró (Set–Dez)</option>
+            <option value="geral">Ano inteiro (2023–2026)</option>
+          </select>
+        </label>
+      </div>
+
+      <ActiveFilterBar
+        summary={activeSummary}
+        hasFilters={hasFilters}
+        onClear={() => clearParams(true)}
+      />
+
+      {/* Painel 1: Mapa de focos + Rosa dos Ventos — abre logo na primeira dobra */}
+      <DataPanel
+        title="Mapa de focos de calor e Rosa dos Ventos"
+        subtitle="Focos reais do satélite de referência (2024–2026) sobre o recorte metropolitano e frequência direcional do vento em Teresina."
+        sourceCredit="INPE BDQueimadas (AQUA_M-T) + Open-Meteo Archive (2023–2026)"
+        metricId="rosa_ventos"
+        csvRows={mapCsvRows}
+        exportSlug="teresina-mapa-queimadas-vento"
+        testId="panel-mapa-queimadas"
       >
-        <p>
-          Entre {activeData.periodo_focos[0]} e {activeData.periodo_focos[1]}, o
-          satélite de referência do INPE registrou{" "}
-          <span className="hl-mark">
-            {formatInt(r.total_focos_serie)} focos
-          </span>{" "}
-          no cinturão imediato de Teresina: apenas{" "}
-          <span className="hl-mark">
-            {formatInt(r.focos_teresina_serie)} dentro de Teresina
-          </span>{" "}
-          contra{" "}
-          <span className="hl-mark">
-            {formatPct(r.pct_focos_fora_teresina)} fora dos limites da capital
-          </span>{" "}
-          (incluindo {formatInt(r.focos_timon_serie)} em Timon-MA e{" "}
-          {formatInt(r.focos_entorno_serie)} no entorno). Em 2026, Teresina
-          chegou a{" "}
-          <span className="hl-mark">
-            {r.ano_mais_recente.teresina} focos
-          </span>{" "}
-          — o maior patamar da capital desde 2017.
-        </p>
-        <p>
-          <span className="hl-mark">
-            {formatPct(r.pct_focos_bro_bro)} de todas as queimadas
-          </span>{" "}
-          se concentram nos 4 meses do B-R-O Bró (pico em{" "}
-          <span className="hl-mark">
-            {r.pico_mes.label}, com {formatPct(r.pico_mes.pct_do_ano)} do ano
-          </span>
-          ), exatamente quando o vento real de superfície gira para{" "}
-          <span className="hl-mark">
-            {activeData.rosa_ventos.bro_bro.setor_predominante_nome} / Leste
-          </span>{" "}
-          e empurra fumaça no sentido{" "}
-          <span className="hl-mark">{r.vento_bro_empurra_para}</span>.
-        </p>
-      </InsightsSummary>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.25fr_0.9fr]">
+          <FireMapSvg
+            geo={geo}
+            focos={focosFiltrados}
+            bbox={activeData.bbox_entorno}
+            wind={windActive}
+            onSelectFoco={(f) => setParams({ ficha: `mes:${f.mes}` })}
+          />
+          <WindRoseSvg
+            wind={windActive}
+            modeLabel={
+              ventoMode === "geral"
+                ? "Ano inteiro (2023–2026)"
+                : "B-R-O Bró (Set–Dez)"
+            }
+          />
+        </div>
+      </DataPanel>
 
       {/* KPIs */}
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -330,117 +398,6 @@ export function QueimadasModule({
         </div>
       </div>
 
-      {/* Filtros sincronizados via URL */}
-      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-          <span>Escopo no mapa</span>
-          <select
-            aria-label="Filtrar escopo dos focos"
-            value={escopo}
-            onChange={(e) =>
-              setParams({
-                escopo: e.target.value === "todos" ? null : e.target.value,
-              })
-            }
-            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)]"
-          >
-            <option value="todos">Teresina + Timon + Entorno</option>
-            <option value="teresina">Somente Teresina (PI)</option>
-            <option value="timon">Somente Timon (MA)</option>
-            <option value="entorno">Somente entorno imediato</option>
-          </select>
-        </label>
-
-        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-          <span>Ano plotado no mapa</span>
-          <select
-            aria-label="Filtrar ano dos focos"
-            value={anoMapa}
-            onChange={(e) =>
-              setParams({
-                ano: e.target.value === "todos" ? null : e.target.value,
-              })
-            }
-            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)]"
-          >
-            <option value="todos">2024–2026 (3 anos)</option>
-            <option value="2026">2026</option>
-            <option value="2025">2025</option>
-            <option value="2024">2024</option>
-          </select>
-        </label>
-
-        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-          <span>Estação no mapa</span>
-          <select
-            aria-label="Filtrar estação"
-            value={periodo}
-            onChange={(e) =>
-              setParams({
-                periodo: e.target.value === "todos" ? null : e.target.value,
-              })
-            }
-            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)]"
-          >
-            <option value="todos">Ano inteiro (Jan–Dez)</option>
-            <option value="bro_bro">Somente B-R-O Bró (Set–Dez)</option>
-            <option value="fora_bro">Fora do B-R-O Bró (Jan–Ago)</option>
-          </select>
-        </label>
-
-        <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-          <span>Regime da Rosa dos Ventos</span>
-          <select
-            aria-label="Escolher regime de vento"
-            value={ventoMode}
-            onChange={(e) =>
-              setParams({
-                vento: e.target.value === "bro_bro" ? null : e.target.value,
-              })
-            }
-            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)]"
-          >
-            <option value="bro_bro">B-R-O Bró (Set–Dez)</option>
-            <option value="geral">Ano inteiro (2023–2026)</option>
-          </select>
-        </label>
-      </div>
-
-      <ActiveFilterBar
-        summary={activeSummary}
-        hasFilters={hasFilters}
-        onClear={() => clearParams(true)}
-      />
-
-      {/* Painel 1: Mapa de focos + Rosa dos Ventos */}
-      <DataPanel
-        title="Mapa de focos de calor e Rosa dos Ventos"
-        subtitle="Focos reais do satélite de referência (2024–2026) sobre o recorte metropolitano e frequência direcional do vento em Teresina."
-        sourceCredit="INPE BDQueimadas (AQUA_M-T) + Open-Meteo Archive (2023–2026)"
-        metricId="rosa_ventos"
-        csvRows={mapCsvRows}
-        exportSlug="teresina-mapa-queimadas-vento"
-        testId="panel-mapa-queimadas"
-      >
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.25fr_0.9fr]">
-          <FireMapSvg
-            geo={geo}
-            focos={focosFiltrados}
-            bbox={activeData.bbox_entorno}
-            wind={windActive}
-            onSelectFoco={(f) => setParams({ ficha: `mes:${f.mes}` })}
-          />
-          <WindRoseSvg
-            wind={windActive}
-            modeLabel={
-              ventoMode === "geral"
-                ? "Ano inteiro (2023–2026)"
-                : "B-R-O Bró (Set–Dez)"
-            }
-          />
-        </div>
-      </DataPanel>
-
       {/* Painel 2: Série anual (2016–2026) + Sazonalidade mensal */}
       <DataPanel
         title="Série histórica (2016–2026) e explosão no B-R-O Bró"
@@ -478,7 +435,7 @@ export function QueimadasModule({
                     <span className="w-11 shrink-0 font-mono-num text-xs font-semibold text-[var(--ink)]">
                       {a.ano}
                     </span>
-                    <div className="flex h-4 flex-1 overflow-hidden rounded-md bg-[var(--bg)]">
+                    <div className="flex h-4 flex-1 overflow-hidden rounded-md bg-[var(--glass-inner)]">
                       <div
                         style={{
                           width: `${wThe}%`,
@@ -605,7 +562,7 @@ export function QueimadasModule({
                 type="button"
                 data-testid={`zona-smoke-${z.zona}`}
                 onClick={() => setParams({ ficha: `zona:${z.zona}` })}
-                className="hover-surface btn-press flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-left"
+                className="hover-surface btn-press flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-3.5 text-left"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -654,7 +611,7 @@ export function QueimadasModule({
             ))}
           </div>
 
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-4">
             <div className="flex items-center gap-2 font-display text-sm font-bold text-[var(--ink)]">
               <Compass
                 className="size-4 text-[var(--accent-ink)]"
@@ -685,6 +642,50 @@ export function QueimadasModule({
           </div>
         </div>
       </DataPanel>
+
+      {/* Resumo editorial no final (padrão da Rede Teresinapédia) */}
+      <InsightsSummary
+        sourceCredit="INPE BDQueimadas (2016–2026) + Open-Meteo Archive (2023–2026)"
+        exportName="teresina-queimadas-vento-resumo"
+      >
+        <p>
+          Entre {activeData.periodo_focos[0]} e {activeData.periodo_focos[1]}, o
+          satélite de referência do INPE registrou{" "}
+          <span className="hl-mark">
+            {formatInt(r.total_focos_serie)} focos
+          </span>{" "}
+          no cinturão imediato de Teresina: apenas{" "}
+          <span className="hl-mark">
+            {formatInt(r.focos_teresina_serie)} dentro de Teresina
+          </span>{" "}
+          contra{" "}
+          <span className="hl-mark">
+            {formatPct(r.pct_focos_fora_teresina)} fora dos limites da capital
+          </span>{" "}
+          (incluindo {formatInt(r.focos_timon_serie)} em Timon-MA e{" "}
+          {formatInt(r.focos_entorno_serie)} no entorno). Em 2026, Teresina
+          chegou a{" "}
+          <span className="hl-mark">
+            {r.ano_mais_recente.teresina} focos
+          </span>{" "}
+          — o maior patamar da capital desde 2017.
+        </p>
+        <p>
+          <span className="hl-mark">
+            {formatPct(r.pct_focos_bro_bro)} de todas as queimadas
+          </span>{" "}
+          se concentram nos 4 meses do B-R-O Bró (pico em{" "}
+          <span className="hl-mark">
+            {r.pico_mes.label}, com {formatPct(r.pico_mes.pct_do_ano)} do ano
+          </span>
+          ), exatamente quando o vento real de superfície gira para{" "}
+          <span className="hl-mark">
+            {activeData.rosa_ventos.bro_bro.setor_predominante_nome} / Leste
+          </span>{" "}
+          e empurra fumaça no sentido{" "}
+          <span className="hl-mark">{r.vento_bro_empurra_para}</span>.
+        </p>
+      </InsightsSummary>
 
       {/* Ficha clicável (?ficha=zona:... | mes:... | ano:...) */}
       {fichaDetail?.kind === "zona" && (

@@ -62,13 +62,13 @@ export function PageIntro({
   methodology: React.ReactNode;
 }) {
   return (
-    <section className="mb-6 pt-5 sm:pt-7">
-      <div className="flex flex-wrap items-center gap-2.5">
+    <section className="mb-4 pt-3 sm:pt-4">
+      <div className="flex flex-wrap items-center gap-2">
         <a
           href={sourceHref}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-emerald-500/35 bg-[var(--sem-emerald-soft)] px-3 py-1 text-xs font-semibold text-[var(--sem-emerald)]"
+          className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-emerald-500/35 bg-[var(--sem-emerald-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--sem-emerald)]"
         >
           <BadgeCheck className="size-3.5 shrink-0" aria-hidden="true" />
           <span>{sourceLabel}</span>
@@ -78,16 +78,16 @@ export function PageIntro({
         </span>
       </div>
 
-      <h1 className="mt-3 max-w-[26ch] font-display text-[clamp(1.75rem,3.6vw,2.85rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--ink)] text-balance">
+      <h1 className="mt-2 max-w-[34ch] font-display text-[clamp(1.45rem,2.5vw,2.15rem)] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)] text-balance">
         {question}
       </h1>
 
-      <p className="mt-3 max-w-[70ch] text-[15px] leading-relaxed text-[var(--ink-secondary)]">
+      <p className="mt-1.5 max-w-[76ch] text-xs leading-snug text-[var(--ink-secondary)] sm:text-sm">
         {subtitle}
       </p>
 
-      <details className="mt-4 max-w-[72ch] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-        <summary className="hover-surface flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[var(--ink)]">
+      <details className="mt-3 max-w-[72ch] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--glass-highlight)] backdrop-blur-md">
+        <summary className="hover-surface flex min-h-10 cursor-pointer list-none items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[var(--ink)]">
           <BookOpen
             className="size-4 shrink-0 text-[var(--accent-ink)]"
             aria-hidden="true"
@@ -147,7 +147,7 @@ export function ActiveFilterBar({
   return (
     <div
       data-testid="active-filter-bar"
-      className="mb-5 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-xs"
+      className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs shadow-[var(--glass-highlight)] backdrop-blur-md"
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2 text-[var(--ink-secondary)]">
         <span className="font-semibold text-[var(--ink)]">Recorte ativo</span>

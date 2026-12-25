@@ -144,14 +144,19 @@ try {
   await page.keyboard.press("Escape");
   await page.waitForSelector("dialog.app-drawer", { hidden: true });
 
-  // Trocar para Light mode e conferir fundo puro neutro branco (#FFFFFF)
+  // Trocar para Light mode e conferir fundo quente + gradiente mesh da Rede (#F4EFE6)
   await click(".mode");
   const lightCheck = await page.evaluate(() => ({
     hasDark: document.documentElement.classList.contains("dark"),
     bodyBg: getComputedStyle(document.body).backgroundColor,
+    bodyBgImg: getComputedStyle(document.body).backgroundImage,
   }));
   assert.equal(lightCheck.hasDark, false);
-  assert.equal(lightCheck.bodyBg, "rgb(255, 255, 255)");
+  assert.equal(lightCheck.bodyBg, "rgb(244, 239, 230)");
+  assert(
+    lightCheck.bodyBgImg.includes("radial-gradient"),
+    `Esperado gradiente mesh Cobalto + Solar no body, obtido ${lightCheck.bodyBgImg}`,
+  );
   await shot("apagoes-1440-light");
 
   // 3. Testar stress mode (?stress=1) em /infra a 1440px e 320px

@@ -129,12 +129,19 @@ try {
   await page.keyboard.press("Escape");
   await page.waitForSelector("dialog", { hidden: true });
 
-  // Alternar tema para Light e testar em mobile 390px
+  // Alternar tema para Light e testar gradiente mesh + mobile 390px
   await page.locator('[data-testid="theme-toggle"]').click();
-  const isLight = await page.evaluate(
-    () => !document.documentElement.classList.contains("dark"),
+  const lightCheck = await page.evaluate(() => ({
+    isLight: !document.documentElement.classList.contains("dark"),
+    bodyBg: getComputedStyle(document.body).backgroundColor,
+    bodyBgImg: getComputedStyle(document.body).backgroundImage,
+  }));
+  assert.ok(lightCheck.isLight, "Toggle para tema claro falhou");
+  assert.equal(lightCheck.bodyBg, "rgb(244, 239, 230)");
+  assert.ok(
+    lightCheck.bodyBgImg.includes("radial-gradient"),
+    `Esperado gradiente mesh Cobalto + Solar no body, obtido ${lightCheck.bodyBgImg}`,
   );
-  assert.ok(isLight, "Toggle para tema claro falhou");
   await visit("/ambiente", 390);
   await page.screenshot({ path: `${outDir}/ilhas-390-light.png` });
 

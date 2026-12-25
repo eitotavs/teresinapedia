@@ -10,7 +10,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: light)", color: "#F4EFE6" },
     { media: "(prefers-color-scheme: dark)", color: "#09090B" },
   ],
 };
@@ -51,7 +51,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: ANTI_FLICKER }} />
       </head>
-      <body>
+      <body className="atlas-mesh-bg">
         <a className="skip-link" href="#conteudo">
           Pular para o conteúdo
         </a>
@@ -66,7 +66,7 @@ export default function RootLayout({
           </main>
         </ThemeProvider>
 
-        <footer className="mt-auto border-t border-[var(--border)] bg-[var(--surface)] py-5 pb-24 text-xs text-[var(--ink-muted)] md:pb-5">
+        <footer className="mt-auto border-t border-[var(--border)] bg-[var(--surface)] py-5 pb-24 text-xs text-[var(--ink-muted)] shadow-[var(--glass-highlight)] backdrop-blur-md md:pb-5">
           <div className="mx-auto flex max-w-[1320px] flex-col gap-3 px-4 sm:px-6">
             <div
               className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-[var(--border)] pb-3 font-mono-num text-[11px] text-[var(--ink-secondary)] md:justify-between"

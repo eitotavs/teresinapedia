@@ -187,85 +187,10 @@ export function OnibusClient({
         }
       />
 
-      {/* Resumo editorial com botão PNG */}
-      <SummaryCard
-        exportName="teresina-resumo-onibus-calor"
-        sourceCredit="OpenStreetMap (Overpass) + IBGE Censo 2022 + NASA/USGS Landsat 9"
-      >
-        <p>
-          Dentro dos <span className="hl-mark">123 bairros oficiais</span> de
-          Teresina, o OpenStreetMap registra{" "}
-          <span className="hl-mark">
-            {fmtInt(r.total_paradas_osm)} paradas de ônibus
-          </span>{" "}
-          e {fmtInt(r.total_terminais_osm)} terminais/estações — mas{" "}
-          <span className="hl-mark">
-            {r.bairros_sem_parada_osm} bairros não têm nenhuma parada mapeada
-          </span>{" "}
-          e apenas{" "}
-          <span className="hl-mark">
-            {fmtInt(r.abrigo_sim)} paradas ({fmtPct(r.abrigo_sim_pct, 1)})
-          </span>{" "}
-          possuem abrigo confirmado (<code>shelter=yes</code>).
-        </p>
-        <p>
-          No Censo 2022 do IBGE, apenas{" "}
-          <span className="hl-mark">{fmtPct(r.ponto_onibus_ibge_pct, 2)}</span>{" "}
-          dos domicílios de Teresina têm ponto de ônibus na face da quadra.
-          Cruzando essa carência com falta de arborização e o calor de{" "}
-          {fmtNum(r.temp_superficie_mediana_c, 1)} °C no solo (Landsat 9),{" "}
-          <span className="hl-mark">
-            {r.bairros_exposicao_critica} bairros (
-            {fmtInt(r.populacao_exposicao_critica)} moradores)
-          </span>{" "}
-          ficam em exposição solar <span className="hl-mark">Crítica</span> na
-          espera pelo ônibus — puxados por{" "}
-          <span className="hl-mark">
-            {r.pior_bairro} ({fmtNum(r.pior_bairro_score, 1)}/100)
-          </span>
-          {piorZona && (
-            <>
-              {" "}
-              e pela{" "}
-              <span className="hl-mark">
-                Zona {piorZona.zona} ({fmtNum(piorZona.indice_espera_sol, 1)}/100,
-                apenas {fmtPct(piorZona.ponto_onibus_pct, 2)} com ponto IBGE)
-              </span>
-              .
-            </>
-          )}
-        </p>
-      </SummaryCard>
-
-      {/* Aviso transparente sobre Inthegra / STRANS / Subsídios */}
-      <section
-        aria-label="Transparência sobre dados do Inthegra e STRANS"
-        className="mb-6 rounded-2xl border p-4 text-xs leading-relaxed sm:text-sm"
-        style={{
-          borderColor: "var(--amber-border)",
-          backgroundColor: "var(--amber-bg)",
-        }}
-      >
-        <div className="flex items-start gap-2.5">
-          <Info
-            className="mt-0.5 size-4 shrink-0"
-            style={{ color: "var(--amber-ink)" }}
-            aria-hidden="true"
-          />
-          <div className="min-w-0 space-y-1.5 text-[var(--ink-secondary)]">
-            <div className="font-display text-sm font-bold text-[var(--ink)]">
-              Transparência de dados: Sem API aberta de GPS em tempo real do Inthegra
-            </div>
-            <p>{data.transparencia.gps_tempo_real_resumo}</p>
-            <p>{data.transparencia.subsidios_resumo}</p>
-          </div>
-        </div>
-      </section>
-
       {/* Filtros sincronizados via URL */}
       <section
         aria-label="Filtros de ônibus e calor por bairro"
-        className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
       >
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
           <span>Zona da cidade</span>
@@ -332,7 +257,7 @@ export function OnibusClient({
             className={`min-h-[42px] rounded-[10px] border px-3 text-left text-xs font-semibold transition-colors ${
               apenasSemOsm
                 ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                : "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)]"
+                : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] shadow-[var(--glass-highlight)] backdrop-blur-md"
             }`}
           >
             {apenasSemOsm
@@ -347,6 +272,29 @@ export function OnibusClient({
         hasFilters={hasFilters}
         onClear={() => clear(stress ? ["stress"] : [])}
       />
+
+      {/* Painel 1: Mapa Coroplético dos 123 Bairros + Paradas OSM — abre logo na primeira dobra */}
+      <Panel
+        title="Mapa de Teresina: paradas de ônibus, entorno IBGE e calor na espera"
+        subtitle="Alterne a camada abaixo ou clique em qualquer um dos 123 bairros para abrir sua ficha completa."
+        source="OpenStreetMap + IBGE Censo 2022 + NASA/USGS Landsat 9 (10/09/2025)"
+        metric="espera_sol"
+        rows={bairrosCsv}
+        exportSlug="teresina-mapa-onibus-calor"
+      >
+        <OnibusMap
+          geo={geo}
+          bairros={data.bairros}
+          paradas={data.paradas}
+          metric={camada}
+          selectedZona={zona}
+          selectedBairroId={selectedBairro?.id ?? null}
+          onMetricChange={(next) =>
+            change({ camada: next === "indice_espera_sol" ? null : next })
+          }
+          onSelectBairro={(id) => change({ ficha: id })}
+        />
+      </Panel>
 
       {/* 4 KPIs principais */}
       <section
@@ -406,29 +354,6 @@ export function OnibusClient({
           </p>
         </div>
       </section>
-
-      {/* Painel 1: Mapa Coroplético dos 123 Bairros + Paradas OSM */}
-      <Panel
-        title="Mapa de Teresina: paradas de ônibus, entorno IBGE e calor na espera"
-        subtitle="Alterne a camada abaixo ou clique em qualquer um dos 123 bairros para abrir sua ficha completa."
-        source="OpenStreetMap + IBGE Censo 2022 + NASA/USGS Landsat 9 (10/09/2025)"
-        metric="espera_sol"
-        rows={bairrosCsv}
-        exportSlug="teresina-mapa-onibus-calor"
-      >
-        <OnibusMap
-          geo={geo}
-          bairros={data.bairros}
-          paradas={data.paradas}
-          metric={camada}
-          selectedZona={zona}
-          selectedBairroId={selectedBairro?.id ?? null}
-          onMetricChange={(next) =>
-            change({ camada: next === "indice_espera_sol" ? null : next })
-          }
-          onSelectBairro={(id) => change({ ficha: id })}
-        />
-      </Panel>
 
       {/* Painel 2: Comparativo por Zona */}
       <Panel
@@ -643,6 +568,81 @@ export function OnibusClient({
           {data.transparencia.osm_ressalva}
         </p>
       </Panel>
+
+      {/* Aviso transparente sobre Inthegra / STRANS / Subsídios */}
+      <section
+        aria-label="Transparência sobre dados do Inthegra e STRANS"
+        className="mb-6 rounded-2xl border p-4 text-xs leading-relaxed backdrop-blur-md sm:text-sm"
+        style={{
+          borderColor: "var(--amber-border)",
+          backgroundColor: "var(--amber-bg)",
+        }}
+      >
+        <div className="flex items-start gap-2.5">
+          <Info
+            className="mt-0.5 size-4 shrink-0"
+            style={{ color: "var(--amber-ink)" }}
+            aria-hidden="true"
+          />
+          <div className="min-w-0 space-y-1.5 text-[var(--ink-secondary)]">
+            <div className="font-display text-sm font-bold text-[var(--ink)]">
+              Transparência de dados: Sem API aberta de GPS em tempo real do Inthegra
+            </div>
+            <p>{data.transparencia.gps_tempo_real_resumo}</p>
+            <p>{data.transparencia.subsidios_resumo}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Resumo editorial no final (padrão da Rede Teresinapédia) */}
+      <SummaryCard
+        exportName="teresina-resumo-onibus-calor"
+        sourceCredit="OpenStreetMap (Overpass) + IBGE Censo 2022 + NASA/USGS Landsat 9"
+      >
+        <p>
+          Dentro dos <span className="hl-mark">123 bairros oficiais</span> de
+          Teresina, o OpenStreetMap registra{" "}
+          <span className="hl-mark">
+            {fmtInt(r.total_paradas_osm)} paradas de ônibus
+          </span>{" "}
+          e {fmtInt(r.total_terminais_osm)} terminais/estações — mas{" "}
+          <span className="hl-mark">
+            {r.bairros_sem_parada_osm} bairros não têm nenhuma parada mapeada
+          </span>{" "}
+          e apenas{" "}
+          <span className="hl-mark">
+            {fmtInt(r.abrigo_sim)} paradas ({fmtPct(r.abrigo_sim_pct, 1)})
+          </span>{" "}
+          possuem abrigo confirmado (<code>shelter=yes</code>).
+        </p>
+        <p>
+          No Censo 2022 do IBGE, apenas{" "}
+          <span className="hl-mark">{fmtPct(r.ponto_onibus_ibge_pct, 2)}</span>{" "}
+          dos domicílios de Teresina têm ponto de ônibus na face da quadra.
+          Cruzando essa carência com falta de arborização e o calor de{" "}
+          {fmtNum(r.temp_superficie_mediana_c, 1)} °C no solo (Landsat 9),{" "}
+          <span className="hl-mark">
+            {r.bairros_exposicao_critica} bairros (
+            {fmtInt(r.populacao_exposicao_critica)} moradores)
+          </span>{" "}
+          ficam em exposição solar <span className="hl-mark">Crítica</span> na
+          espera pelo ônibus — puxados por{" "}
+          <span className="hl-mark">
+            {r.pior_bairro} ({fmtNum(r.pior_bairro_score, 1)}/100)
+          </span>
+          {piorZona && (
+            <>
+              {" "}
+              e pela{" "}
+              <span className="hl-mark">
+                Zona {piorZona.zona} ({fmtNum(piorZona.indice_espera_sol, 1)}/100,
+                apenas {fmtPct(piorZona.ponto_onibus_pct, 2)} com ponto IBGE)
+              </span>
+              .
+            </>
+          )}
+        </p>
+      </SummaryCard>
 
       {/* Navegação de volta ao módulo 3.1 */}
       <section className="panel-card">

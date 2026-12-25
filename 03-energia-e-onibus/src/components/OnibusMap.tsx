@@ -258,7 +258,7 @@ export function OnibusMap({
 
       {/* Mapa SVG + Painel de inspeção lateral */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)]">
+        <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--glass-inner)]">
           <svg
             viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
             className="block h-auto max-h-[520px] w-full"

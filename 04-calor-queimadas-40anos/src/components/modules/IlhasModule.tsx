@@ -294,124 +294,6 @@ export function IlhasModule({
         }
       />
 
-      <InsightsSummary
-        sourceCredit="Landsat 9 (10/09/2025) + IBGE Censo 2022 + Open-Meteo (2023–2026)"
-        exportName="teresina-ilhas-de-calor-resumo"
-      >
-        <p>
-          Na mesma manhã de B-R-O Bró, a superfície de Teresina variou{" "}
-          <span className="hl-mark">{formatDec(r.amplitude_total_c)}°C</span> de
-          um bairro ao outro (
-          <span className="hl-mark">{formatDec(r.amplitude_elegivel_c)}°C</span>{" "}
-          entre os 120 bairros elegíveis: de{" "}
-          <span className="hl-mark">
-            {r.mais_ameno_elegivel.nome} ({formatTemp(r.mais_ameno_elegivel.temp_superficie_c)})
-          </span>{" "}
-          até{" "}
-          <span className="hl-mark">
-            {r.mais_quente_elegivel.nome} ({formatTemp(r.mais_quente_elegivel.temp_superficie_c)})
-          </span>
-          ).
-        </p>
-        <p>
-          Cruzando calor de superfície com falta de árvores,{" "}
-          <span className="hl-mark">
-            {r.mais_critico_forno.nome} ({formatDec(r.mais_critico_forno.indice_forno)}/100)
-          </span>{" "}
-          lidera o Índice de Forno com apenas{" "}
-          <span className="hl-mark">
-            {formatPct(r.mais_critico_forno.arborizacao_pct)}
-          </span>{" "}
-          de entorno arborizado. Quando somamos população idosa (60+), o maior{" "}
-          <strong>Risco Térmico Duplo</strong> aparece no{" "}
-          <span className="hl-mark">
-            {r.maior_risco_duplo.nome} ({formatDec(r.maior_risco_duplo.risco_duplo_60plus)}/100 ·{" "}
-            {formatPct(r.maior_risco_duplo.pct_idosos_60plus)} idosos)
-          </span>
-          .
-        </p>
-      </InsightsSummary>
-
-      {/* KPIs */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="card-surface min-w-0 p-4">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Amplitude térmica (elegíveis)</span>
-            <ThermometerSun
-              className="size-4 shrink-0 text-[var(--sem-amber)]"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
-            {formatDec(r.amplitude_elegivel_c)}°C
-          </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
-            {formatTemp(r.min_elegivel_c)} a {formatTemp(r.max_elegivel_c)} ·{" "}
-            {formatDec(r.amplitude_total_c)}°C c/ Santa Rosa
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setParams({ ficha: r.mais_critico_forno.id })}
-          className="card-surface hover-card btn-press min-w-0 cursor-pointer p-4 text-left"
-        >
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Topo do Índice de Forno</span>
-            <Flame
-              className="size-4 shrink-0 text-[var(--sem-rose)]"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="kpi-value mt-2 truncate text-[var(--ink)]">
-            {r.mais_critico_forno.nome}
-          </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
-            Forno {formatDec(r.mais_critico_forno.indice_forno)}/100 ·{" "}
-            {formatTemp(r.mais_critico_forno.temp_superficie_c)} ·{" "}
-            {formatPct(r.mais_critico_forno.arborizacao_pct)} árvores
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setParams({ ficha: r.maior_risco_duplo.id })}
-          className="card-surface hover-card btn-press min-w-0 cursor-pointer p-4 text-left"
-        >
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Maior Risco Duplo 60+</span>
-            <ShieldAlert
-              className="size-4 shrink-0 text-[var(--sem-amber)]"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="kpi-value mt-2 truncate text-[var(--ink)]">
-            {r.maior_risco_duplo.nome}
-          </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
-            Score {formatDec(r.maior_risco_duplo.risco_duplo_60plus)}/100 ·{" "}
-            {formatPct(r.maior_risco_duplo.pct_idosos_60plus)} idosos 60+
-          </p>
-        </button>
-
-        <div className="card-surface min-w-0 p-4">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Calor no B-R-O Bró (ar)</span>
-            <Flame
-              className="size-4 shrink-0 text-[var(--accent-ink)]"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
-            {formatDec(r.bro_bro_dias_acima_36, 0)} dias/ano
-          </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
-            Tmáx ≥ 36°C entre set–dez · pico em Out (
-            {r.pico_mensal_ar ? formatTemp(r.pico_mensal_ar.temp_max_media) : "—"})
-          </p>
-        </div>
-      </div>
-
       {/* Filtros sincronizados via URL */}
       <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
@@ -424,7 +306,7 @@ export function IlhasModule({
                 zona: e.target.value === "Todas" ? null : e.target.value,
               })
             }
-            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)]"
+            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] shadow-[var(--glass-highlight)] backdrop-blur-md"
           >
             {ZONAS.map((z) => (
               <option key={z} value={z}>
@@ -445,7 +327,7 @@ export function IlhasModule({
                   e.target.value === "indice_forno" ? null : e.target.value,
               })
             }
-            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)]"
+            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] shadow-[var(--glass-highlight)] backdrop-blur-md"
           >
             {METRIC_OPTIONS.map((m) => (
               <option key={m.key} value={m.key}>
@@ -470,7 +352,7 @@ export function IlhasModule({
               }
               placeholder="Ex.: Redenção, Itararé, Centro…"
               enterKeyHint="search"
-              className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pr-3 pl-9 text-[var(--ink)] placeholder:text-[var(--ink-muted)]"
+              className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pr-3 pl-9 text-[var(--ink)] placeholder:text-[var(--ink-muted)] shadow-[var(--glass-highlight)] backdrop-blur-md"
             />
           </div>
         </label>
@@ -482,7 +364,7 @@ export function IlhasModule({
         onClear={() => clearParams(true)}
       />
 
-      {/* Painel principal: Mapa + Ranking clicável */}
+      {/* Painel principal: Mapa + Ranking clicável — abre logo na primeira dobra */}
       <DataPanel
         title="Mapa de calor e ranking dos 123 bairros"
         subtitle={`Passagem Landsat 9 de 10/09/2025 (~10h15, 0% nuvem) · Correlação déficit de sombra × calor: r = ${formatSigned(r.correlacao_sombra_temp, "", 2)}`}
@@ -506,7 +388,7 @@ export function IlhasModule({
             }
           />
 
-          <div className="flex min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--bg)]">
+          <div className="flex min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--glass-inner)]">
             <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs">
               <span className="font-semibold text-[var(--ink)]">
                 Ranking · {metricInfo.short}
@@ -630,7 +512,7 @@ export function IlhasModule({
                 <button
                   type="button"
                   onClick={() => setShowAll((v) => !v)}
-                  className="btn-press inline-flex min-h-9 cursor-pointer items-center rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--accent-ink)]"
+                  className="btn-press inline-flex min-h-9 cursor-pointer items-center rounded-full border border-[var(--border)] bg-[var(--glass-inner)] px-4 text-xs font-semibold text-[var(--accent-ink)]"
                 >
                   {showAll
                     ? "Mostrar top 14"
@@ -641,6 +523,86 @@ export function IlhasModule({
           </div>
         </div>
       </DataPanel>
+
+      {/* KPIs */}
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="card-surface min-w-0 p-4">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+            <span>Amplitude térmica (elegíveis)</span>
+            <ThermometerSun
+              className="size-4 shrink-0 text-[var(--sem-amber)]"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="kpi-value mt-2 text-[var(--ink)]">
+            {formatDec(r.amplitude_elegivel_c)}°C
+          </div>
+          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+            {formatTemp(r.min_elegivel_c)} a {formatTemp(r.max_elegivel_c)} ·{" "}
+            {formatDec(r.amplitude_total_c)}°C c/ Santa Rosa
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setParams({ ficha: r.mais_critico_forno.id })}
+          className="card-surface hover-card btn-press min-w-0 cursor-pointer p-4 text-left"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+            <span>Topo do Índice de Forno</span>
+            <Flame
+              className="size-4 shrink-0 text-[var(--sem-rose)]"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="kpi-value mt-2 truncate text-[var(--ink)]">
+            {r.mais_critico_forno.nome}
+          </div>
+          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+            Forno {formatDec(r.mais_critico_forno.indice_forno)}/100 ·{" "}
+            {formatTemp(r.mais_critico_forno.temp_superficie_c)} ·{" "}
+            {formatPct(r.mais_critico_forno.arborizacao_pct)} árvores
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setParams({ ficha: r.maior_risco_duplo.id })}
+          className="card-surface hover-card btn-press min-w-0 cursor-pointer p-4 text-left"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+            <span>Maior Risco Duplo 60+</span>
+            <ShieldAlert
+              className="size-4 shrink-0 text-[var(--sem-amber)]"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="kpi-value mt-2 truncate text-[var(--ink)]">
+            {r.maior_risco_duplo.nome}
+          </div>
+          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+            Score {formatDec(r.maior_risco_duplo.risco_duplo_60plus)}/100 ·{" "}
+            {formatPct(r.maior_risco_duplo.pct_idosos_60plus)} idosos 60+
+          </p>
+        </button>
+
+        <div className="card-surface min-w-0 p-4">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+            <span>Calor no B-R-O Bró (ar)</span>
+            <Flame
+              className="size-4 shrink-0 text-[var(--accent-ink)]"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="kpi-value mt-2 text-[var(--ink)]">
+            {formatDec(r.bro_bro_dias_acima_36, 0)} dias/ano
+          </div>
+          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+            Tmáx ≥ 36°C entre set–dez · pico em Out (
+            {r.pico_mensal_ar ? formatTemp(r.pico_mensal_ar.temp_max_media) : "—"})
+          </p>
+        </div>
+      </div>
 
       {/* Comparador A vs B */}
       <DataPanel
@@ -655,7 +617,7 @@ export function IlhasModule({
           <button
             type="button"
             onClick={() => setParams({ a: bairroB.id, b: bairroA.id })}
-            className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-semibold text-[var(--ink-secondary)]"
+            className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--glass-inner)] px-3 text-xs font-semibold text-[var(--ink-secondary)]"
           >
             <ArrowLeftRight className="size-3.5" aria-hidden="true" />
             <span>Inverter A/B</span>
@@ -672,7 +634,7 @@ export function IlhasModule({
               aria-label="Selecionar Bairro A"
               value={bairroA.id}
               onChange={(e) => setParams({ a: e.target.value })}
-              className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-[var(--ink)]"
+              className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] px-3 text-[var(--ink)]"
             >
               {activeData.bairros.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -688,7 +650,7 @@ export function IlhasModule({
               aria-label="Selecionar Bairro B"
               value={bairroB.id}
               onChange={(e) => setParams({ b: e.target.value })}
-              className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-[var(--ink)]"
+              className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] px-3 text-[var(--ink)]"
             >
               {activeData.bairros.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -924,7 +886,7 @@ export function IlhasModule({
       </div>
 
       {/* Nota explícita de bairros inelegíveis / cobertura ausente */}
-      <section className="card-surface p-4 sm:p-5">
+      <section className="card-surface mb-6 p-4 sm:p-5">
         <div className="flex items-start gap-2.5">
           <Info
             className="mt-0.5 size-4 shrink-0 text-[var(--accent-ink)]"
@@ -946,7 +908,7 @@ export function IlhasModule({
                   key={item.id}
                   type="button"
                   onClick={() => setParams({ ficha: item.id })}
-                  className="hover-surface btn-press flex cursor-pointer flex-col rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-left"
+                  className="hover-surface btn-press flex cursor-pointer flex-col rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-3 text-left"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-display text-sm font-bold text-[var(--ink)]">
@@ -970,6 +932,45 @@ export function IlhasModule({
           </div>
         </div>
       </section>
+
+      {/* Resumo editorial no final (padrão da Rede Teresinapédia) */}
+      <InsightsSummary
+        sourceCredit="Landsat 9 (10/09/2025) + IBGE Censo 2022 + Open-Meteo (2023–2026)"
+        exportName="teresina-ilhas-de-calor-resumo"
+      >
+        <p>
+          Na mesma manhã de B-R-O Bró, a superfície de Teresina variou{" "}
+          <span className="hl-mark">{formatDec(r.amplitude_total_c)}°C</span> de
+          um bairro ao outro (
+          <span className="hl-mark">{formatDec(r.amplitude_elegivel_c)}°C</span>{" "}
+          entre os 120 bairros elegíveis: de{" "}
+          <span className="hl-mark">
+            {r.mais_ameno_elegivel.nome} ({formatTemp(r.mais_ameno_elegivel.temp_superficie_c)})
+          </span>{" "}
+          até{" "}
+          <span className="hl-mark">
+            {r.mais_quente_elegivel.nome} ({formatTemp(r.mais_quente_elegivel.temp_superficie_c)})
+          </span>
+          ).
+        </p>
+        <p>
+          Cruzando calor de superfície com falta de árvores,{" "}
+          <span className="hl-mark">
+            {r.mais_critico_forno.nome} ({formatDec(r.mais_critico_forno.indice_forno)}/100)
+          </span>{" "}
+          lidera o Índice de Forno com apenas{" "}
+          <span className="hl-mark">
+            {formatPct(r.mais_critico_forno.arborizacao_pct)}
+          </span>{" "}
+          de entorno arborizado. Quando somamos população idosa (60+), o maior{" "}
+          <strong>Risco Térmico Duplo</strong> aparece no{" "}
+          <span className="hl-mark">
+            {r.maior_risco_duplo.nome} ({formatDec(r.maior_risco_duplo.risco_duplo_60plus)}/100 ·{" "}
+            {formatPct(r.maior_risco_duplo.pct_idosos_60plus)} idosos)
+          </span>
+          .
+        </p>
+      </InsightsSummary>
 
       {/* Ficha detalhada do bairro (?ficha=...) */}
       {fichaBairro && (

@@ -257,7 +257,7 @@ export function HeatChoropleth({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)]">
+    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--glass-inner)]">
       <div
         data-skip="true"
         className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2"
@@ -265,7 +265,7 @@ export function HeatChoropleth({
         <div
           role="group"
           aria-label="Modo de visualização do mapa"
-          className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs"
+          className="inline-flex rounded-full border border-[var(--border)] bg-[var(--glass-inner)] p-0.5 text-xs"
         >
           <button
             type="button"
@@ -298,7 +298,7 @@ export function HeatChoropleth({
             type="button"
             onClick={() => setZoom((z) => Math.min(3.2, +(z + 0.4).toFixed(1)))}
             aria-label="Aproximar mapa"
-            className="btn-press hover-surface flex size-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)]"
+            className="btn-press hover-surface flex size-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--glass-inner)] text-[var(--ink-secondary)]"
           >
             <Plus className="size-3.5" aria-hidden="true" />
           </button>
@@ -312,7 +312,7 @@ export function HeatChoropleth({
               })
             }
             aria-label="Afastar mapa"
-            className="btn-press hover-surface flex size-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)]"
+            className="btn-press hover-surface flex size-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--glass-inner)] text-[var(--ink-secondary)]"
           >
             <Minus className="size-3.5" aria-hidden="true" />
           </button>
@@ -323,7 +323,7 @@ export function HeatChoropleth({
               setPan({ x: 0, y: 0 });
             }}
             aria-label="Resetar zoom do mapa"
-            className="btn-press hover-surface flex size-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)]"
+            className="btn-press hover-surface flex size-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--glass-inner)] text-[var(--ink-secondary)]"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
           </button>
