@@ -1,0 +1,1324 @@
+{
+  "source": "MapBiomas Brasil — Coleção 11 (Cobertura e Uso da Terra 30m, 1985–2025)",
+  "source_urls": [
+    "https://brasil.mapbiomas.org/estatisticas/",
+    "https://drive.usercontent.google.com/download?id=1otOqymHuixvkRGVl65zTTNyfaHo46Gqk&export=download&confirm=t",
+    "https://plataforma.brasil.mapbiomas.org/"
+  ],
+  "status": "real",
+  "updated_at": "2026-12-25T06:22:27Z",
+  "colecao": "Coleção 11",
+  "resolucao_m": 30,
+  "municipio": {
+    "ibge": "2211001",
+    "nome": "Teresina",
+    "uf": "PI",
+    "biomas": [
+      "Cerrado"
+    ],
+    "area_total_ha": 139117.7,
+    "area_total_km2": 1391.2
+  },
+  "periodo": [
+    1985,
+    2025
+  ],
+  "anos_total": 41,
+  "resumo": {
+    "urbana_inicio_ha": 7190.7,
+    "urbana_fim_ha": 19406.0,
+    "urbana_inicio_pct": 5.17,
+    "urbana_fim_pct": 13.95,
+    "urbana_delta_ha": 12215.3,
+    "urbana_fator": 2.7,
+    "urbana_campos_futebol": 17108,
+    "vegetacao_inicio_ha": 127905.2,
+    "vegetacao_fim_ha": 100986.8,
+    "vegetacao_inicio_pct": 91.94,
+    "vegetacao_fim_pct": 72.59,
+    "vegetacao_delta_ha": -26918.4,
+    "vegetacao_delta_pct": -21.0,
+    "vegetacao_campos_futebol_perdidos": 37701,
+    "agropecuaria_inicio_ha": 1392.8,
+    "agropecuaria_fim_ha": 16349.5,
+    "agropecuaria_delta_ha": 14956.7,
+    "agua_inicio_ha": 2283.5,
+    "agua_fim_ha": 1640.8,
+    "agua_delta_ha": -642.7,
+    "pico_expansao_urbana_anual": {
+      "ano": 1999,
+      "delta_ha": 782.5
+    },
+    "usina_solar_fim_ha": 0.0
+  },
+  "decadas": [
+    {
+      "periodo": "1985–1995",
+      "ano_ini": 1985,
+      "ano_fim": 1995,
+      "delta_urbana_ha": 2852.6,
+      "delta_vegetacao_ha": -5536.5,
+      "delta_agro_ha": 3086.4,
+      "delta_agua_ha": -213.3
+    },
+    {
+      "periodo": "1995–2005",
+      "ano_ini": 1995,
+      "ano_fim": 2005,
+      "delta_urbana_ha": 4023.8,
+      "delta_vegetacao_ha": -7747.3,
+      "delta_agro_ha": 3803.3,
+      "delta_agua_ha": -122.1
+    },
+    {
+      "periodo": "2005–2015",
+      "ano_ini": 2005,
+      "ano_fim": 2015,
+      "delta_urbana_ha": 3171.1,
+      "delta_vegetacao_ha": -7739.8,
+      "delta_agro_ha": 4571.0,
+      "delta_agua_ha": -215.5
+    },
+    {
+      "periodo": "2015–2025",
+      "ano_ini": 2015,
+      "ano_fim": 2025,
+      "delta_urbana_ha": 2167.8,
+      "delta_vegetacao_ha": -5894.8,
+      "delta_agro_ha": 3496.0,
+      "delta_agua_ha": -91.8
+    }
+  ],
+  "subclasses": [
+    {
+      "classe": "Formação Florestal",
+      "macro": "vegetacao_nativa",
+      "macro_label": "Vegetação Nativa",
+      "ha_inicio": 115449.6,
+      "ha_fim": 94062.8,
+      "delta_ha": -21386.8,
+      "delta_pct": -18.5
+    },
+    {
+      "classe": "Área Urbanizada",
+      "macro": "urbana",
+      "macro_label": "Área Urbanizada",
+      "ha_inicio": 7190.7,
+      "ha_fim": 19406.0,
+      "delta_ha": 12215.3,
+      "delta_pct": 169.9
+    },
+    {
+      "classe": "Pastagem",
+      "macro": "agropecuaria",
+      "macro_label": "Agropecuária e Pastagem",
+      "ha_inicio": 636.7,
+      "ha_fim": 9524.5,
+      "delta_ha": 8887.8,
+      "delta_pct": 1395.9
+    },
+    {
+      "classe": "Formação Savânica (Cerrado/Transição)",
+      "macro": "vegetacao_nativa",
+      "macro_label": "Vegetação Nativa",
+      "ha_inicio": 10763.5,
+      "ha_fim": 5826.0,
+      "delta_ha": -4937.5,
+      "delta_pct": -45.9
+    },
+    {
+      "classe": "Lavoura Temporária",
+      "macro": "agropecuaria",
+      "macro_label": "Agropecuária e Pastagem",
+      "ha_inicio": 170.9,
+      "ha_fim": 4792.7,
+      "delta_ha": 4621.8,
+      "delta_pct": 2704.4
+    },
+    {
+      "classe": "Mosaico de Usos",
+      "macro": "agropecuaria",
+      "macro_label": "Agropecuária e Pastagem",
+      "ha_inicio": 585.3,
+      "ha_fim": 1842.7,
+      "delta_ha": 1257.4,
+      "delta_pct": 214.8
+    },
+    {
+      "classe": "Rio, Lago e Lagoa",
+      "macro": "agua",
+      "macro_label": "Rios e Corpos d'Água",
+      "ha_inicio": 2283.5,
+      "ha_fim": 1640.8,
+      "delta_ha": -642.7,
+      "delta_pct": -28.1
+    },
+    {
+      "classe": "Grassland Formation",
+      "macro": "vegetacao_nativa",
+      "macro_label": "Vegetação Nativa",
+      "ha_inicio": 1419.6,
+      "ha_fim": 1053.8,
+      "delta_ha": -365.8,
+      "delta_pct": -25.8
+    },
+    {
+      "classe": "Mineração",
+      "macro": "outras",
+      "macro_label": "Outras Áreas Não Vegetadas",
+      "ha_inicio": 55.3,
+      "ha_fim": 412.1,
+      "delta_ha": 356.8,
+      "delta_pct": 645.2
+    },
+    {
+      "classe": "Other non Vegetated Areas",
+      "macro": "outras",
+      "macro_label": "Outras Áreas Não Vegetadas",
+      "ha_inicio": 290.1,
+      "ha_fim": 322.6,
+      "delta_ha": 32.5,
+      "delta_pct": 11.2
+    },
+    {
+      "classe": "Silvicultura",
+      "macro": "agropecuaria",
+      "macro_label": "Agropecuária e Pastagem",
+      "ha_inicio": 0.0,
+      "ha_fim": 189.6,
+      "delta_ha": 189.6,
+      "delta_pct": null
+    },
+    {
+      "classe": "Campo Alagado e Área Pantanosa",
+      "macro": "vegetacao_nativa",
+      "macro_label": "Vegetação Nativa",
+      "ha_inicio": 272.4,
+      "ha_fim": 44.3,
+      "delta_ha": -228.1,
+      "delta_pct": -83.7
+    }
+  ],
+  "timon_comparativo": {
+    "municipio": "Timon - MA",
+    "ibge": "2112209",
+    "area_total_ha": 176316.7,
+    "urbana_inicio_ha": 1883.6,
+    "urbana_fim_ha": 4175.1,
+    "urbana_fator": 2.22,
+    "vegetacao_inicio_ha": 171928.9,
+    "vegetacao_fim_ha": 145367.3,
+    "delta_vegetacao_ha": -26561.6,
+    "serie_urbana": [
+      {
+        "ano": 1985,
+        "urbana_ha": 1883.6,
+        "urbana_pct": 1.07
+      },
+      {
+        "ano": 1986,
+        "urbana_ha": 1988.6,
+        "urbana_pct": 1.13
+      },
+      {
+        "ano": 1987,
+        "urbana_ha": 2007.7,
+        "urbana_pct": 1.14
+      },
+      {
+        "ano": 1988,
+        "urbana_ha": 2087.2,
+        "urbana_pct": 1.18
+      },
+      {
+        "ano": 1989,
+        "urbana_ha": 2134.8,
+        "urbana_pct": 1.21
+      },
+      {
+        "ano": 1990,
+        "urbana_ha": 2184.9,
+        "urbana_pct": 1.24
+      },
+      {
+        "ano": 1991,
+        "urbana_ha": 2348.4,
+        "urbana_pct": 1.33
+      },
+      {
+        "ano": 1992,
+        "urbana_ha": 2403.5,
+        "urbana_pct": 1.36
+      },
+      {
+        "ano": 1993,
+        "urbana_ha": 2459.9,
+        "urbana_pct": 1.4
+      },
+      {
+        "ano": 1994,
+        "urbana_ha": 2479.6,
+        "urbana_pct": 1.41
+      },
+      {
+        "ano": 1995,
+        "urbana_ha": 2485.0,
+        "urbana_pct": 1.41
+      },
+      {
+        "ano": 1996,
+        "urbana_ha": 2499.7,
+        "urbana_pct": 1.42
+      },
+      {
+        "ano": 1997,
+        "urbana_ha": 2537.9,
+        "urbana_pct": 1.44
+      },
+      {
+        "ano": 1998,
+        "urbana_ha": 2600.8,
+        "urbana_pct": 1.48
+      },
+      {
+        "ano": 1999,
+        "urbana_ha": 2697.1,
+        "urbana_pct": 1.53
+      },
+      {
+        "ano": 2000,
+        "urbana_ha": 2793.5,
+        "urbana_pct": 1.58
+      },
+      {
+        "ano": 2001,
+        "urbana_ha": 2855.5,
+        "urbana_pct": 1.62
+      },
+      {
+        "ano": 2002,
+        "urbana_ha": 2931.3,
+        "urbana_pct": 1.66
+      },
+      {
+        "ano": 2003,
+        "urbana_ha": 2975.1,
+        "urbana_pct": 1.69
+      },
+      {
+        "ano": 2004,
+        "urbana_ha": 3004.8,
+        "urbana_pct": 1.7
+      },
+      {
+        "ano": 2005,
+        "urbana_ha": 3022.7,
+        "urbana_pct": 1.71
+      },
+      {
+        "ano": 2006,
+        "urbana_ha": 3043.6,
+        "urbana_pct": 1.73
+      },
+      {
+        "ano": 2007,
+        "urbana_ha": 3057.1,
+        "urbana_pct": 1.73
+      },
+      {
+        "ano": 2008,
+        "urbana_ha": 3087.7,
+        "urbana_pct": 1.75
+      },
+      {
+        "ano": 2009,
+        "urbana_ha": 3157.6,
+        "urbana_pct": 1.79
+      },
+      {
+        "ano": 2010,
+        "urbana_ha": 3239.2,
+        "urbana_pct": 1.84
+      },
+      {
+        "ano": 2011,
+        "urbana_ha": 3286.6,
+        "urbana_pct": 1.86
+      },
+      {
+        "ano": 2012,
+        "urbana_ha": 3313.7,
+        "urbana_pct": 1.88
+      },
+      {
+        "ano": 2013,
+        "urbana_ha": 3362.0,
+        "urbana_pct": 1.91
+      },
+      {
+        "ano": 2014,
+        "urbana_ha": 3453.9,
+        "urbana_pct": 1.96
+      },
+      {
+        "ano": 2015,
+        "urbana_ha": 3499.5,
+        "urbana_pct": 1.98
+      },
+      {
+        "ano": 2016,
+        "urbana_ha": 3576.0,
+        "urbana_pct": 2.03
+      },
+      {
+        "ano": 2017,
+        "urbana_ha": 3657.5,
+        "urbana_pct": 2.07
+      },
+      {
+        "ano": 2018,
+        "urbana_ha": 3762.6,
+        "urbana_pct": 2.13
+      },
+      {
+        "ano": 2019,
+        "urbana_ha": 3798.3,
+        "urbana_pct": 2.15
+      },
+      {
+        "ano": 2020,
+        "urbana_ha": 3857.8,
+        "urbana_pct": 2.19
+      },
+      {
+        "ano": 2021,
+        "urbana_ha": 3892.0,
+        "urbana_pct": 2.21
+      },
+      {
+        "ano": 2022,
+        "urbana_ha": 3923.1,
+        "urbana_pct": 2.23
+      },
+      {
+        "ano": 2023,
+        "urbana_ha": 3973.0,
+        "urbana_pct": 2.25
+      },
+      {
+        "ano": 2024,
+        "urbana_ha": 4065.0,
+        "urbana_pct": 2.31
+      },
+      {
+        "ano": 2025,
+        "urbana_ha": 4175.1,
+        "urbana_pct": 2.37
+      }
+    ]
+  },
+  "serie_anual": [
+    {
+      "ano": 1985,
+      "total_ha": 139117.7,
+      "urbana_ha": 7190.7,
+      "vegetacao_nativa_ha": 127905.2,
+      "agropecuaria_ha": 1392.8,
+      "agua_ha": 2283.5,
+      "outras_ha": 345.4,
+      "urbana_pct": 5.17,
+      "vegetacao_nativa_pct": 91.94,
+      "agropecuaria_pct": 1.0,
+      "agua_pct": 1.64,
+      "outras_pct": 0.25,
+      "detalhe": {
+        "floresta_ha": 115449.6,
+        "savana_ha": 10763.5,
+        "pastagem_ha": 636.7,
+        "agricultura_ha": 170.9,
+        "mosaico_ha": 585.3,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1986,
+      "total_ha": 139117.7,
+      "urbana_ha": 7462.8,
+      "vegetacao_nativa_ha": 127383.7,
+      "agropecuaria_ha": 1746.3,
+      "agua_ha": 2338.9,
+      "outras_ha": 185.8,
+      "urbana_pct": 5.36,
+      "vegetacao_nativa_pct": 91.57,
+      "agropecuaria_pct": 1.26,
+      "agua_pct": 1.68,
+      "outras_pct": 0.13,
+      "detalhe": {
+        "floresta_ha": 115281.3,
+        "savana_ha": 10453.5,
+        "pastagem_ha": 1025.7,
+        "agricultura_ha": 174.4,
+        "mosaico_ha": 546.2,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1987,
+      "total_ha": 139117.7,
+      "urbana_ha": 7678.0,
+      "vegetacao_nativa_ha": 126922.3,
+      "agropecuaria_ha": 2090.1,
+      "agua_ha": 2279.6,
+      "outras_ha": 147.6,
+      "urbana_pct": 5.52,
+      "vegetacao_nativa_pct": 91.23,
+      "agropecuaria_pct": 1.5,
+      "agua_pct": 1.64,
+      "outras_pct": 0.11,
+      "detalhe": {
+        "floresta_ha": 114611.4,
+        "savana_ha": 10695.9,
+        "pastagem_ha": 1525.2,
+        "agricultura_ha": 177.7,
+        "mosaico_ha": 387.2,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1988,
+      "total_ha": 139117.7,
+      "urbana_ha": 7968.6,
+      "vegetacao_nativa_ha": 125968.4,
+      "agropecuaria_ha": 2804.3,
+      "agua_ha": 2237.5,
+      "outras_ha": 138.9,
+      "urbana_pct": 5.73,
+      "vegetacao_nativa_pct": 90.55,
+      "agropecuaria_pct": 2.02,
+      "agua_pct": 1.61,
+      "outras_pct": 0.1,
+      "detalhe": {
+        "floresta_ha": 112743.6,
+        "savana_ha": 11660.0,
+        "pastagem_ha": 1939.0,
+        "agricultura_ha": 648.0,
+        "mosaico_ha": 217.3,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1989,
+      "total_ha": 139117.7,
+      "urbana_ha": 8145.1,
+      "vegetacao_nativa_ha": 125528.2,
+      "agropecuaria_ha": 3070.5,
+      "agua_ha": 2231.6,
+      "outras_ha": 142.2,
+      "urbana_pct": 5.85,
+      "vegetacao_nativa_pct": 90.23,
+      "agropecuaria_pct": 2.21,
+      "agua_pct": 1.6,
+      "outras_pct": 0.1,
+      "detalhe": {
+        "floresta_ha": 112298.3,
+        "savana_ha": 11711.9,
+        "pastagem_ha": 2051.6,
+        "agricultura_ha": 825.0,
+        "mosaico_ha": 193.9,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1990,
+      "total_ha": 139117.7,
+      "urbana_ha": 8398.4,
+      "vegetacao_nativa_ha": 124892.5,
+      "agropecuaria_ha": 3489.8,
+      "agua_ha": 2207.9,
+      "outras_ha": 129.0,
+      "urbana_pct": 6.04,
+      "vegetacao_nativa_pct": 89.77,
+      "agropecuaria_pct": 2.51,
+      "agua_pct": 1.59,
+      "outras_pct": 0.09,
+      "detalhe": {
+        "floresta_ha": 111481.6,
+        "savana_ha": 11927.5,
+        "pastagem_ha": 1914.8,
+        "agricultura_ha": 1418.4,
+        "mosaico_ha": 156.5,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1991,
+      "total_ha": 139117.7,
+      "urbana_ha": 8872.1,
+      "vegetacao_nativa_ha": 124094.3,
+      "agropecuaria_ha": 3849.0,
+      "agua_ha": 2169.7,
+      "outras_ha": 132.6,
+      "urbana_pct": 6.38,
+      "vegetacao_nativa_pct": 89.2,
+      "agropecuaria_pct": 2.77,
+      "agua_pct": 1.56,
+      "outras_pct": 0.1,
+      "detalhe": {
+        "floresta_ha": 111511.6,
+        "savana_ha": 11152.8,
+        "pastagem_ha": 2191.2,
+        "agricultura_ha": 1480.2,
+        "mosaico_ha": 177.5,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1992,
+      "total_ha": 139117.7,
+      "urbana_ha": 9346.7,
+      "vegetacao_nativa_ha": 123717.1,
+      "agropecuaria_ha": 3814.9,
+      "agua_ha": 2104.0,
+      "outras_ha": 134.9,
+      "urbana_pct": 6.72,
+      "vegetacao_nativa_pct": 88.93,
+      "agropecuaria_pct": 2.74,
+      "agua_pct": 1.51,
+      "outras_pct": 0.1,
+      "detalhe": {
+        "floresta_ha": 111062.1,
+        "savana_ha": 11226.6,
+        "pastagem_ha": 2134.1,
+        "agricultura_ha": 1483.3,
+        "mosaico_ha": 197.6,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1993,
+      "total_ha": 139117.7,
+      "urbana_ha": 9639.6,
+      "vegetacao_nativa_ha": 123148.0,
+      "agropecuaria_ha": 4107.8,
+      "agua_ha": 2080.0,
+      "outras_ha": 142.4,
+      "urbana_pct": 6.93,
+      "vegetacao_nativa_pct": 88.52,
+      "agropecuaria_pct": 2.95,
+      "agua_pct": 1.5,
+      "outras_pct": 0.1,
+      "detalhe": {
+        "floresta_ha": 110123.3,
+        "savana_ha": 11556.4,
+        "pastagem_ha": 2376.4,
+        "agricultura_ha": 1530.8,
+        "mosaico_ha": 200.5,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1994,
+      "total_ha": 139117.7,
+      "urbana_ha": 9863.6,
+      "vegetacao_nativa_ha": 122752.4,
+      "agropecuaria_ha": 4250.9,
+      "agua_ha": 2086.0,
+      "outras_ha": 164.6,
+      "urbana_pct": 7.09,
+      "vegetacao_nativa_pct": 88.24,
+      "agropecuaria_pct": 3.06,
+      "agua_pct": 1.5,
+      "outras_pct": 0.12,
+      "detalhe": {
+        "floresta_ha": 110432.6,
+        "savana_ha": 10828.4,
+        "pastagem_ha": 2566.7,
+        "agricultura_ha": 1541.7,
+        "mosaico_ha": 142.5,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1995,
+      "total_ha": 139117.7,
+      "urbana_ha": 10043.3,
+      "vegetacao_nativa_ha": 122368.7,
+      "agropecuaria_ha": 4479.2,
+      "agua_ha": 2070.2,
+      "outras_ha": 156.3,
+      "urbana_pct": 7.22,
+      "vegetacao_nativa_pct": 87.96,
+      "agropecuaria_pct": 3.22,
+      "agua_pct": 1.49,
+      "outras_pct": 0.11,
+      "detalhe": {
+        "floresta_ha": 109726.6,
+        "savana_ha": 11109.5,
+        "pastagem_ha": 2873.1,
+        "agricultura_ha": 1531.6,
+        "mosaico_ha": 74.5,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1996,
+      "total_ha": 139117.7,
+      "urbana_ha": 10282.8,
+      "vegetacao_nativa_ha": 122175.8,
+      "agropecuaria_ha": 4450.2,
+      "agua_ha": 2039.7,
+      "outras_ha": 169.2,
+      "urbana_pct": 7.39,
+      "vegetacao_nativa_pct": 87.82,
+      "agropecuaria_pct": 3.2,
+      "agua_pct": 1.47,
+      "outras_pct": 0.12,
+      "detalhe": {
+        "floresta_ha": 109222.0,
+        "savana_ha": 11403.7,
+        "pastagem_ha": 2875.9,
+        "agricultura_ha": 1534.3,
+        "mosaico_ha": 39.9,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1997,
+      "total_ha": 139117.7,
+      "urbana_ha": 10614.5,
+      "vegetacao_nativa_ha": 121698.6,
+      "agropecuaria_ha": 4617.0,
+      "agua_ha": 2017.8,
+      "outras_ha": 169.7,
+      "urbana_pct": 7.63,
+      "vegetacao_nativa_pct": 87.48,
+      "agropecuaria_pct": 3.32,
+      "agua_pct": 1.45,
+      "outras_pct": 0.12,
+      "detalhe": {
+        "floresta_ha": 107987.4,
+        "savana_ha": 12098.1,
+        "pastagem_ha": 3066.6,
+        "agricultura_ha": 1516.4,
+        "mosaico_ha": 34.0,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1998,
+      "total_ha": 139117.7,
+      "urbana_ha": 11240.6,
+      "vegetacao_nativa_ha": 121170.5,
+      "agropecuaria_ha": 4523.3,
+      "agua_ha": 2016.7,
+      "outras_ha": 166.6,
+      "urbana_pct": 8.08,
+      "vegetacao_nativa_pct": 87.1,
+      "agropecuaria_pct": 3.25,
+      "agua_pct": 1.45,
+      "outras_pct": 0.12,
+      "detalhe": {
+        "floresta_ha": 106646.7,
+        "savana_ha": 12811.6,
+        "pastagem_ha": 2985.0,
+        "agricultura_ha": 1513.1,
+        "mosaico_ha": 25.2,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 1999,
+      "total_ha": 139117.7,
+      "urbana_ha": 12023.1,
+      "vegetacao_nativa_ha": 120204.6,
+      "agropecuaria_ha": 4718.0,
+      "agua_ha": 2013.5,
+      "outras_ha": 158.5,
+      "urbana_pct": 8.64,
+      "vegetacao_nativa_pct": 86.4,
+      "agropecuaria_pct": 3.39,
+      "agua_pct": 1.45,
+      "outras_pct": 0.11,
+      "detalhe": {
+        "floresta_ha": 104705.5,
+        "savana_ha": 13538.5,
+        "pastagem_ha": 3199.9,
+        "agricultura_ha": 1504.6,
+        "mosaico_ha": 13.5,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2000,
+      "total_ha": 139117.7,
+      "urbana_ha": 12667.1,
+      "vegetacao_nativa_ha": 119522.4,
+      "agropecuaria_ha": 4830.9,
+      "agua_ha": 1938.2,
+      "outras_ha": 159.0,
+      "urbana_pct": 9.11,
+      "vegetacao_nativa_pct": 85.91,
+      "agropecuaria_pct": 3.47,
+      "agua_pct": 1.39,
+      "outras_pct": 0.11,
+      "detalhe": {
+        "floresta_ha": 104423.6,
+        "savana_ha": 13138.3,
+        "pastagem_ha": 3292.5,
+        "agricultura_ha": 1515.6,
+        "mosaico_ha": 22.8,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2001,
+      "total_ha": 139117.7,
+      "urbana_ha": 12951.3,
+      "vegetacao_nativa_ha": 118135.7,
+      "agropecuaria_ha": 5938.5,
+      "agua_ha": 1928.8,
+      "outras_ha": 163.5,
+      "urbana_pct": 9.31,
+      "vegetacao_nativa_pct": 84.92,
+      "agropecuaria_pct": 4.27,
+      "agua_pct": 1.39,
+      "outras_pct": 0.12,
+      "detalhe": {
+        "floresta_ha": 103649.9,
+        "savana_ha": 12518.4,
+        "pastagem_ha": 4335.7,
+        "agricultura_ha": 1547.6,
+        "mosaico_ha": 55.1,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2002,
+      "total_ha": 139117.7,
+      "urbana_ha": 13262.3,
+      "vegetacao_nativa_ha": 117008.3,
+      "agropecuaria_ha": 6733.1,
+      "agua_ha": 1931.2,
+      "outras_ha": 182.7,
+      "urbana_pct": 9.53,
+      "vegetacao_nativa_pct": 84.11,
+      "agropecuaria_pct": 4.84,
+      "agua_pct": 1.39,
+      "outras_pct": 0.13,
+      "detalhe": {
+        "floresta_ha": 102690.8,
+        "savana_ha": 12359.4,
+        "pastagem_ha": 5100.4,
+        "agricultura_ha": 1570.8,
+        "mosaico_ha": 61.9,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2003,
+      "total_ha": 139117.7,
+      "urbana_ha": 13668.5,
+      "vegetacao_nativa_ha": 115867.4,
+      "agropecuaria_ha": 7463.1,
+      "agua_ha": 1929.7,
+      "outras_ha": 188.9,
+      "urbana_pct": 9.83,
+      "vegetacao_nativa_pct": 83.29,
+      "agropecuaria_pct": 5.36,
+      "agua_pct": 1.39,
+      "outras_pct": 0.14,
+      "detalhe": {
+        "floresta_ha": 102329.9,
+        "savana_ha": 11649.4,
+        "pastagem_ha": 5830.5,
+        "agricultura_ha": 1556.1,
+        "mosaico_ha": 76.6,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2004,
+      "total_ha": 139117.7,
+      "urbana_ha": 13890.4,
+      "vegetacao_nativa_ha": 114896.6,
+      "agropecuaria_ha": 8159.1,
+      "agua_ha": 1976.2,
+      "outras_ha": 195.4,
+      "urbana_pct": 9.98,
+      "vegetacao_nativa_pct": 82.59,
+      "agropecuaria_pct": 5.86,
+      "agua_pct": 1.42,
+      "outras_pct": 0.14,
+      "detalhe": {
+        "floresta_ha": 101599.3,
+        "savana_ha": 11430.7,
+        "pastagem_ha": 6490.4,
+        "agricultura_ha": 1572.6,
+        "mosaico_ha": 96.1,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2005,
+      "total_ha": 139117.7,
+      "urbana_ha": 14067.1,
+      "vegetacao_nativa_ha": 114621.4,
+      "agropecuaria_ha": 8282.5,
+      "agua_ha": 1948.1,
+      "outras_ha": 198.6,
+      "urbana_pct": 10.11,
+      "vegetacao_nativa_pct": 82.39,
+      "agropecuaria_pct": 5.95,
+      "agua_pct": 1.4,
+      "outras_pct": 0.14,
+      "detalhe": {
+        "floresta_ha": 101304.3,
+        "savana_ha": 11454.3,
+        "pastagem_ha": 6570.0,
+        "agricultura_ha": 1595.9,
+        "mosaico_ha": 116.7,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2006,
+      "total_ha": 139117.7,
+      "urbana_ha": 14254.8,
+      "vegetacao_nativa_ha": 114537.3,
+      "agropecuaria_ha": 8136.3,
+      "agua_ha": 1936.1,
+      "outras_ha": 253.2,
+      "urbana_pct": 10.25,
+      "vegetacao_nativa_pct": 82.33,
+      "agropecuaria_pct": 5.85,
+      "agua_pct": 1.39,
+      "outras_pct": 0.18,
+      "detalhe": {
+        "floresta_ha": 100698.4,
+        "savana_ha": 11929.4,
+        "pastagem_ha": 6365.1,
+        "agricultura_ha": 1664.9,
+        "mosaico_ha": 106.3,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2007,
+      "total_ha": 139117.7,
+      "urbana_ha": 14474.4,
+      "vegetacao_nativa_ha": 114392.9,
+      "agropecuaria_ha": 8030.9,
+      "agua_ha": 1928.3,
+      "outras_ha": 291.2,
+      "urbana_pct": 10.4,
+      "vegetacao_nativa_pct": 82.23,
+      "agropecuaria_pct": 5.77,
+      "agua_pct": 1.39,
+      "outras_pct": 0.21,
+      "detalhe": {
+        "floresta_ha": 100363.0,
+        "savana_ha": 12157.0,
+        "pastagem_ha": 6184.9,
+        "agricultura_ha": 1744.6,
+        "mosaico_ha": 101.4,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2008,
+      "total_ha": 139117.7,
+      "urbana_ha": 14648.6,
+      "vegetacao_nativa_ha": 114209.7,
+      "agropecuaria_ha": 8003.8,
+      "agua_ha": 1934.0,
+      "outras_ha": 321.6,
+      "urbana_pct": 10.53,
+      "vegetacao_nativa_pct": 82.1,
+      "agropecuaria_pct": 5.75,
+      "agua_pct": 1.39,
+      "outras_pct": 0.23,
+      "detalhe": {
+        "floresta_ha": 100454.9,
+        "savana_ha": 11917.9,
+        "pastagem_ha": 6080.3,
+        "agricultura_ha": 1816.6,
+        "mosaico_ha": 105.7,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2009,
+      "total_ha": 139117.7,
+      "urbana_ha": 14953.1,
+      "vegetacao_nativa_ha": 113815.8,
+      "agropecuaria_ha": 8066.3,
+      "agua_ha": 1910.7,
+      "outras_ha": 371.8,
+      "urbana_pct": 10.75,
+      "vegetacao_nativa_pct": 81.81,
+      "agropecuaria_pct": 5.8,
+      "agua_pct": 1.37,
+      "outras_pct": 0.27,
+      "detalhe": {
+        "floresta_ha": 100294.0,
+        "savana_ha": 11764.7,
+        "pastagem_ha": 6020.3,
+        "agricultura_ha": 1941.3,
+        "mosaico_ha": 103.6,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2010,
+      "total_ha": 139117.7,
+      "urbana_ha": 15382.7,
+      "vegetacao_nativa_ha": 112746.7,
+      "agropecuaria_ha": 8724.7,
+      "agua_ha": 1867.1,
+      "outras_ha": 396.4,
+      "urbana_pct": 11.06,
+      "vegetacao_nativa_pct": 81.04,
+      "agropecuaria_pct": 6.27,
+      "agua_pct": 1.34,
+      "outras_pct": 0.28,
+      "detalhe": {
+        "floresta_ha": 100427.1,
+        "savana_ha": 10646.1,
+        "pastagem_ha": 6519.2,
+        "agricultura_ha": 2092.8,
+        "mosaico_ha": 111.6,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2011,
+      "total_ha": 139117.7,
+      "urbana_ha": 15685.4,
+      "vegetacao_nativa_ha": 111982.6,
+      "agropecuaria_ha": 9239.9,
+      "agua_ha": 1825.4,
+      "outras_ha": 384.4,
+      "urbana_pct": 11.27,
+      "vegetacao_nativa_pct": 80.49,
+      "agropecuaria_pct": 6.64,
+      "agua_pct": 1.31,
+      "outras_pct": 0.28,
+      "detalhe": {
+        "floresta_ha": 100300.4,
+        "savana_ha": 9973.4,
+        "pastagem_ha": 6122.8,
+        "agricultura_ha": 3022.2,
+        "mosaico_ha": 92.3,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2012,
+      "total_ha": 139117.7,
+      "urbana_ha": 16120.5,
+      "vegetacao_nativa_ha": 110392.6,
+      "agropecuaria_ha": 10439.4,
+      "agua_ha": 1782.5,
+      "outras_ha": 382.6,
+      "urbana_pct": 11.59,
+      "vegetacao_nativa_pct": 79.35,
+      "agropecuaria_pct": 7.5,
+      "agua_pct": 1.28,
+      "outras_pct": 0.28,
+      "detalhe": {
+        "floresta_ha": 99714.1,
+        "savana_ha": 8964.7,
+        "pastagem_ha": 7105.0,
+        "agricultura_ha": 3244.9,
+        "mosaico_ha": 84.5,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2013,
+      "total_ha": 139117.7,
+      "urbana_ha": 16521.9,
+      "vegetacao_nativa_ha": 108644.3,
+      "agropecuaria_ha": 11806.4,
+      "agua_ha": 1762.1,
+      "outras_ha": 382.8,
+      "urbana_pct": 11.88,
+      "vegetacao_nativa_pct": 78.1,
+      "agropecuaria_pct": 8.49,
+      "agua_pct": 1.27,
+      "outras_pct": 0.28,
+      "detalhe": {
+        "floresta_ha": 99400.3,
+        "savana_ha": 7481.9,
+        "pastagem_ha": 8163.9,
+        "agricultura_ha": 3514.5,
+        "mosaico_ha": 93.8,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2014,
+      "total_ha": 139117.7,
+      "urbana_ha": 16943.5,
+      "vegetacao_nativa_ha": 107597.6,
+      "agropecuaria_ha": 12439.1,
+      "agua_ha": 1758.2,
+      "outras_ha": 379.2,
+      "urbana_pct": 12.18,
+      "vegetacao_nativa_pct": 77.34,
+      "agropecuaria_pct": 8.94,
+      "agua_pct": 1.26,
+      "outras_pct": 0.27,
+      "detalhe": {
+        "floresta_ha": 99131.4,
+        "savana_ha": 6686.7,
+        "pastagem_ha": 8548.2,
+        "agricultura_ha": 3698.7,
+        "mosaico_ha": 101.9,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2015,
+      "total_ha": 139117.7,
+      "urbana_ha": 17238.2,
+      "vegetacao_nativa_ha": 106881.6,
+      "agropecuaria_ha": 12853.5,
+      "agua_ha": 1732.6,
+      "outras_ha": 411.7,
+      "urbana_pct": 12.39,
+      "vegetacao_nativa_pct": 76.83,
+      "agropecuaria_pct": 9.24,
+      "agua_pct": 1.25,
+      "outras_pct": 0.3,
+      "detalhe": {
+        "floresta_ha": 98858.9,
+        "savana_ha": 6205.9,
+        "pastagem_ha": 8788.5,
+        "agricultura_ha": 3845.2,
+        "mosaico_ha": 129.5,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2016,
+      "total_ha": 139117.7,
+      "urbana_ha": 17432.1,
+      "vegetacao_nativa_ha": 106326.6,
+      "agropecuaria_ha": 13157.3,
+      "agua_ha": 1738.9,
+      "outras_ha": 462.8,
+      "urbana_pct": 12.53,
+      "vegetacao_nativa_pct": 76.43,
+      "agropecuaria_pct": 9.46,
+      "agua_pct": 1.25,
+      "outras_pct": 0.33,
+      "detalhe": {
+        "floresta_ha": 99103.9,
+        "savana_ha": 5485.4,
+        "pastagem_ha": 8930.5,
+        "agricultura_ha": 3970.1,
+        "mosaico_ha": 166.5,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2017,
+      "total_ha": 139117.7,
+      "urbana_ha": 17648.4,
+      "vegetacao_nativa_ha": 106068.3,
+      "agropecuaria_ha": 13173.6,
+      "agua_ha": 1748.3,
+      "outras_ha": 479.0,
+      "urbana_pct": 12.69,
+      "vegetacao_nativa_pct": 76.24,
+      "agropecuaria_pct": 9.47,
+      "agua_pct": 1.26,
+      "outras_pct": 0.34,
+      "detalhe": {
+        "floresta_ha": 99055.3,
+        "savana_ha": 5184.9,
+        "pastagem_ha": 8751.3,
+        "agricultura_ha": 4145.5,
+        "mosaico_ha": 185.2,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2018,
+      "total_ha": 139117.7,
+      "urbana_ha": 17895.5,
+      "vegetacao_nativa_ha": 105725.6,
+      "agropecuaria_ha": 13241.2,
+      "agua_ha": 1759.6,
+      "outras_ha": 495.8,
+      "urbana_pct": 12.86,
+      "vegetacao_nativa_pct": 76.0,
+      "agropecuaria_pct": 9.52,
+      "agua_pct": 1.26,
+      "outras_pct": 0.36,
+      "detalhe": {
+        "floresta_ha": 98488.3,
+        "savana_ha": 5348.5,
+        "pastagem_ha": 8699.7,
+        "agricultura_ha": 4245.1,
+        "mosaico_ha": 204.7,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2019,
+      "total_ha": 139117.7,
+      "urbana_ha": 18093.5,
+      "vegetacao_nativa_ha": 105354.2,
+      "agropecuaria_ha": 13401.1,
+      "agua_ha": 1759.1,
+      "outras_ha": 509.8,
+      "urbana_pct": 13.01,
+      "vegetacao_nativa_pct": 75.73,
+      "agropecuaria_pct": 9.63,
+      "agua_pct": 1.26,
+      "outras_pct": 0.37,
+      "detalhe": {
+        "floresta_ha": 97808.4,
+        "savana_ha": 5678.7,
+        "pastagem_ha": 8699.6,
+        "agricultura_ha": 4257.7,
+        "mosaico_ha": 273.2,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2020,
+      "total_ha": 139117.7,
+      "urbana_ha": 18273.4,
+      "vegetacao_nativa_ha": 104568.6,
+      "agropecuaria_ha": 13990.1,
+      "agua_ha": 1757.6,
+      "outras_ha": 528.0,
+      "urbana_pct": 13.14,
+      "vegetacao_nativa_pct": 75.17,
+      "agropecuaria_pct": 10.06,
+      "agua_pct": 1.26,
+      "outras_pct": 0.38,
+      "detalhe": {
+        "floresta_ha": 97143.2,
+        "savana_ha": 5670.8,
+        "pastagem_ha": 8911.5,
+        "agricultura_ha": 4275.6,
+        "mosaico_ha": 620.9,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2021,
+      "total_ha": 139117.7,
+      "urbana_ha": 18498.9,
+      "vegetacao_nativa_ha": 104203.0,
+      "agropecuaria_ha": 14139.6,
+      "agua_ha": 1717.9,
+      "outras_ha": 558.2,
+      "urbana_pct": 13.3,
+      "vegetacao_nativa_pct": 74.9,
+      "agropecuaria_pct": 10.16,
+      "agua_pct": 1.23,
+      "outras_pct": 0.4,
+      "detalhe": {
+        "floresta_ha": 96372.0,
+        "savana_ha": 6135.5,
+        "pastagem_ha": 8682.3,
+        "agricultura_ha": 4315.8,
+        "mosaico_ha": 952.5,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2022,
+      "total_ha": 139117.7,
+      "urbana_ha": 18618.3,
+      "vegetacao_nativa_ha": 103365.4,
+      "agropecuaria_ha": 14767.9,
+      "agua_ha": 1719.9,
+      "outras_ha": 646.1,
+      "urbana_pct": 13.38,
+      "vegetacao_nativa_pct": 74.3,
+      "agropecuaria_pct": 10.62,
+      "agua_pct": 1.24,
+      "outras_pct": 0.46,
+      "detalhe": {
+        "floresta_ha": 95854.5,
+        "savana_ha": 6134.2,
+        "pastagem_ha": 9168.4,
+        "agricultura_ha": 4327.3,
+        "mosaico_ha": 1083.3,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2023,
+      "total_ha": 139117.7,
+      "urbana_ha": 18821.9,
+      "vegetacao_nativa_ha": 102793.5,
+      "agropecuaria_ha": 15129.2,
+      "agua_ha": 1680.0,
+      "outras_ha": 693.2,
+      "urbana_pct": 13.53,
+      "vegetacao_nativa_pct": 73.89,
+      "agropecuaria_pct": 10.88,
+      "agua_pct": 1.21,
+      "outras_pct": 0.5,
+      "detalhe": {
+        "floresta_ha": 95331.6,
+        "savana_ha": 6157.3,
+        "pastagem_ha": 9164.5,
+        "agricultura_ha": 4385.5,
+        "mosaico_ha": 1389.9,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2024,
+      "total_ha": 139117.7,
+      "urbana_ha": 19069.3,
+      "vegetacao_nativa_ha": 102408.2,
+      "agropecuaria_ha": 15226.6,
+      "agua_ha": 1672.3,
+      "outras_ha": 741.3,
+      "urbana_pct": 13.71,
+      "vegetacao_nativa_pct": 73.61,
+      "agropecuaria_pct": 10.95,
+      "agua_pct": 1.2,
+      "outras_pct": 0.53,
+      "detalhe": {
+        "floresta_ha": 94932.1,
+        "savana_ha": 6226.5,
+        "pastagem_ha": 8594.1,
+        "agricultura_ha": 4745.0,
+        "mosaico_ha": 1697.9,
+        "usina_solar_ha": 0.0
+      }
+    },
+    {
+      "ano": 2025,
+      "total_ha": 139117.7,
+      "urbana_ha": 19406.0,
+      "vegetacao_nativa_ha": 100986.8,
+      "agropecuaria_ha": 16349.5,
+      "agua_ha": 1640.8,
+      "outras_ha": 734.7,
+      "urbana_pct": 13.95,
+      "vegetacao_nativa_pct": 72.59,
+      "agropecuaria_pct": 11.75,
+      "agua_pct": 1.18,
+      "outras_pct": 0.53,
+      "detalhe": {
+        "floresta_ha": 94062.8,
+        "savana_ha": 5826.0,
+        "pastagem_ha": 9524.5,
+        "agricultura_ha": 4792.7,
+        "mosaico_ha": 1842.7,
+        "usina_solar_ha": 0.0
+      }
+    }
+  ]
+}

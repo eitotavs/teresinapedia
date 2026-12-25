@@ -1,0 +1,79 @@
+{
+  "project": "Teresina em 40 Verões — Meio Ambiente, Calor & Memória Urbana",
+  "especial": "04",
+  "slug": "ambiente",
+  "municipality": "Teresina - PI",
+  "ibge_code": "2211001",
+  "updated_at": "2026-12-25T06:22:36Z",
+  "datasets": {
+    "ilhas_calor": {
+      "title": "Ilhas de Calor no B-R-O Bró & Índice de Forno",
+      "source": "NASA/USGS Landsat 9 Collection 2 Level-2 (Banda Térmica ST_B10, 10/09/2025) + IBGE Censo 2022 (Tabelas 9923, 9922 e 10171) + Open-Meteo (2023–2026)",
+      "source_urls": [
+        "https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2",
+        "https://servicodados.ibge.gov.br/api/v3/agregados/10171",
+        "https://servicodados.ibge.gov.br/api/v3/agregados/9923",
+        "https://archive-api.open-meteo.com/v1/archive"
+      ],
+      "status": "real",
+      "records": 123,
+      "period": [
+        "2025-09-10",
+        "2025-09-10"
+      ],
+      "files": [
+        "public/data/ilhas_calor.json",
+        "public/data/teresina_geo.json"
+      ],
+      "pipeline": "04-calor-queimadas-40anos/pipelines/sync_all.py",
+      "notes": "120/123 bairros elegíveis; mediana 45.9°C, amplitude 12.6°C (10.5°C entre elegíveis). Maior Índice de Forno: Redenção (75.9/100).",
+      "limitations": "Landsat 9 mede temperatura de superfície (LST) às ~10h15 de 10/09/2025 (não temperatura do ar). Santa Rosa (2 domicílios) e Redonda (22 domicílios) ficam fora do ranking por amostra < 50 domicílios; Árvores Verdes não teve pixel válido.",
+      "updated_at": "2026-12-25T06:22:27Z"
+    },
+    "queimadas_vento": {
+      "title": "Radar de Queimadas & Rosa dos Ventos de Teresina",
+      "source": "INPE BDQueimadas (Satélite de Referência AQUA_M-T, 2016–2026) + Open-Meteo Archive API (Vento 10m diário, 2023–2026)",
+      "source_urls": [
+        "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/anual/EstadosBr_sat_ref/",
+        "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/anual/Brasil_sat_ref/focos_br_ref_2025.zip",
+        "https://terrabrasilis.dpi.inpe.br/queimadas/geoserver/ows?service=WFS&version=1.0.0&request=GetCapabilities",
+        "https://archive-api.open-meteo.com/v1/archive"
+      ],
+      "status": "real",
+      "records": 5060,
+      "period": [
+        "2016",
+        "2026"
+      ],
+      "files": [
+        "public/data/queimadas.json"
+      ],
+      "pipeline": "04-calor-queimadas-40anos/pipelines/sync_all.py",
+      "notes": "5060 focos do satélite de referência (2016–2026): 750 em Teresina, 1468 em Timon-MA e 2842 no entorno imediato. 70.9% concentrados no B-R-O Bró; vento predominante NE soprando para Oés-Sudoeste.",
+      "limitations": "Série histórica usa exclusivamente o satélite de referência do INPE (AQUA_M-T) para comparabilidade entre anos (subestima pequenos focos urbanos sob nuvens/fumaça). O índice direcional de fumaça por zona é uma estimativa geométrica de vento de superfície (10m), não um modelo químico de dispersão de PM2.5.",
+      "updated_at": "2026-12-25T06:22:35Z"
+    },
+    "mapbiomas_40anos": {
+      "title": "Teresina em 40 Anos — Uso e Cobertura da Terra (MapBiomas Coleção 11)",
+      "source": "MapBiomas Brasil — Coleção 11 (Cobertura e Uso da Terra 30m, 1985–2025)",
+      "source_urls": [
+        "https://brasil.mapbiomas.org/estatisticas/",
+        "https://drive.usercontent.google.com/download?id=1otOqymHuixvkRGVl65zTTNyfaHo46Gqk&export=download&confirm=t",
+        "https://plataforma.brasil.mapbiomas.org/"
+      ],
+      "status": "real",
+      "records": 41,
+      "period": [
+        "1985",
+        "2025"
+      ],
+      "files": [
+        "public/data/mapbiomas_40anos.json"
+      ],
+      "pipeline": "04-calor-queimadas-40anos/pipelines/sync_all.py",
+      "notes": "Série anual completa (1985–2025, 41 anos): área urbanizada cresceu 2.7× (7190.7 → 19406.0 ha); vegetação nativa variou -26918.4 ha (-21.0%).",
+      "limitations": "Classificação automática Landsat de 30m (MapBiomas Coleção 11) mede todo o território municipal de Teresina (zona urbana + rural, ~139 mil ha). Oscilações interanuais pequenas podem refletir sazonalidade climática ou nuvens.",
+      "updated_at": "2026-12-25T06:22:27Z"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+pipelines/.cache/
+*.tsbuildinfo
+.env*.local
+__pycache__/
+*.pyc
