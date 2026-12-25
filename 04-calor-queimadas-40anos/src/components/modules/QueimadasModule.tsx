@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   AlertTriangle,
   ChevronRight,
   Compass,
   Flame,
+  SlidersHorizontal,
   Wind,
 } from "lucide-react";
 import type { QueimadasDataset, TeresinaGeoDataset } from "@/lib/types";
@@ -20,6 +21,7 @@ import {
 import { useQueryState } from "@/lib/useQueryState";
 import {
   ActiveFilterBar,
+  CopyLinkButton,
   DataPanel,
   DetailModal,
   InsightsSummary,
@@ -37,6 +39,7 @@ export function QueimadasModule({
   geo: TeresinaGeoDataset;
 }) {
   const { query, setParams, clearParams } = useQueryState();
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const stressActive = query.get("stress") === "1";
   const activeData = useMemo(
@@ -206,8 +209,22 @@ export function QueimadasModule({
         }
       />
 
+      {/* Toggle de filtros no mobile para o Mapa de Queimadas abrir já na 1ª tela */}
+      <div className="mb-2.5 flex items-center justify-between gap-2 md:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen((v) => !v)}
+          className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+          aria-expanded={mobileFiltersOpen}
+        >
+          <SlidersHorizontal className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+          <span>{mobileFiltersOpen ? "Ocultar filtros" : "Filtros e vento"}</span>
+        </button>
+        <CopyLinkButton compact />
+      </div>
+
       {/* Filtros sincronizados via URL */}
-      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={`${mobileFiltersOpen ? "grid" : "hidden"} mb-3 grid-cols-1 gap-3 sm:grid-cols-2 md:grid lg:grid-cols-4`}>
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
           <span>Escopo no mapa</span>
           <select
@@ -282,11 +299,13 @@ export function QueimadasModule({
         </label>
       </div>
 
-      <ActiveFilterBar
-        summary={activeSummary}
-        hasFilters={hasFilters}
-        onClear={() => clearParams(true)}
-      />
+      <div className="hidden md:block">
+        <ActiveFilterBar
+          summary={activeSummary}
+          hasFilters={hasFilters}
+          onClear={() => clearParams(true)}
+        />
+      </div>
 
       {/* Painel 1: Mapa de focos + Rosa dos Ventos — abre logo na primeira dobra */}
       <DataPanel
@@ -317,9 +336,12 @@ export function QueimadasModule({
         </div>
       </DataPanel>
 
-      {/* KPIs */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="card-surface min-w-0 p-4">
+      {/* KPIs coloridos */}
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div
+          className="card-surface min-w-0 border-t-2 p-4"
+          style={{ borderTopColor: "var(--sem-rose)" }}
+        >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Focos na região (2016–2026)</span>
             <Flame
@@ -327,10 +349,10 @@ export function QueimadasModule({
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
+          <div className="kpi-value mt-2 text-[var(--sem-rose)]">
             {formatInt(r.total_focos_serie)}
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             THE: {formatInt(r.focos_teresina_serie)} · Timon:{" "}
             {formatInt(r.focos_timon_serie)} · Entorno:{" "}
             {formatInt(r.focos_entorno_serie)}
@@ -340,7 +362,8 @@ export function QueimadasModule({
         <button
           type="button"
           onClick={() => setParams({ ficha: `ano:${r.ano_mais_recente.ano}` })}
-          className="card-surface hover-card btn-press min-w-0 cursor-pointer p-4 text-left"
+          className="card-surface hover-card btn-press min-w-0 cursor-pointer border-t-2 p-4 text-left"
+          style={{ borderTopColor: "var(--sem-amber)" }}
         >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Teresina em {r.ano_mais_recente.ano}</span>
@@ -349,10 +372,10 @@ export function QueimadasModule({
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
+          <div className="kpi-value mt-2 text-[var(--sem-amber)]">
             {formatInt(r.ano_mais_recente.teresina)} focos
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             Último foco: {formatDateBR(activeData.ultima_data_foco)} · 2025:{" "}
             {formatInt(r.ultimo_ano_completo.teresina)}
           </p>
@@ -361,7 +384,8 @@ export function QueimadasModule({
         <button
           type="button"
           onClick={() => setParams({ ficha: `mes:${r.pico_mes.mes}` })}
-          className="card-surface hover-card btn-press min-w-0 cursor-pointer p-4 text-left"
+          className="card-surface hover-card btn-press min-w-0 cursor-pointer border-t-2 p-4 text-left"
+          style={{ borderTopColor: "var(--sem-amber)" }}
         >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Concentração no B-R-O Bró</span>
@@ -370,16 +394,19 @@ export function QueimadasModule({
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
+          <div className="kpi-value mt-2 text-[var(--sem-amber)]">
             {formatPct(r.pct_focos_bro_bro)}
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             Pico em {r.pico_mes.label}: {formatInt(r.pico_mes.total_regiao)}{" "}
             focos ({formatPct(r.pico_mes.pct_do_ano)})
           </p>
         </button>
 
-        <div className="card-surface min-w-0 p-4">
+        <div
+          className="card-surface min-w-0 border-t-2 p-4"
+          style={{ borderTopColor: "var(--accent)" }}
+        >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Vento no B-R-O Bró</span>
             <Wind
@@ -387,11 +414,11 @@ export function QueimadasModule({
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
+          <div className="kpi-value mt-2 text-[var(--accent-ink)]">
             {r.vento_predominante_bro} →{" "}
             {activeData.rosa_ventos.bro_bro.transporte_para_setor}
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             Rajada média {formatDec(r.vento_bro_vel_media_kmh)} km/h ·{" "}
             {formatPct(r.vento_bro_concentracao_pct)} no arco NE/L
           </p>

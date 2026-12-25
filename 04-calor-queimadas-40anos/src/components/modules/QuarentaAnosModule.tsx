@@ -5,6 +5,7 @@ import {
   Building2,
   Droplets,
   Layers,
+  SlidersHorizontal,
   Trees,
 } from "lucide-react";
 import type { MapBiomasDataset } from "@/lib/types";
@@ -20,6 +21,7 @@ import {
 import { useQueryState } from "@/lib/useQueryState";
 import {
   ActiveFilterBar,
+  CopyLinkButton,
   DataPanel,
   DetailModal,
   InsightsSummary,
@@ -35,6 +37,7 @@ export function QuarentaAnosModule({
 }) {
   const { query, setParams, clearParams } = useQueryState();
   const [showFullTable, setShowFullTable] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const stressActive = query.get("stress") === "1";
   const activeData = useMemo(
@@ -150,8 +153,22 @@ export function QuarentaAnosModule({
         }
       />
 
+      {/* Toggle de seletores no mobile para a Timeline abrir já na 1ª tela */}
+      <div className="mb-2.5 flex items-center justify-between gap-2 md:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen((v) => !v)}
+          className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+          aria-expanded={mobileFiltersOpen}
+        >
+          <SlidersHorizontal className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+          <span>{mobileFiltersOpen ? "Ocultar anos" : `Comparar (${compareYear} → ${selectedYear})`}</span>
+        </button>
+        <CopyLinkButton compact />
+      </div>
+
       {/* Seletores sincronizados via URL */}
-      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className={`${mobileFiltersOpen ? "grid" : "hidden"} mb-3 grid-cols-1 gap-3 sm:grid-cols-2 md:grid`}>
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
           <span>Ano em foco no slider</span>
           <select
@@ -195,11 +212,13 @@ export function QuarentaAnosModule({
         </label>
       </div>
 
-      <ActiveFilterBar
-        summary={activeSummary}
-        hasFilters={hasFilters}
-        onClear={() => clearParams(true)}
-      />
+      <div className="hidden md:block">
+        <ActiveFilterBar
+          summary={activeSummary}
+          hasFilters={hasFilters}
+          onClear={() => clearParams(true)}
+        />
+      </div>
 
       {/* Painel 1: Slider temporal GSAP + Área empilhada — abre logo na primeira dobra */}
       <DataPanel
@@ -222,9 +241,12 @@ export function QuarentaAnosModule({
         />
       </DataPanel>
 
-      {/* KPIs */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="card-surface min-w-0 p-4">
+      {/* KPIs coloridos */}
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div
+          className="card-surface min-w-0 border-t-2 p-4"
+          style={{ borderTopColor: "var(--sem-rose)" }}
+        >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Expansão urbana ({firstYear}–{lastYear})</span>
             <Building2
@@ -232,16 +254,19 @@ export function QuarentaAnosModule({
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
+          <div className="kpi-value mt-2 text-[var(--sem-rose)]">
             {formatDec(r.urbana_fator ?? 2.7, 2)}×
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             {formatInt(r.urbana_inicio_ha)} → {formatInt(r.urbana_fim_ha)} ha (+
             {formatInt(r.urbana_campos_futebol)} campos)
           </p>
         </div>
 
-        <div className="card-surface min-w-0 p-4">
+        <div
+          className="card-surface min-w-0 border-t-2 p-4"
+          style={{ borderTopColor: "var(--sem-emerald)" }}
+        >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Vegetação nativa perdida</span>
             <Trees
@@ -249,16 +274,19 @@ export function QuarentaAnosModule({
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
+          <div className="kpi-value mt-2 text-[var(--sem-emerald)]">
             {formatDec(r.vegetacao_delta_pct ?? -21, 1)}%
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             {formatSigned(r.vegetacao_delta_ha, " ha")} ·{" "}
             {formatInt(r.vegetacao_campos_futebol_perdidos)} campos de futebol
           </p>
         </div>
 
-        <div className="card-surface min-w-0 p-4">
+        <div
+          className="card-surface min-w-0 border-t-2 p-4"
+          style={{ borderTopColor: "var(--accent)" }}
+        >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Rios e lagoas ({firstYear}–{lastYear})</span>
             <Droplets
@@ -266,10 +294,10 @@ export function QuarentaAnosModule({
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
+          <div className="kpi-value mt-2 text-[var(--accent-ink)]">
             {formatSigned(r.agua_delta_ha, " ha")}
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             {formatInt(r.agua_inicio_ha)} → {formatInt(r.agua_fim_ha)} ha de
             superfície d&apos;água
           </p>
@@ -280,7 +308,8 @@ export function QuarentaAnosModule({
           onClick={() =>
             setParams({ ficha: `ano:${r.pico_expansao_urbana_anual.ano}` })
           }
-          className="card-surface hover-card btn-press min-w-0 cursor-pointer p-4 text-left"
+          className="card-surface hover-card btn-press min-w-0 cursor-pointer border-t-2 p-4 text-left"
+          style={{ borderTopColor: "var(--sem-amber)" }}
         >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Maior salto urbano anual</span>
@@ -289,10 +318,10 @@ export function QuarentaAnosModule({
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
+          <div className="kpi-value mt-2 text-[var(--sem-amber)]">
             {r.pico_expansao_urbana_anual.ano}
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             +{formatHa(r.pico_expansao_urbana_anual.delta_ha)} em um único ano
           </p>
         </button>
@@ -309,72 +338,108 @@ export function QuarentaAnosModule({
         testId="panel-comparador-anos"
       >
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[460px] border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-[var(--border)] text-[var(--ink-muted)]">
-                  <th className="py-2 pr-3 font-semibold">Macro-classe</th>
-                  <th className="py-2 px-3 text-right font-semibold">
-                    {comp.de.ano}
-                  </th>
-                  <th className="py-2 px-3 text-right font-semibold">
-                    {comp.para.ano}
-                  </th>
-                  <th className="py-2 pl-3 text-right font-semibold">
-                    Variação (ha)
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border)]">
-                {[
-                  {
-                    label: "Área Urbanizada",
-                    a: comp.de.urbana_ha,
-                    b: comp.para.urbana_ha,
-                    d: comp.urbana_delta_ha,
-                  },
-                  {
-                    label: "Vegetação Nativa",
-                    a: comp.de.vegetacao_nativa_ha,
-                    b: comp.para.vegetacao_nativa_ha,
-                    d: comp.vegetacao_delta_ha,
-                  },
-                  {
-                    label: "Agropecuária e Pastagem",
-                    a: comp.de.agropecuaria_ha,
-                    b: comp.para.agropecuaria_ha,
-                    d: comp.agropecuaria_delta_ha,
-                  },
-                  {
-                    label: "Rios e Corpos d'Água",
-                    a: comp.de.agua_ha,
-                    b: comp.para.agua_ha,
-                    d: comp.agua_delta_ha,
-                  },
-                  {
-                    label: "Outras Áreas Não Vegetadas",
-                    a: comp.de.outras_ha,
-                    b: comp.para.outras_ha,
-                    d: comp.outras_delta_ha,
-                  },
-                ].map((row) => (
-                  <tr key={row.label}>
-                    <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+          {/* Barras visuais comparativas por macro-classe */}
+          <div className="space-y-2.5">
+            {[
+              {
+                label: "Área Urbanizada",
+                a: comp.de.urbana_ha,
+                b: comp.para.urbana_ha,
+                d: comp.urbana_delta_ha,
+                color: "#ef4444",
+              },
+              {
+                label: "Vegetação Nativa",
+                a: comp.de.vegetacao_nativa_ha,
+                b: comp.para.vegetacao_nativa_ha,
+                d: comp.vegetacao_delta_ha,
+                color: "#10b981",
+              },
+              {
+                label: "Agropecuária e Pastagem",
+                a: comp.de.agropecuaria_ha,
+                b: comp.para.agropecuaria_ha,
+                d: comp.agropecuaria_delta_ha,
+                color: "#f59e0b",
+              },
+              {
+                label: "Rios e Corpos d'Água",
+                a: comp.de.agua_ha,
+                b: comp.para.agua_ha,
+                d: comp.agua_delta_ha,
+                color: "#3b82f6",
+              },
+              {
+                label: "Outras Áreas Não Vegetadas",
+                a: comp.de.outras_ha,
+                b: comp.para.outras_ha,
+                d: comp.outras_delta_ha,
+                color: "#94a3b8",
+              },
+            ].map((row) => {
+              const localMax = Math.max(row.a, row.b, 1);
+              return (
+                <div
+                  key={row.label}
+                  className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 font-semibold text-[var(--ink)]">
+                      <span
+                        className="size-2.5 rounded-full"
+                        style={{ backgroundColor: row.color }}
+                      />
                       {row.label}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono-num text-[var(--ink-secondary)]">
-                      {formatHa(row.a)}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono-num font-semibold text-[var(--ink)]">
-                      {formatHa(row.b)}
-                    </td>
-                    <td className="py-2.5 pl-3 text-right font-mono-num font-bold text-[var(--accent-ink)]">
+                    </span>
+                    <span
+                      className="rounded-full px-2 py-0.5 font-mono-num text-[11px] font-bold"
+                      style={{
+                        backgroundColor: "var(--accent-soft)",
+                        color: "var(--accent-ink)",
+                      }}
+                    >
                       {formatSigned(row.d, " ha")}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </span>
+                  </div>
+                  <div className="mt-2 space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="w-10 shrink-0 font-mono-num text-[11px] text-[var(--ink-muted)]">
+                        {comp.de.ano}
+                      </span>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--border)]">
+                        <div
+                          className="h-full rounded-full opacity-55"
+                          style={{
+                            width: `${Math.max(4, (row.a / localMax) * 100)}%`,
+                            backgroundColor: row.color,
+                          }}
+                        />
+                      </div>
+                      <span className="w-24 shrink-0 text-right font-mono-num text-[11px] text-[var(--ink-secondary)]">
+                        {formatHa(row.a)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-10 shrink-0 font-mono-num text-[11px] font-bold text-[var(--ink)]">
+                        {comp.para.ano}
+                      </span>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--border)]">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${Math.max(4, (row.b / localMax) * 100)}%`,
+                            backgroundColor: row.color,
+                          }}
+                        />
+                      </div>
+                      <span className="w-24 shrink-0 text-right font-mono-num text-[11px] font-bold text-[var(--ink)]">
+                        {formatHa(row.b)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {activeData.timon_comparativo && (

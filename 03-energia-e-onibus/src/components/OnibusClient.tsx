@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Info, Search } from "lucide-react";
+import { ArrowLeft, Info, Search, SlidersHorizontal } from "lucide-react";
 import type { OnibusDataset, TeresinaGeoDataset } from "@/lib/types";
 import {
   filterBairrosOnibus,
@@ -47,6 +47,7 @@ export function OnibusClient({
 }) {
   const { query, change, clear } = useQuery();
   const [showAllRows, setShowAllRows] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const r = data.resumo;
   const zona = query.get("zona") ?? "";
@@ -187,10 +188,24 @@ export function OnibusClient({
         }
       />
 
+      {/* Toggle de filtros no mobile para o mapa abrir já na 1ª tela */}
+      <div className="mb-2.5 flex items-center justify-between gap-2 md:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen((v) => !v)}
+          className="btn-ghost text-xs"
+          aria-expanded={mobileFiltersOpen}
+        >
+          <SlidersHorizontal className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+          <span>{mobileFiltersOpen ? "Ocultar filtros" : "Filtros e busca"}</span>
+        </button>
+        <CopyLinkButton label="Link" />
+      </div>
+
       {/* Filtros sincronizados via URL */}
       <section
         aria-label="Filtros de ônibus e calor por bairro"
-        className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        className={`${mobileFiltersOpen ? "grid" : "hidden"} mb-3 grid-cols-1 gap-3 sm:grid-cols-2 md:grid lg:grid-cols-4`}
       >
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
           <span>Zona da cidade</span>
@@ -267,11 +282,13 @@ export function OnibusClient({
         </div>
       </section>
 
-      <ActiveFilterBar
-        summary={`${recorteTexto} · ${pluralize(filteredBairros.length, "bairro", "bairros")}`}
-        hasFilters={hasFilters}
-        onClear={() => clear(stress ? ["stress"] : [])}
-      />
+      <div className="hidden md:block">
+        <ActiveFilterBar
+          summary={`${recorteTexto} · ${pluralize(filteredBairros.length, "bairro", "bairros")}`}
+          hasFilters={hasFilters}
+          onClear={() => clear(stress ? ["stress"] : [])}
+        />
+      </div>
 
       {/* Painel 1: Mapa Coroplético dos 123 Bairros + Paradas OSM — abre logo na primeira dobra */}
       <Panel
@@ -296,61 +313,60 @@ export function OnibusClient({
         />
       </Panel>
 
-      {/* 4 KPIs principais */}
+      {/* 4 KPIs visuais coloridos */}
       <section
         aria-label="Resumo de mobilidade e exposição solar"
-        className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4"
       >
-        <div className="kpi-card">
+        <div className="kpi-card border-t-2" style={{ borderTopColor: "var(--accent)" }}>
           <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
             <span>Paradas mapeadas (OSM)</span>
             <MetricIcon name="bus" className="size-4 text-[var(--accent-ink)]" />
           </div>
-          <div className="kpi-num mt-2 text-[var(--ink)]">
+          <div className="kpi-num mt-2 text-[var(--accent-ink)]">
             {fmtInt(r.total_paradas_osm)}
           </div>
-          <p className="mt-1 text-xs text-[var(--ink-muted)]">
-            + {fmtInt(r.total_terminais_osm)} terminais · {r.bairros_sem_parada_osm} bairros
-            zerados
+          <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
+            + {fmtInt(r.total_terminais_osm)} terminais · {r.bairros_sem_parada_osm} zerados
           </p>
         </div>
 
-        <div className="kpi-card">
+        <div className="kpi-card border-t-2" style={{ borderTopColor: "var(--amber)" }}>
           <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
-            <span>Sem abrigo registrado (OSM)</span>
+            <span>Sem abrigo (OSM)</span>
             <MetricIcon name="sun" className="size-4 text-[var(--amber-ink)]" />
           </div>
-          <div className="kpi-num mt-2 text-[var(--ink)]">
+          <div className="kpi-num mt-2 text-[var(--amber-ink)]">
             {fmtPct(r.sem_abrigo_registrado_pct, 1)}
           </div>
-          <p className="mt-1 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
             {fmtInt(r.abrigo_sim)} com abrigo · {fmtInt(r.abrigo_nao_informado)} sem tag
           </p>
         </div>
 
-        <div className="kpi-card">
+        <div className="kpi-card border-t-2" style={{ borderTopColor: "var(--emerald)" }}>
           <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
-            <span>Ponto de ônibus no entorno</span>
+            <span>Ponto IBGE no entorno</span>
             <MetricIcon name="map" className="size-4 text-[var(--emerald)]" />
           </div>
-          <div className="kpi-num mt-2 text-[var(--ink)]">
+          <div className="kpi-num mt-2 text-[var(--emerald)]">
             {fmtPct(r.ponto_onibus_ibge_pct, 2)}
           </div>
-          <p className="mt-1 text-xs text-[var(--ink-muted)]">
-            Dos domicílios de Teresina (IBGE Censo 2022)
+          <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
+            Dos domicílios (IBGE 2022)
           </p>
         </div>
 
-        <div className="kpi-card">
+        <div className="kpi-card border-t-2" style={{ borderTopColor: "var(--rose)" }}>
           <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
             <span>Exposição solar crítica</span>
             <MetricIcon name="flame" className="size-4 text-[var(--rose-ink)]" />
           </div>
-          <div className="kpi-num mt-2 text-[var(--ink)]">
+          <div className="kpi-num mt-2 text-[var(--rose-ink)]">
             {r.bairros_exposicao_critica} bairros
           </div>
-          <p className="mt-1 text-xs text-[var(--ink-muted)]">
-            {fmtInt(r.populacao_exposicao_critica)} moradores (score ≥ 70/100)
+          <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
+            {fmtInt(r.populacao_exposicao_critica)} moradores (≥ 70/100)
           </p>
         </div>
       </section>

@@ -78,15 +78,15 @@ export function PageIntro({
         </span>
       </div>
 
-      <h1 className="mt-2 max-w-[34ch] font-display text-[clamp(1.45rem,2.5vw,2.15rem)] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)] text-balance">
+      <h1 className="mt-1.5 max-w-[34ch] font-display text-[clamp(1.4rem,2.5vw,2.15rem)] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)] text-balance">
         {question}
       </h1>
 
-      <p className="mt-1.5 max-w-[76ch] text-xs leading-snug text-[var(--ink-secondary)] sm:text-sm">
+      <p className="mt-1 hidden max-w-[76ch] text-xs leading-snug text-[var(--ink-secondary)] sm:block sm:text-sm">
         {subtitle}
       </p>
 
-      <details className="mt-3 max-w-[72ch] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--glass-highlight)] backdrop-blur-md">
+      <details className="mt-2.5 max-w-[72ch] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--glass-highlight)] backdrop-blur-md">
         <summary className="hover-surface flex min-h-10 cursor-pointer list-none items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[var(--ink)]">
           <BookOpen
             className="size-4 shrink-0 text-[var(--accent-ink)]"

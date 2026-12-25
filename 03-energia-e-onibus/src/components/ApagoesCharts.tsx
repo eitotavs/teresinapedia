@@ -34,14 +34,16 @@ export function ConjuntosBarChart({
   items,
   selectedId,
   onSelect,
+  compact = false,
 }: {
   items: ConjuntoSnapshot[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  compact?: boolean;
 }) {
   if (!items.length) {
     return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-6 text-center text-sm text-[var(--ink-secondary)]">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-6 text-center text-sm text-[var(--ink-secondary)]">
         Nenhum conjunto elétrico corresponde aos filtros atuais.
       </div>
     );
@@ -53,115 +55,276 @@ export function ConjuntosBarChart({
   );
 
   return (
-    <div className="space-y-2.5" role="list" aria-label="Ranking de conjuntos elétricos por DEC">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pb-1 text-xs text-[var(--ink-secondary)]">
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            className="inline-block h-2.5 w-2.5 rounded-xs"
-            style={{ backgroundColor: "var(--rose)" }}
-          />
-          Acima do limite ANEEL
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            className="inline-block h-2.5 w-2.5 rounded-xs"
-            style={{ backgroundColor: "var(--accent)" }}
-          />
-          Dentro do limite ANEEL
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-3 w-0.5 bg-[var(--ink)]" />
-          Teto regulatório anual (ANEEL)
+    <div
+      className={
+        compact
+          ? "flex min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--glass-inner)]"
+          : "space-y-2.5"
+      }
+      role="list"
+      aria-label="Ranking de conjuntos elétricos por DEC"
+    >
+      <div
+        className={
+          compact
+            ? "flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-[11px] text-[var(--ink-secondary)]"
+            : "flex flex-wrap items-center gap-x-5 gap-y-1.5 pb-1 text-xs text-[var(--ink-secondary)]"
+        }
+      >
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-xs"
+              style={{ backgroundColor: "var(--rose)" }}
+            />
+            Acima do limite
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-xs"
+              style={{ backgroundColor: "var(--accent)" }}
+            />
+            No limite
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-3 w-0.5 bg-[var(--ink)]" />
+            Teto ANEEL
+          </span>
+        </div>
+        {compact && (
+          <span className="font-mono-num text-[11px] text-[var(--ink-muted)]">
+            {items.length} conjuntos
+          </span>
+        )}
+      </div>
+
+      <div
+        className={
+          compact
+            ? "divide-y divide-[var(--border)] overflow-x-hidden overflow-y-auto overscroll-contain lg:max-h-[488px]"
+            : "space-y-2.5"
+        }
+      >
+        {items.map(({ conjunto, serie }) => {
+          const barPct = Math.min(100, (serie.dec / maxVal) * 100);
+          const limPct =
+            serie.limite_dec !== null
+              ? Math.min(100, (serie.limite_dec / maxVal) * 100)
+              : null;
+          const isSelected = selectedId === conjunto.id;
+          const statusTone = serie.violou_dec
+            ? "badge-rose"
+            : serie.limite_dec === null
+              ? ""
+              : "badge-emerald";
+          const statusText = serie.violou_dec
+            ? "Acima"
+            : serie.limite_dec === null
+              ? "Sem teto"
+              : "No limite";
+
+          return (
+            <button
+              key={conjunto.id}
+              type="button"
+              role="listitem"
+              data-conjunto-row={conjunto.id}
+              onClick={() => onSelect(conjunto.id)}
+              className={
+                compact
+                  ? `interactive-row group block w-full px-3.5 py-2.5 text-left transition-colors ${
+                      isSelected ? "bg-[var(--accent-soft)]" : ""
+                    }`
+                  : `interactive-row group block w-full rounded-xl border p-3 text-left ${
+                      isSelected
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                        : "border-[var(--border)] bg-[var(--surface-elevated)]"
+                    }`
+              }
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      className="min-w-0 break-words font-display text-sm font-bold text-[var(--ink)]"
+                      title={conjunto.nome}
+                    >
+                      {conjunto.nome}
+                    </span>
+                    <span className={`badge text-[10px] ${statusTone}`}>
+                      {statusText}
+                    </span>
+                    {conjunto.escopo === "compartilhado" && (
+                      <span className="badge badge-amber text-[10px]">
+                        Borda
+                      </span>
+                    )}
+                    {conjunto.isStressSynthetic && (
+                      <span className="badge badge-amber text-[10px]">
+                        Stress UI
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate text-[11px] text-[var(--ink-muted)]">
+                    {conjunto.regiao_referencia}
+                  </p>
+                </div>
+
+                <div className="shrink-0 text-right">
+                  <div
+                    className="font-mono-num text-sm font-bold"
+                    style={{
+                      color: serie.violou_dec ? "var(--rose-ink)" : "var(--ink)",
+                    }}
+                  >
+                    {fmtHours(serie.dec)}
+                  </div>
+                  <div className="font-mono-num text-[10.5px] text-[var(--ink-muted)]">
+                    Teto {serie.limite_dec !== null ? fmtHours(serie.limite_dec, 1) : "—"}
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative mt-2 h-2.5 w-full rounded-full bg-[var(--border)]">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${Math.max(2, barPct)}%`,
+                    background: serie.violou_dec
+                      ? "linear-gradient(90deg, #f59e0b, #f43f5e)"
+                      : "linear-gradient(90deg, #2563eb, #38bdf8)",
+                  }}
+                />
+                {limPct !== null && (
+                  <div
+                    aria-hidden="true"
+                    title={`Limite ANEEL: ${fmtHours(serie.limite_dec, 1)}`}
+                    className="absolute -top-0.5 h-3.5 w-0.5 rounded-full bg-[var(--ink)]"
+                    style={{ left: `calc(${limPct}% - 1px)` }}
+                  />
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Matriz de calor mensal (Conjunto × 12 meses): transforma a tabela mensal da ANEEL
+ * em um mapa visual de intensidade colorida para enxergar picos em 1 segundo.
+ */
+export function ApagoesHeatmap({
+  items,
+  selectedId,
+  onSelect,
+}: {
+  items: ConjuntoSnapshot[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const validItems = items.filter(
+    (x) => !x.conjunto.isStressSynthetic && x.serie.mensal.length > 0,
+  );
+  if (!validItems.length) return null;
+
+  function cellBg(dec: number): { bg: string; fg: string } {
+    if (dec >= 4.0) return { bg: "rgba(225, 29, 72, 0.88)", fg: "#ffffff" };
+    if (dec >= 2.2) return { bg: "rgba(244, 63, 94, 0.68)", fg: "#ffffff" };
+    if (dec >= 1.4) return { bg: "rgba(245, 158, 11, 0.62)", fg: "#111827" };
+    if (dec >= 0.7) return { bg: "rgba(59, 130, 246, 0.42)", fg: "var(--ink)" };
+    if (dec > 0) return { bg: "rgba(16, 185, 129, 0.28)", fg: "var(--ink)" };
+    return { bg: "var(--glass-inner)", fg: "var(--ink-muted)" };
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--ink-secondary)]">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold text-[var(--ink)]">Escala mensal (DEC):</span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2.5 rounded-xs" style={{ background: "rgba(16,185,129,0.45)" }} />
+            &lt;0,7h
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2.5 rounded-xs" style={{ background: "rgba(59,130,246,0.55)" }} />
+            0,7–1,4h
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2.5 rounded-xs" style={{ background: "rgba(245,158,11,0.75)" }} />
+            1,4–2,2h
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2.5 rounded-xs" style={{ background: "rgba(244,63,94,0.8)" }} />
+            2,2–4h
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2.5 rounded-xs" style={{ background: "rgba(225,29,72,0.95)" }} />
+            ≥4h
+          </span>
+        </div>
+        <span className="font-mono-num text-[var(--ink-muted)]">
+          Clique no conjunto p/ abrir ficha
         </span>
       </div>
 
-      {items.map(({ conjunto, serie }) => {
-        const barPct = Math.min(100, (serie.dec / maxVal) * 100);
-        const limPct =
-          serie.limite_dec !== null
-            ? Math.min(100, (serie.limite_dec / maxVal) * 100)
-            : null;
-        const isSelected = selectedId === conjunto.id;
-        const statusTone = serie.violou_dec
-          ? "badge-rose"
-          : serie.limite_dec === null
-            ? ""
-            : "badge-emerald";
-        const statusText = serie.violou_dec
-          ? "Acima do limite"
-          : serie.limite_dec === null
-            ? "Sem limite"
-            : "Dentro do limite";
-
-        return (
-          <button
-            key={conjunto.id}
-            type="button"
-            role="listitem"
-            data-conjunto-row={conjunto.id}
-            onClick={() => onSelect(conjunto.id)}
-            className={`interactive-row group block w-full rounded-xl border p-3 text-left ${
-              isSelected
-                ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                : "border-[var(--border)] bg-[var(--surface-elevated)]"
-            }`}
-          >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className="min-w-0 break-words font-display text-sm font-bold text-[var(--ink)] sm:text-[15px]"
-                    title={conjunto.nome}
-                  >
+      <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-2.5">
+        <div className="min-w-[660px]">
+          <div className="grid grid-cols-[130px_repeat(12,minmax(0,1fr))] items-center gap-1 pb-1.5 text-center font-mono-num text-[10.5px] font-semibold text-[var(--ink-muted)]">
+            <div className="text-left pl-1">Conjunto</div>
+            {MESES_SHORT.map((m) => (
+              <div key={m}>{m}</div>
+            ))}
+          </div>
+          <div className="space-y-1">
+            {validItems.map(({ conjunto, serie }) => {
+              const byMes = new Map(serie.mensal.map((m) => [m.mes, m.dec]));
+              const isSelected = selectedId === conjunto.id;
+              return (
+                <button
+                  key={conjunto.id}
+                  type="button"
+                  onClick={() => onSelect(conjunto.id)}
+                  className={`grid w-full grid-cols-[130px_repeat(12,minmax(0,1fr))] items-center gap-1 rounded-lg px-1 py-0.5 text-left transition-colors hover:bg-[var(--surface-elevated)] ${
+                    isSelected ? "ring-1 ring-[var(--accent)]" : ""
+                  }`}
+                >
+                  <span className="truncate pr-1 font-display text-xs font-semibold text-[var(--ink)]">
                     {conjunto.nome}
                   </span>
-                  <span className={`badge ${statusTone}`}>{statusText}</span>
-                  {conjunto.escopo === "compartilhado" && (
-                    <span className="badge badge-amber">Compartilhado</span>
-                  )}
-                  {conjunto.isStressSynthetic && (
-                    <span className="badge badge-amber">Stress UI</span>
-                  )}
-                </div>
-                <p className="mt-0.5 line-clamp-2 text-xs text-[var(--ink-muted)]">
-                  {conjunto.regiao_referencia} ·{" "}
-                  {pluralize(serie.ucs_media, "consumidor", "consumidores")}
-                </p>
-              </div>
-
-              <div className="shrink-0 text-right">
-                <div className="font-mono-num text-sm font-bold text-[var(--ink)] sm:text-base">
-                  {fmtHours(serie.dec)}
-                </div>
-                <div className="font-mono-num text-[11px] text-[var(--ink-muted)]">
-                  Limite: {serie.limite_dec !== null ? fmtHours(serie.limite_dec, 1) : "—"} · FEC{" "}
-                  {fmtNum(serie.fec, 2)}x
-                </div>
-              </div>
-            </div>
-
-            <div className="relative mt-2.5 h-3 w-full rounded-full bg-[var(--surface-subtle)]">
-              <div
-                className="h-full rounded-full"
-                style={{
-                  width: `${Math.max(1.5, barPct)}%`,
-                  backgroundColor: serie.violou_dec
-                    ? "var(--rose)"
-                    : "var(--accent)",
-                }}
-              />
-              {limPct !== null && (
-                <div
-                  aria-hidden="true"
-                  title={`Limite ANEEL: ${fmtHours(serie.limite_dec, 1)}`}
-                  className="absolute -top-0.5 h-4 w-0.5 rounded-full bg-[var(--ink)]"
-                  style={{ left: `calc(${limPct}% - 1px)` }}
-                />
-              )}
-            </div>
-          </button>
-        );
-      })}
+                  {Array.from({ length: 12 }, (_, idx) => {
+                    const mes = idx + 1;
+                    const val = byMes.get(mes);
+                    if (val === undefined) {
+                      return (
+                        <span
+                          key={mes}
+                          className="flex h-7 items-center justify-center rounded-md border border-dashed border-[var(--border)] font-mono-num text-[10px] text-[var(--ink-muted)]"
+                        >
+                          —
+                        </span>
+                      );
+                    }
+                    const style = cellBg(val);
+                    return (
+                      <span
+                        key={mes}
+                        title={`${conjunto.nome} · ${MESES_SHORT[idx]}: ${fmtHours(val)}`}
+                        className="flex h-7 items-center justify-center rounded-md font-mono-num text-[10.5px] font-semibold"
+                        style={{ backgroundColor: style.bg, color: style.fg }}
+                      >
+                        {val >= 10 ? fmtNum(val, 0) : fmtNum(val, 1)}
+                      </span>
+                    );
+                  })}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -376,6 +539,27 @@ export function ApagaoClimaChart({
               </g>
             );
           })}
+
+          <defs>
+            <linearGradient id="clima-area-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop
+                offset="0%"
+                stopColor={overlay === "chuva" ? "#10b981" : "#f43f5e"}
+                stopOpacity="0.28"
+              />
+              <stop
+                offset="100%"
+                stopColor={overlay === "chuva" ? "#10b981" : "#f43f5e"}
+                stopOpacity="0.02"
+              />
+            </linearGradient>
+          </defs>
+
+          {/* Área suave sob a curva climática */}
+          <polygon
+            fill="url(#clima-area-grad)"
+            points={`${(padL + step / 2).toFixed(1)},${(padT + plotH).toFixed(1)} ${linePoints} ${(padL + (data.length - 1) * step + step / 2).toFixed(1)},${(padT + plotH).toFixed(1)}`}
+          />
 
           {/* Curva climática */}
           <polyline

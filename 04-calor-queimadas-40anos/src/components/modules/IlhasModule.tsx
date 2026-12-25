@@ -8,6 +8,7 @@ import {
   Info,
   Search,
   ShieldAlert,
+  SlidersHorizontal,
   ThermometerSun,
 } from "lucide-react";
 import type {
@@ -32,12 +33,14 @@ import {
 import { useQueryState } from "@/lib/useQueryState";
 import {
   ActiveFilterBar,
+  CopyLinkButton,
   DataPanel,
   DetailModal,
   InsightsSummary,
   PageIntro,
   StressBanner,
 } from "@/components/ui/SharedPrimitives";
+import { CalorArvoresScatter } from "@/components/viz/CalorArvoresScatter";
 import { HeatChoropleth } from "@/components/viz/HeatChoropleth";
 import { WrappedAmbientalCard } from "@/components/viz/WrappedAmbientalCard";
 
@@ -84,6 +87,7 @@ export function IlhasModule({
 }) {
   const { query, setParams, clearParams } = useQueryState();
   const [showAll, setShowAll] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const stressActive = query.get("stress") === "1";
   const activeData = useMemo(
@@ -294,8 +298,22 @@ export function IlhasModule({
         }
       />
 
+      {/* Toggle compacto de filtros no mobile para o Mapa de Calor abrir já na 1ª tela */}
+      <div className="mb-2.5 flex items-center justify-between gap-2 md:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen((v) => !v)}
+          className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+          aria-expanded={mobileFiltersOpen}
+        >
+          <SlidersHorizontal className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+          <span>{mobileFiltersOpen ? "Ocultar filtros" : `Filtros (${metricInfo.short})`}</span>
+        </button>
+        <CopyLinkButton compact />
+      </div>
+
       {/* Filtros sincronizados via URL */}
-      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className={`${mobileFiltersOpen ? "grid" : "hidden"} mb-3 grid-cols-1 gap-3 sm:grid-cols-3 md:grid`}>
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
           <span>Zona de Teresina</span>
           <select
@@ -358,11 +376,13 @@ export function IlhasModule({
         </label>
       </div>
 
-      <ActiveFilterBar
-        summary={activeSummary}
-        hasFilters={hasFilters}
-        onClear={() => clearParams(true)}
-      />
+      <div className="hidden md:block">
+        <ActiveFilterBar
+          summary={activeSummary}
+          hasFilters={hasFilters}
+          onClear={() => clearParams(true)}
+        />
+      </div>
 
       {/* Painel principal: Mapa + Ranking clicável — abre logo na primeira dobra */}
       <DataPanel
@@ -524,20 +544,23 @@ export function IlhasModule({
         </div>
       </DataPanel>
 
-      {/* KPIs */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="card-surface min-w-0 p-4">
+      {/* KPIs coloridos */}
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div
+          className="card-surface min-w-0 border-t-2 p-4"
+          style={{ borderTopColor: "var(--sem-amber)" }}
+        >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Amplitude térmica (elegíveis)</span>
+            <span>Amplitude térmica</span>
             <ThermometerSun
               className="size-4 shrink-0 text-[var(--sem-amber)]"
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
+          <div className="kpi-value mt-2 text-[var(--sem-amber)]">
             {formatDec(r.amplitude_elegivel_c)}°C
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             {formatTemp(r.min_elegivel_c)} a {formatTemp(r.max_elegivel_c)} ·{" "}
             {formatDec(r.amplitude_total_c)}°C c/ Santa Rosa
           </p>
@@ -546,7 +569,8 @@ export function IlhasModule({
         <button
           type="button"
           onClick={() => setParams({ ficha: r.mais_critico_forno.id })}
-          className="card-surface hover-card btn-press min-w-0 cursor-pointer p-4 text-left"
+          className="card-surface hover-card btn-press min-w-0 cursor-pointer border-t-2 p-4 text-left"
+          style={{ borderTopColor: "var(--sem-rose)" }}
         >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Topo do Índice de Forno</span>
@@ -555,10 +579,10 @@ export function IlhasModule({
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 truncate text-[var(--ink)]">
+          <div className="kpi-value mt-2 truncate text-[var(--sem-rose)]">
             {r.mais_critico_forno.nome}
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             Forno {formatDec(r.mais_critico_forno.indice_forno)}/100 ·{" "}
             {formatTemp(r.mais_critico_forno.temp_superficie_c)} ·{" "}
             {formatPct(r.mais_critico_forno.arborizacao_pct)} árvores
@@ -568,7 +592,8 @@ export function IlhasModule({
         <button
           type="button"
           onClick={() => setParams({ ficha: r.maior_risco_duplo.id })}
-          className="card-surface hover-card btn-press min-w-0 cursor-pointer p-4 text-left"
+          className="card-surface hover-card btn-press min-w-0 cursor-pointer border-t-2 p-4 text-left"
+          style={{ borderTopColor: "var(--sem-amber)" }}
         >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Maior Risco Duplo 60+</span>
@@ -577,16 +602,19 @@ export function IlhasModule({
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 truncate text-[var(--ink)]">
+          <div className="kpi-value mt-2 truncate text-[var(--sem-amber)]">
             {r.maior_risco_duplo.nome}
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             Score {formatDec(r.maior_risco_duplo.risco_duplo_60plus)}/100 ·{" "}
             {formatPct(r.maior_risco_duplo.pct_idosos_60plus)} idosos 60+
           </p>
         </button>
 
-        <div className="card-surface min-w-0 p-4">
+        <div
+          className="card-surface min-w-0 border-t-2 p-4"
+          style={{ borderTopColor: "var(--accent)" }}
+        >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Calor no B-R-O Bró (ar)</span>
             <Flame
@@ -594,15 +622,34 @@ export function IlhasModule({
               aria-hidden="true"
             />
           </div>
-          <div className="kpi-value mt-2 text-[var(--ink)]">
+          <div className="kpi-value mt-2 text-[var(--accent-ink)]">
             {formatDec(r.bro_bro_dias_acima_36, 0)} dias/ano
           </div>
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
             Tmáx ≥ 36°C entre set–dez · pico em Out (
             {r.pico_mensal_ar ? formatTemp(r.pico_mensal_ar.temp_max_media) : "—"})
           </p>
         </div>
       </div>
+
+      {/* Gráfico visual de dispersão: Calor × Arborização nos 120 bairros */}
+      <DataPanel
+        title="Mais árvores = menos calor no chão? Dispersão dos 120 bairros"
+        subtitle={`Cada bolha é um bairro de Teresina (tamanho = população). A linha tracejada mostra a tendência real (r = ${formatSigned(r.correlacao_sombra_temp, "", 2)}). Clique em qualquer bolha para abrir a ficha.`}
+        sourceCredit="NASA/USGS Landsat 9 (10/09/2025) + IBGE Censo 2022"
+        metricId="indice_forno"
+        csvRows={rankingCsvRows}
+        exportSlug="teresina-dispersao-calor-arvores"
+        testId="panel-scatter-calor"
+      >
+        <CalorArvoresScatter
+          bairros={activeData.bairros}
+          highlightAId={bairroA.id}
+          highlightBId={bairroB.id}
+          selectedZona={zona}
+          onSelectBairro={(b) => setParams({ ficha: b.id })}
+        />
+      </DataPanel>
 
       {/* Comparador A vs B */}
       <DataPanel
@@ -661,105 +708,139 @@ export function IlhasModule({
           </label>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[500px] border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-[var(--border)] text-[var(--ink-muted)]">
-                <th className="py-2 pr-3 font-semibold">Indicador</th>
-                <th className="py-2 px-3 font-semibold text-[var(--ink)]">
-                  {bairroA.nome}
-                </th>
-                <th className="py-2 px-3 font-semibold text-[var(--ink)]">
-                  {bairroB.nome}
-                </th>
-                <th className="py-2 pl-3 text-right font-semibold">
-                  Diferença (A − B)
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border)]">
-              {[
-                {
-                  label: "Índice de Forno (0–100)",
-                  va:
-                    bairroA.indice_forno !== null
-                      ? formatDec(bairroA.indice_forno, 1)
-                      : "—",
-                  vb:
-                    bairroB.indice_forno !== null
-                      ? formatDec(bairroB.indice_forno, 1)
-                      : "—",
-                  delta: formatSigned(comparison.delta_forno, " pts"),
-                },
-                {
-                  label: "Superfície Landsat 9",
-                  va: formatTemp(bairroA.temp_superficie_c),
-                  vb: formatTemp(bairroB.temp_superficie_c),
-                  delta: formatSigned(comparison.delta_temp_c, "°C"),
-                },
-                {
-                  label: "Pico térmico (p90)",
-                  va: formatTemp(bairroA.temp_superficie_p90_c),
-                  vb: formatTemp(bairroB.temp_superficie_p90_c),
-                  delta: formatSigned(comparison.delta_p90_c, "°C"),
-                },
-                {
-                  label: "Arborização no entorno",
-                  va: formatPct(bairroA.arborizacao_pct),
-                  vb: formatPct(bairroB.arborizacao_pct),
-                  delta: formatSigned(comparison.delta_arborizacao_pp, " p.p."),
-                },
-                {
-                  label: "Ruas com 5+ árvores",
-                  va: formatPct(bairroA.arborizacao_5plus_pct),
-                  vb: formatPct(bairroB.arborizacao_5plus_pct),
-                  delta: formatSigned(
-                    comparison.delta_arborizacao_5plus_pp,
-                    " p.p.",
-                  ),
-                },
-                {
-                  label: "Déficit de sombra",
-                  va: formatPct(bairroA.deficit_sombra),
-                  vb: formatPct(bairroB.deficit_sombra),
-                  delta: formatSigned(comparison.delta_deficit_sombra, " p.p."),
-                },
-                {
-                  label: "Moradores idosos (60+)",
-                  va: formatPct(bairroA.pct_idosos_60plus),
-                  vb: formatPct(bairroB.pct_idosos_60plus),
-                  delta: formatSigned(comparison.delta_idosos_pp, " p.p."),
-                },
-                {
-                  label: "Risco Térmico Duplo 60+",
-                  va:
-                    bairroA.risco_duplo_60plus !== null
-                      ? formatDec(bairroA.risco_duplo_60plus, 1)
-                      : "—",
-                  vb:
-                    bairroB.risco_duplo_60plus !== null
-                      ? formatDec(bairroB.risco_duplo_60plus, 1)
-                      : "—",
-                  delta: formatSigned(comparison.delta_risco_duplo, " pts"),
-                },
-              ].map((row) => (
-                <tr key={row.label}>
-                  <td className="py-2.5 pr-3 font-medium text-[var(--ink-secondary)]">
-                    {row.label}
-                  </td>
-                  <td className="py-2.5 px-3 font-mono-num font-semibold text-[var(--ink)]">
+        {/* Barras comparativas visuais coloridas (Bairro A vs Bairro B) */}
+        <div className="mb-3 flex flex-wrap items-center gap-4 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
+            <span className="size-2.5 rounded-full bg-[#f43f5e]" />
+            {bairroA.nome} (A)
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
+            <span className="size-2.5 rounded-full bg-[#3b82f6]" />
+            {bairroB.nome} (B)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+          {[
+            {
+              label: "Índice de Forno (0–100)",
+              va:
+                bairroA.indice_forno !== null
+                  ? formatDec(bairroA.indice_forno, 1)
+                  : "—",
+              vb:
+                bairroB.indice_forno !== null
+                  ? formatDec(bairroB.indice_forno, 1)
+                  : "—",
+              pa: Math.min(100, Math.max(4, bairroA.indice_forno ?? 0)),
+              pb: Math.min(100, Math.max(4, bairroB.indice_forno ?? 0)),
+              delta: formatSigned(comparison.delta_forno, " pts"),
+            },
+            {
+              label: "Superfície Landsat 9",
+              va: formatTemp(bairroA.temp_superficie_c),
+              vb: formatTemp(bairroB.temp_superficie_c),
+              pa: Math.min(100, Math.max(8, (((bairroA.temp_superficie_c ?? 38) - 36) / 16) * 100)),
+              pb: Math.min(100, Math.max(8, (((bairroB.temp_superficie_c ?? 38) - 36) / 16) * 100)),
+              delta: formatSigned(comparison.delta_temp_c, "°C"),
+            },
+            {
+              label: "Pico térmico (p90)",
+              va: formatTemp(bairroA.temp_superficie_p90_c),
+              vb: formatTemp(bairroB.temp_superficie_p90_c),
+              pa: Math.min(100, Math.max(8, (((bairroA.temp_superficie_p90_c ?? 40) - 38) / 17) * 100)),
+              pb: Math.min(100, Math.max(8, (((bairroB.temp_superficie_p90_c ?? 40) - 38) / 17) * 100)),
+              delta: formatSigned(comparison.delta_p90_c, "°C"),
+            },
+            {
+              label: "Arborização no entorno",
+              va: formatPct(bairroA.arborizacao_pct),
+              vb: formatPct(bairroB.arborizacao_pct),
+              pa: Math.min(100, Math.max(4, bairroA.arborizacao_pct ?? 0)),
+              pb: Math.min(100, Math.max(4, bairroB.arborizacao_pct ?? 0)),
+              delta: formatSigned(comparison.delta_arborizacao_pp, " p.p."),
+            },
+            {
+              label: "Ruas com 5+ árvores",
+              va: formatPct(bairroA.arborizacao_5plus_pct),
+              vb: formatPct(bairroB.arborizacao_5plus_pct),
+              pa: Math.min(100, Math.max(4, bairroA.arborizacao_5plus_pct ?? 0)),
+              pb: Math.min(100, Math.max(4, bairroB.arborizacao_5plus_pct ?? 0)),
+              delta: formatSigned(comparison.delta_arborizacao_5plus_pp, " p.p."),
+            },
+            {
+              label: "Déficit de sombra",
+              va: formatPct(bairroA.deficit_sombra),
+              vb: formatPct(bairroB.deficit_sombra),
+              pa: Math.min(100, Math.max(4, bairroA.deficit_sombra ?? 0)),
+              pb: Math.min(100, Math.max(4, bairroB.deficit_sombra ?? 0)),
+              delta: formatSigned(comparison.delta_deficit_sombra, " p.p."),
+            },
+            {
+              label: "Moradores idosos (60+)",
+              va: formatPct(bairroA.pct_idosos_60plus),
+              vb: formatPct(bairroB.pct_idosos_60plus),
+              pa: Math.min(100, Math.max(4, (bairroA.pct_idosos_60plus ?? 0) * 2.5)),
+              pb: Math.min(100, Math.max(4, (bairroB.pct_idosos_60plus ?? 0) * 2.5)),
+              delta: formatSigned(comparison.delta_idosos_pp, " p.p."),
+            },
+            {
+              label: "Risco Térmico Duplo 60+",
+              va:
+                bairroA.risco_duplo_60plus !== null
+                  ? formatDec(bairroA.risco_duplo_60plus, 1)
+                  : "—",
+              vb:
+                bairroB.risco_duplo_60plus !== null
+                  ? formatDec(bairroB.risco_duplo_60plus, 1)
+                  : "—",
+              pa: Math.min(100, Math.max(4, bairroA.risco_duplo_60plus ?? 0)),
+              pb: Math.min(100, Math.max(4, bairroB.risco_duplo_60plus ?? 0)),
+              delta: formatSigned(comparison.delta_risco_duplo, " pts"),
+            },
+          ].map((row) => (
+            <div
+              key={row.label}
+              className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-3 text-xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-[var(--ink)]">{row.label}</span>
+                <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-mono-num text-[11px] font-bold text-[var(--accent-ink)]">
+                  {row.delta}
+                </span>
+              </div>
+              <div className="mt-2 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="w-12 shrink-0 font-mono-num font-bold text-[#fb7185]">
                     {row.va}
-                  </td>
-                  <td className="py-2.5 px-3 font-mono-num font-semibold text-[var(--ink)]">
+                  </span>
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--border)]">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${row.pa}%`,
+                        background: "linear-gradient(90deg, #f59e0b, #f43f5e)",
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-12 shrink-0 font-mono-num font-bold text-[#60a5fa]">
                     {row.vb}
-                  </td>
-                  <td className="py-2.5 pl-3 text-right font-mono-num font-semibold text-[var(--accent-ink)]">
-                    {row.delta}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </span>
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--border)]">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${row.pb}%`,
+                        background: "linear-gradient(90deg, #10b981, #3b82f6)",
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </DataPanel>
 

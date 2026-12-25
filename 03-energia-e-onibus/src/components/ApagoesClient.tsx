@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Search } from "lucide-react";
-import type { ApagoesDataset } from "@/lib/types";
+import { ArrowRight, ExternalLink, Search, SlidersHorizontal } from "lucide-react";
+import type { ApagoesDataset, TeresinaGeoDataset } from "@/lib/types";
 import {
   filterConjuntos,
   findConjuntoByFicha,
@@ -29,18 +30,27 @@ import {
 } from "./shared";
 import {
   ApagaoClimaChart,
+  ApagoesHeatmap,
   ConjuntoCompensacaoGuide,
   ConjuntoMiniMensal,
   ConjuntosBarChart,
   HistoricoAnualChart,
 } from "./ApagoesCharts";
+import { ApagoesMap } from "./ApagoesMap";
 import { MetricIcon } from "./ui/MetricIcons";
 
 const ANEEL_PORTAL_URL =
   "https://dadosabertos.aneel.gov.br/dataset/indicadores-coletivos-de-continuidade-dec-e-fec";
 
-export function ApagoesClient({ data }: { data: ApagoesDataset }) {
+export function ApagoesClient({
+  data,
+  geo,
+}: {
+  data: ApagoesDataset;
+  geo: TeresinaGeoDataset;
+}) {
   const { query, change, clear } = useQuery();
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const r = data.resumo;
   const cc = data.clima_cruzamento;
 
@@ -188,10 +198,24 @@ export function ApagoesClient({ data }: { data: ApagoesDataset }) {
         }
       />
 
+      {/* Toggle de filtros no mobile para o mapa abrir já na 1ª tela */}
+      <div className="mb-2.5 flex items-center justify-between gap-2 md:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen((v) => !v)}
+          className="btn-ghost text-xs"
+          aria-expanded={mobileFiltersOpen}
+        >
+          <SlidersHorizontal className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+          <span>{mobileFiltersOpen ? "Ocultar filtros" : `Filtros (${ano})`}</span>
+        </button>
+        <CopyLinkButton label="Link" />
+      </div>
+
       {/* Filtros sincronizados na URL */}
       <section
         aria-label="Filtros do Mapa dos Apagões"
-        className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        className={`${mobileFiltersOpen ? "grid" : "hidden"} mb-3 grid-cols-1 gap-3 sm:grid-cols-2 md:grid lg:grid-cols-4`}
       >
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
           <span>Ano de apuração</span>
@@ -277,53 +301,70 @@ export function ApagoesClient({ data }: { data: ApagoesDataset }) {
         </div>
       </section>
 
-      <ActiveFilterBar
-        summary={recorteTexto}
-        hasFilters={hasFilters}
-        onClear={() => clear(stress ? ["stress"] : [])}
-      />
+      <div className="hidden md:block">
+        <ActiveFilterBar
+          summary={recorteTexto}
+          hasFilters={hasFilters}
+          onClear={() => clear(stress ? ["stress"] : [])}
+        />
+      </div>
 
-      {/* Painel 1: Ranking de Conjuntos Elétricos — abre logo na primeira dobra */}
+      {/* Painel 1: Mapa Interativo + Ranking de Conjuntos Elétricos — abre logo na primeira dobra */}
       <Panel
-        title={`Quanto tempo cada conjunto elétrico ficou sem luz em ${ano}?`}
-        subtitle="Clique em qualquer conjunto para abrir a ficha completa com evolução mensal, causas das interrupções e o Guia de Compensação ANEEL."
+        title={`Mapa dos apagões em Teresina (${ano}) — onde a luz cai mais?`}
+        subtitle="Polos dos conjuntos ANEEL sobre a malha de Teresina + ranking por horas sem luz (DEC). Clique em qualquer polo ou linha para abrir a ficha e o Guia de Compensação."
         source={`ANEEL Dados Abertos · Equatorial Piauí (${ano})`}
         metric="dec_fec"
         rows={rankingCsv}
         exportSlug={`teresina-apagoes-conjuntos-${ano}`}
         headerRight={
-          <span className="badge">
-            {pluralize(filtered.length, "conjunto", "conjuntos")}
+          <span className="badge badge-rose">
+            {stats.violouDec}/{stats.count} acima do teto
           </span>
         }
       >
-        <ConjuntosBarChart
-          items={filtered}
-          selectedId={selectedConjunto?.id ?? null}
-          onSelect={(id) => change({ ficha: id })}
-        />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.12fr_1fr]">
+          <ApagoesMap
+            geo={geo}
+            items={filtered}
+            selectedId={selectedConjunto?.id ?? null}
+            onSelect={(id) => change({ ficha: id })}
+          />
+          <ConjuntosBarChart
+            items={filtered}
+            selectedId={selectedConjunto?.id ?? null}
+            onSelect={(id) => change({ ficha: id })}
+            compact
+          />
+        </div>
       </Panel>
 
-      {/* 4 KPIs do recorte */}
+      {/* 4 KPIs visuais coloridos do recorte */}
       <section
         aria-label="Indicadores principais do recorte"
-        className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4"
       >
-        <div className="kpi-card">
+        <div className="kpi-card border-t-2" style={{ borderTopColor: "var(--accent)" }}>
           <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
-            <span>DEC médio ponderado ({ano})</span>
+            <span>DEC médio ({ano})</span>
             <MetricIcon name="clock" className="size-4 text-[var(--accent-ink)]" />
           </div>
-          <div className="kpi-num mt-2 text-[var(--ink)]">
+          <div className="kpi-num mt-2 text-[var(--accent-ink)]">
             {fmtHours(stats.decMedio)}
           </div>
-          <p className="mt-1 font-mono-num text-xs text-[var(--ink-muted)]">
-            Limite médio: {fmtHours(stats.limiteDecMedio, 1)} · FEC{" "}
+          <p className="mt-1 font-mono-num text-[11px] text-[var(--ink-muted)]">
+            Teto: {fmtHours(stats.limiteDecMedio, 1)} · FEC{" "}
             {fmtNum(stats.fecMedio, 2)}x
           </p>
         </div>
 
-        <div className="kpi-card">
+        <div
+          className="kpi-card border-t-2"
+          style={{
+            borderTopColor:
+              stats.violouDec > 0 ? "var(--rose)" : "var(--emerald)",
+          }}
+        >
           <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
             <span>Acima do teto ANEEL</span>
             <MetricIcon
@@ -335,47 +376,69 @@ export function ApagoesClient({ data }: { data: ApagoesDataset }) {
               }`}
             />
           </div>
-          <div className="kpi-num mt-2 text-[var(--ink)]">
+          <div
+            className="kpi-num mt-2"
+            style={{
+              color:
+                stats.violouDec > 0 ? "var(--rose-ink)" : "var(--emerald)",
+            }}
+          >
             {stats.violouDec} / {stats.count}
           </div>
-          <p className="mt-1 text-xs text-[var(--ink-muted)]">
-            {pluralize(stats.totalUcs, "consumidor atendido", "consumidores atendidos")}
+          <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
+            {pluralize(stats.totalUcs, "consumidor", "consumidores")}
           </p>
         </div>
 
-        <div className="kpi-card">
+        <div className="kpi-card border-t-2" style={{ borderTopColor: "var(--amber)" }}>
           <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
-            <span>Maior duração no recorte</span>
+            <span>Pior conjunto no recorte</span>
             <MetricIcon name="bolt" className="size-4 text-[var(--amber-ink)]" />
           </div>
           <div
-            className="kpi-num mt-2 truncate text-[var(--ink)]"
+            className="kpi-num mt-2 truncate text-[var(--amber-ink)]"
             title={piorRecorte ? piorRecorte.conjunto.nome : undefined}
           >
             {piorRecorte ? fmtHours(piorRecorte.serie.dec) : "—"}
           </div>
-          <p className="mt-1 truncate text-xs text-[var(--ink-muted)]">
+          <p className="mt-1 truncate text-[11px] text-[var(--ink-muted)]">
             {piorRecorte ? piorRecorte.conjunto.nome : "Sem registros no filtro"}
           </p>
         </div>
 
-        <div className="kpi-card">
+        <div className="kpi-card border-t-2" style={{ borderTopColor: "var(--emerald)" }}>
           <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
-            <span>Compensações pagas ({ano})</span>
+            <span>Compensações ({ano})</span>
             <MetricIcon name="shield" className="size-4 text-[var(--emerald)]" />
           </div>
-          <div className="kpi-num mt-2 text-[var(--ink)]">
+          <div className="kpi-num mt-2 text-[var(--emerald)]">
             {stats.compensacaoRs !== null
               ? fmtBRL(stats.compensacaoRs, true)
               : "N/D"}
           </div>
-          <p className="mt-1 text-xs text-[var(--ink-muted)]">
+          <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
             {stats.compensacaoUcs !== null
-              ? `${fmtInt(stats.compensacaoUcs)} créditos-mês em fatura`
-              : "Série detalhada ANEEL inicia em 2024"}
+              ? `${fmtInt(stats.compensacaoUcs)} créditos-mês`
+              : "Série inicia em 2024"}
           </p>
         </div>
       </section>
+
+      {/* Painel 2: Heatmap Sazonal Mês × Conjunto */}
+      <Panel
+        title={`Calendário de apagões mês a mês em ${ano} (Heatmap por conjunto)`}
+        subtitle="Cada célula mostra quantas horas de falta de luz (DEC) cada conjunto teve naquele mês — vermelho e âmbar destacam os picos de chuva e calor."
+        source={`ANEEL Dados Abertos · DEC mensal por conjunto (${ano})`}
+        metric="dec_fec"
+        rows={rankingCsv}
+        exportSlug={`teresina-apagoes-heatmap-${ano}`}
+      >
+        <ApagoesHeatmap
+          items={filtered}
+          selectedId={selectedConjunto?.id ?? null}
+          onSelect={(id) => change({ ficha: id })}
+        />
+      </Panel>
 
       {/* Painel 2: Extra #03a — Apagão × Clima */}
       <Panel

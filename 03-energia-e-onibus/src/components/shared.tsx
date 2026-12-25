@@ -161,12 +161,12 @@ export function PageIntro({
         </span>
       </div>
 
-      <h1 className="hero-title mt-2">{title}</h1>
-      <p className="mt-1.5 max-w-[74ch] text-xs leading-snug text-[var(--ink-secondary)] sm:text-sm">
+      <h1 className="hero-title mt-1.5">{title}</h1>
+      <p className="mt-1 hidden max-w-[74ch] text-xs leading-snug text-[var(--ink-secondary)] sm:block sm:text-sm">
         {subtitle}
       </p>
 
-      <details className="methodology mt-3">
+      <details className="methodology mt-2.5">
         <summary>
           <BookOpen
             className="size-4 shrink-0 text-[var(--accent-ink)]"
