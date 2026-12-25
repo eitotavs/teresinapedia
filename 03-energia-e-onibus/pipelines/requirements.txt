@@ -1,0 +1,2 @@
+# Zero third-party Python dependencies required — pure Python 3.10+ standard library.
+# (urllib, ssl, csv, json, zipfile, math, statistics, pathlib, shutil)
