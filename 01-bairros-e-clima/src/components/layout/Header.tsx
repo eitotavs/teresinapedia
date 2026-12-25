@@ -9,7 +9,9 @@ import type { ProjectNavigation } from "@/lib/catalog";
 import { ProjectNav } from "./ProjectNav";
 
 export function Header({ project }: { project?: ProjectNavigation }) {
-  const onCentral = usePathname() === "/";
+  const pathname = usePathname();
+  const onCentral = pathname === "/";
+  const onStatus = pathname === "/status";
   const { theme, toggleTheme } = useTheme();
   const ThemeIcon = theme === "dark" ? Sun : Moon;
   const themeLabel = theme === "dark" ? "Claro" : "Escuro";
@@ -49,6 +51,15 @@ export function Header({ project }: { project?: ProjectNavigation }) {
               className="rounded-full px-3.5 py-2 text-sm font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
             >
               Bairros e clima
+            </Link>
+            <Link
+              href="/status"
+              aria-current={onStatus ? "page" : undefined}
+              className={`rounded-full px-3.5 py-2 text-sm font-semibold ${onStatus
+                ? "site-accent-action"
+                : "text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"}`}
+            >
+              Status
             </Link>
           </nav>
 

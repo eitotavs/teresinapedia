@@ -12,12 +12,14 @@ import type { AskResponse } from "@/lib/ask-types";
 type Message = { role: "user" | "assistant"; content: string; error?: boolean } & Partial<Omit<AskResponse, "answer">>;
 
 const SUGGESTIONS = [
+  { category: "Energia · ANEEL", question: "Onde mais falta luz em Teresina e qual o pior mês?" },
+  { category: "Ônibus · OSM + Calor", question: "Quais bairros são piores para esperar ônibus no sol?" },
+  { category: "40 Anos · MapBiomas", question: "Como Teresina mudou em 40 anos de satélite?" },
+  { category: "Queimadas · INPE + Vento", question: "Como estão as queimadas e para onde vai a fumaça?" },
+  { category: "Ilhas de Calor · Landsat", question: "Quais bairros lideram o Índice de Forno e o risco para idosos?" },
   { category: "Gasolina · ANP", question: "Onde está a gasolina mais barata em Teresina?" },
   { category: "Inflação · DIEESE", question: "Quanto está a cesta básica e o IPCA em Teresina?" },
-  { category: "Voos · SBTE", question: "Qual horário mais atrasa voo no Petrônio Portella?" },
-  { category: "Energia solar · INPE", question: "Energia solar compensa em Teresina?" },
-  { category: "Explorar bairros", question: "Como está o bairro Jóquei em qualidade de vida?" },
-  { category: "Clima e dengue", question: "Como está a dengue e o B-R-O Bró em Teresina?" },
+  { category: "Bairros · IBGE", question: "Como está o bairro Jóquei em qualidade de vida?" },
 ];
 
 export function PerguntarModule({ initialQuestion = "" }: { initialQuestion?: string }) {
@@ -87,15 +89,15 @@ export function PerguntarModule({ initialQuestion = "" }: { initialQuestion?: st
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="space-y-2.5">
-        <SourceBadge source="Copiloto da rede · 01 Bairros & Clima · 02 Bolso · 07 Inflação" status="real" />
+        <SourceBadge source="Copiloto da rede · 01 Bairros · 02 Bolso · 03 Infra · 04 Ambiente · 07 Inflação" status="real" />
         <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">Pergunte a Teresina</h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">Consulte os 123 bairros, clima e dengue, preços de combustíveis, voos, energia solar, cesta básica e IPCA num só lugar.</p>
+        <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">Consulte os 123 bairros, apagões da Equatorial, ônibus no sol, ilhas de calor, queimadas e vento, 40 anos de satélite, gasolina, voos, solar, cesta básica e IPCA num só lugar.</p>
       </div>
 
       <CornerCard className="overflow-hidden">
         {messages.length === 0 ? (
           <div className="space-y-5 p-5 sm:p-7">
-            <div><h2 className="font-display text-xl font-semibold text-[var(--ink)]">O que você quer descobrir?</h2><p className="mt-1 text-sm text-[var(--ink-secondary)]">Escolha uma ideia ou escreva sua própria pergunta.</p></div>
+            <div><h2 className="font-display text-xl font-semibold text-[var(--ink)]">O que você quer descobrir?</h2><p className="mt-1 text-sm text-[var(--ink-secondary)]">Escolha uma pergunta ou escreva a sua própria.</p></div>
             <div className="grid gap-2 sm:grid-cols-2">
               {SUGGESTIONS.map(({ category, question: suggestion }) => (
                 <button key={category} type="button" onClick={() => void ask(suggestion)} className="group min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]">
@@ -121,13 +123,13 @@ export function PerguntarModule({ initialQuestion = "" }: { initialQuestion?: st
                   {!!m.followUps?.length && <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--border)] pt-3">{m.followUps.map((followUp) => <button key={followUp} type="button" disabled={loading} onClick={() => void ask(followUp)} className="rounded-full border border-[var(--border-strong)] px-3 py-1.5 text-left text-xs text-[var(--accent-ink)] hover:bg-[var(--accent-soft)] disabled:opacity-50">{followUp}</button>)}</div>}
                 </div>
               ))}
-              {loading && <div role="status" className="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"><span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent)] motion-reduce:animate-none" />Cruzando dados dos Especiais 01, 02 e 07…</div>}
+              {loading && <div role="status" className="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"><span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent)] motion-reduce:animate-none" />Cruzando dados dos Especiais 01, 02, 03, 04 e 07…</div>}
               <div ref={endRef} />
             </div>
           </>
         )}
         <form onSubmit={(event) => { event.preventDefault(); void ask(question); }} className="flex items-end gap-2 border-t border-[var(--border)] bg-[var(--surface-elevated)] p-4 sm:px-6">
-          <textarea ref={inputRef} rows={1} value={question} onChange={(event) => { setQuestion(event.target.value); event.currentTarget.style.height = "auto"; event.currentTarget.style.height = `${Math.min(event.currentTarget.scrollHeight, 112)}px`; }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void ask(question); } }} placeholder="Pergunte sobre bairros, gasolina, voos, solar, cesta básica ou dengue…" aria-label="Pergunta sobre Teresina" className="max-h-28 min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm leading-6 text-[var(--ink)] placeholder:text-[var(--ink-muted)]" />
+          <textarea ref={inputRef} rows={1} value={question} onChange={(event) => { setQuestion(event.target.value); event.currentTarget.style.height = "auto"; event.currentTarget.style.height = `${Math.min(event.currentTarget.scrollHeight, 112)}px`; }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void ask(question); } }} placeholder="Pergunte sobre bairros, apagões, ônibus, queimadas, 40 anos, gasolina ou cesta básica…" aria-label="Pergunta sobre Teresina" className="max-h-28 min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-base leading-6 text-[var(--ink)] placeholder:text-[var(--ink-muted)] sm:text-sm" />
           <button type="submit" disabled={loading || !question.trim()} className="site-accent-action inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold hover:opacity-90 disabled:opacity-45"><Send className="h-4 w-4" /><span className="hidden sm:inline">Enviar</span><span className="sr-only sm:hidden">Enviar pergunta</span></button>
         </form>
         <p className="px-4 pb-3 text-xs text-[var(--ink-muted)] sm:px-6">Enter envia · Shift + Enter adiciona uma linha</p>

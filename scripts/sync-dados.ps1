@@ -1,15 +1,16 @@
-<#
+﻿<#
 .SYNOPSIS
-  Executa pipelines de dados e roda auditoria enxuta no final.
+  Executa pipelines de dados da Rede Teresinapédia e roda resumo + auditoria no final.
 
 .EXAMPLE
-  powershell -File scripts/sync-dados.ps1 -Mode 01
-  powershell -File scripts/sync-dados.ps1 -Mode 02 -Offline
-  powershell -File scripts/sync-dados.ps1 -Mode 07 -Offline
+  powershell -File scripts/sync-dados.ps1 -Mode 03 -Offline
+  powershell -File scripts/sync-dados.ps1 -Mode 04 -Offline
   powershell -File scripts/sync-dados.ps1 -Mode semanal
+  powershell -File scripts/sync-dados.ps1 -Mode mensal
+  powershell -File scripts/sync-dados.ps1 -Mode all -Offline
 #>
 param(
-  [ValidateSet("semanal", "01", "02", "07", "all")]
+  [ValidateSet("semanal", "mensal", "01", "02", "03", "04", "07", "all")]
   [string]$Mode = "semanal",
   [switch]$Offline
 )
@@ -17,6 +18,7 @@ param(
 $ErrorActionPreference = "Continue"
 $root = Split-Path -Parent $PSScriptRoot
 $ok = $true
+$offlineFlag = if ($Offline) { " --offline" } else { "" }
 
 function Run-Py {
   param([string]$Label, [string]$WorkDir, [string]$ArgsLine)
@@ -35,19 +37,28 @@ function Run-Py {
 
 if ($Mode -eq "semanal") {
   Run-Py "01:infodengue" (Join-Path $root "01-bairros-e-clima") "pipelines/fetch_infodengue.py"
-  $flag02 = if ($Offline) { " --offline" } else { "" }
-  Run-Py "02:sync" (Join-Path $root "02-bolso-teresina") "pipelines/sync_all.py$flag02"
+  Run-Py "02:sync" (Join-Path $root "02-bolso-teresina") "pipelines/sync_all.py$offlineFlag"
+  Run-Py "04:sync" (Join-Path $root "04-calor-queimadas-40anos") "pipelines/sync_all.py$offlineFlag"
+}
+if ($Mode -eq "mensal") {
+  Run-Py "03:sync" (Join-Path $root "03-energia-e-onibus") "pipelines/sync_all.py$offlineFlag"
+  Run-Py "04:sync" (Join-Path $root "04-calor-queimadas-40anos") "pipelines/sync_all.py$offlineFlag"
+  Run-Py "07:inflacao" (Join-Path $root "07-inflacao-e-precos") "pipelines/inflacao.py$offlineFlag"
 }
 if ($Mode -in @("01", "all")) {
   Run-Py "01:sync_all" (Join-Path $root "01-bairros-e-clima") "pipelines/sync_all.py"
 }
 if ($Mode -in @("02", "all")) {
-  $flag02 = if ($Offline) { " --offline" } else { "" }
-  Run-Py "02:sync_all" (Join-Path $root "02-bolso-teresina") "pipelines/sync_all.py$flag02"
+  Run-Py "02:sync_all" (Join-Path $root "02-bolso-teresina") "pipelines/sync_all.py$offlineFlag"
+}
+if ($Mode -in @("03", "all")) {
+  Run-Py "03:sync_all" (Join-Path $root "03-energia-e-onibus") "pipelines/sync_all.py$offlineFlag"
+}
+if ($Mode -in @("04", "all")) {
+  Run-Py "04:sync_all" (Join-Path $root "04-calor-queimadas-40anos") "pipelines/sync_all.py$offlineFlag"
 }
 if ($Mode -in @("07", "all")) {
-  $flag07 = if ($Offline) { " --offline" } else { "" }
-  Run-Py "07:inflacao" (Join-Path $root "07-inflacao-e-precos") "pipelines/inflacao.py$flag07"
+  Run-Py "07:inflacao" (Join-Path $root "07-inflacao-e-precos") "pipelines/inflacao.py$offlineFlag"
 }
 
 Write-Output "---"

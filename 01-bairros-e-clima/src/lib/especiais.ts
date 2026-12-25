@@ -39,12 +39,12 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
     codigo: "03",
     slug: "energia-e-onibus",
     titulo: "Energia e transporte / Luz e Linha",
-    perguntaCentral: "Onde falta luz com mais frequência e quais áreas têm menos acesso ao ônibus?",
+    perguntaCentral: "Onde falta luz com mais frequência e quais bairros mais sofrem esperando ônibus no sol?",
     descricao:
-      "Veja a frequência e a duração dos apagões, a cobertura das linhas e paradas e o histórico de subsídios ao transporte.",
-    fontesOficiais: ["ANEEL", "Inthegra/STRANS", "TCE-PI"],
-    modulos: ["Mapa dos apagões", "Linhas e paradas"],
-    status: "planejado",
+      "Compare horas sem luz (DEC/FEC) e compensações da Equatorial Piauí por conjunto elétrico e cruze paradas de ônibus (OSM) com arborização e calor de satélite.",
+    fontesOficiais: ["ANEEL (DEC/FEC)", "OpenStreetMap", "IBGE Censo 2022", "Landsat 9", "Open-Meteo"],
+    modulos: ["Mapa dos Apagões", "Ônibus & Calor"],
+    status: "no-ar",
     href: process.env.NEXT_PUBLIC_ESPECIAL_03_URL || "/infra",
   },
   {
@@ -53,10 +53,10 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
     titulo: "Meio ambiente / Teresina em 40 Verões",
     perguntaCentral: "Onde o calor e as queimadas se concentram e como Teresina cresceu em quatro décadas?",
     descricao:
-      "Cruze imagens térmicas com arborização, acompanhe focos de queimadas e compare a mancha urbana e a vegetação ao longo do tempo.",
-    fontesOficiais: ["NASA/USGS Landsat", "INPE", "MapBiomas", "INMET", "Open-Meteo", "IBGE"],
-    modulos: ["Ilhas de calor", "Queimadas e vento", "Evolução urbana"],
-    status: "planejado",
+      "Explore o Índice de Forno nos 123 bairros, acompanhe 5.060 focos de queimadas com rosa dos ventos real e navegue por 41 anos de expansão urbana pelo MapBiomas.",
+    fontesOficiais: ["NASA/USGS Landsat 9", "INPE BDQueimadas", "MapBiomas Col. 11", "Open-Meteo", "IBGE"],
+    modulos: ["Ilhas de Calor", "Queimadas & Vento", "40 Anos"],
+    status: "no-ar",
     href: process.env.NEXT_PUBLIC_ESPECIAL_04_URL || "/ambiente",
   },
   {

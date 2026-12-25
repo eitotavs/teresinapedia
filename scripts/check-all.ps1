@@ -1,15 +1,15 @@
 ﻿<#
 .SYNOPSIS
-  Validação enxuta para agentes (Projetos 01, 02 e 07).
+  Validação enxuta para agentes (Projetos 01, 02, 03, 04 e 07).
   Suprime logs ruidosos em sucesso e mostra apenas as últimas linhas em falha.
 
 .EXAMPLE
   powershell -File scripts/check-all.ps1
-  powershell -File scripts/check-all.ps1 -Only 07 -SkipBuild
-  powershell -File scripts/check-all.ps1 -Json
+  powershell -File scripts/check-all.ps1 -Only 03 -SkipBuild
+  powershell -File scripts/check-all.ps1 -Only 04 -Json
 #>
 param(
-  [ValidateSet("all", "01", "02", "07")]
+  [ValidateSet("all", "01", "02", "03", "04", "07")]
   [string]$Only = "all",
   [switch]$SkipBuild,
   [switch]$SkipLint,
@@ -58,27 +58,22 @@ if ($Only -in @("all", "01")) {
   }
 }
 
-if ($Only -in @("all", "02")) {
-  $dir02 = Join-Path $root "02-bolso-teresina"
-  $results += Invoke-Step "02" "test" $dir02 "npm.cmd test"
-  $results += Invoke-Step "02" "typecheck" $dir02 "npm.cmd run typecheck"
-  if (-not $SkipLint) {
-    $results += Invoke-Step "02" "lint" $dir02 "npm.cmd run lint"
-  }
-  if (-not $SkipBuild) {
-    $results += Invoke-Step "02" "build" $dir02 "npm.cmd run build"
-  }
-}
-
-if ($Only -in @("all", "07")) {
-  $dir07 = Join-Path $root "07-inflacao-e-precos"
-  $results += Invoke-Step "07" "test" $dir07 "npm.cmd test"
-  $results += Invoke-Step "07" "typecheck" $dir07 "npm.cmd run typecheck"
-  if (-not $SkipLint) {
-    $results += Invoke-Step "07" "lint" $dir07 "npm.cmd run lint"
-  }
-  if (-not $SkipBuild) {
-    $results += Invoke-Step "07" "build" $dir07 "npm.cmd run build"
+foreach ($entry in @(
+  @{ id = "02"; folder = "02-bolso-teresina" },
+  @{ id = "03"; folder = "03-energia-e-onibus" },
+  @{ id = "04"; folder = "04-calor-queimadas-40anos" },
+  @{ id = "07"; folder = "07-inflacao-e-precos" }
+)) {
+  if ($Only -in @("all", $entry.id)) {
+    $dir = Join-Path $root $entry.folder
+    $results += Invoke-Step $entry.id "test" $dir "npm.cmd test"
+    $results += Invoke-Step $entry.id "typecheck" $dir "npm.cmd run typecheck"
+    if (-not $SkipLint) {
+      $results += Invoke-Step $entry.id "lint" $dir "npm.cmd run lint"
+    }
+    if (-not $SkipBuild) {
+      $results += Invoke-Step $entry.id "build" $dir "npm.cmd run build"
+    }
   }
 }
 

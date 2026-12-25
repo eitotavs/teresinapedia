@@ -6,9 +6,14 @@
 
 ## Onde Paramos Agora
 
-- **Arquitetura definida:** Pastas independentes por Especial na raiz + `.agents/skills/` e `DESIGN-SYSTEM.md` compartilhados.
-- **Projeto anterior:** `01-bairros-e-clima/` (**Especial #1 — Raio-X dos Bairros & Clima de Teresina**) — **v1 pronta** com 100% de dados reais (`IBGE Censo 2022` + `Open-Meteo` + `InfoDengue 2211001`) em **Azul Cobalto Escuro**.
-- **Projeto atual:** [Especial #2 — O Bolso do Teresinense](./02-bolso-teresina/README.md), primeira entrega local em 21/12/2026. Sem publicação.
+- **Arquitetura ativa:** Pastas independentes por Especial na raiz sob o domínio único `www.teresinapedia.online/<slug>` (`basePath` + Next.js Rewrites) + painel de integridade `/status` e Copiloto `/perguntar` v3.
+- **5 Especiais no ar em produção:**
+  - `#01` (`01-bairros-e-clima/` → `/01`, `/bairros`, `/clima`, `/perguntar`, `/status`)
+  - `#02` (`02-bolso-teresina/` → `/bolso`, `/bolso/voos`, `/bolso/solar`)
+  - `#03` (`03-energia-e-onibus/` → `/infra`, `/infra/onibus`)
+  - `#04` (`04-calor-queimadas-40anos/` → `/ambiente`, `/ambiente/queimadas`, `/ambiente/40-anos`)
+  - `#07` (`07-inflacao-e-precos/` → `/inflacao`)
+- **Na fila (pesquisa técnica concluída em [`docs/pesquisa-05-06.md`](./docs/pesquisa-05-06.md)):** `#05` (`/servicos`) e `#06` (`/politica`).
 
 ---
 
@@ -35,18 +40,18 @@
 
 ---
 
-### `03-energia-e-onibus/` — Especial #3: Energia & Mobilidade Urbana
-- **Rota prevista:** `teresinapedia.online/infra` *(página "Na fila" já reservada no portal)*
-- [ ] **3.1** **Mapa dos Apagões** — *ANEEL (DEC/FEC Equatorial Piauí)*: ranking dos conjuntos elétricos de Teresina, limite regulatório, sazonalidade e fichas por conjunto
-- [ ] **3.2** **Cadê o Ônibus?** — *Inthegra/STRANS + Transparência/TCE-PI*: cobertura de linhas e paradas por zona, intervalos críticos e histórico de subsídios públicos
+### `03-energia-e-onibus/` — Especial #3: Energia & Mobilidade Urbana *(no ar)*
+- **Rota oficial:** `teresinapedia.online/infra` *(projeto Vercel: `teresinapedia-infra`)*
+- [x] **3.1** **Mapa dos Apagões** (`/infra`) — *ANEEL IndQual (`2211001`) + DEC/FEC + Limites + Compensações REN 1000/2021 + Open-Meteo*: 14 conjuntos ativos (10 exclusivos + 4 compartilhados), série `2020–2026/10`, cruzamento Apagão × Clima (bimodal, pico em Março), R$ 13,32 mi em compensações e fichas por conjunto (`?ficha=...`)
+- [x] **3.2** **Cadê o Ônibus? & Esperar Ônibus no Sol** (`/infra/onibus`) — *OpenStreetMap Overpass + IBGE Censo 2022 + NASA/USGS Landsat 9*: 667 paradas + 44 terminais com spatial join nos 123 bairros, score de exposição solar na espera (27 bairros críticos), rotas mapeadas e aviso transparente sobre ausência de API aberta do Inthegra/STRANS
 
 ---
 
-### `04-calor-queimadas-40anos/` — Especial #4: Meio Ambiente, Calor & Memória Urbana
-- **Rota prevista:** `teresinapedia.online/ambiente` *(página "Na fila" já reservada no portal)*
-- [ ] **4.1** **Ilhas de Calor no B-R-O Bró** — *Dados térmicos de superfície + INMET/Open-Meteo + arborização IBGE*: mapa térmico e Índice de Forno por bairro
-- [ ] **4.2** **Radar de Queimadas & Vento** — *INPE BDQueimadas (Teresina, Timon-MA e entorno) + Open-Meteo vento*: focos ativos/sazonais, vetor do vento e alerta de fumaça por zona
-- [ ] **4.3** **Teresina em 40 Anos** — *MapBiomas (1985 → atual)*: slider temporal da mancha urbana, vegetação nativa e margens dos rios Poti e Parnaíba
+### `04-calor-queimadas-40anos/` — Especial #4: Meio Ambiente, Calor & Memória Urbana *(no ar)*
+- **Rota oficial:** `teresinapedia.online/ambiente` *(projeto Vercel: `teresinapedia-ambiente`)*
+- [x] **4.1** **Ilhas de Calor no B-R-O Bró** (`/ambiente`) — *Landsat 9 (10/09/2025) + IBGE Censo 2022 + Open-Meteo*: mapa coroplético `d3-geo`, Índice de Forno transparente (120 elegíveis), Risco Térmico Duplo 60+, comparador A vs B e Card Wrapped Ambiental PNG 2×
+- [x] **4.2** **Radar de Queimadas & Vento** (`/ambiente/queimadas`) — *INPE BDQueimadas (`AQUA_M-T`, 5.060 focos `2016–2026`: Teresina, Timon-MA e entorno) + Open-Meteo Archive Vento 10m (`2023–2026`)*: mapa vetorial de focos, Rosa dos Ventos e exposição direcional estimada por zona
+- [x] **4.3** **Teresina em 40 Anos** (`/ambiente/40-anos`) — *MapBiomas Brasil Coleção 11 (`1985–2025`, 41 anos)*: slider temporal animado com GSAP (`prefers-reduced-motion`), comparador de anos, evolução da mancha urbana (`2,70×`), vegetação nativa (`-21,0%`) e rios/lagoas (`-28,1%`)
 
 ---
 

@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-24T18:23:30Z",
+  "geradoEm": "2026-12-25T06:57:01Z",
   "gasolina": {
     "inicio": "2026-12-13",
     "fim": "2026-12-19",
@@ -170,6 +170,392 @@
     "resolucao": "RESOLUÇÃO HOMOLOGATÓRIA Nº 3.621, DE 2 DE DEZEMBRO DE 2026",
     "inicio": "2026-12-02",
     "fim": "2027-12-01"
+  },
+  "infra": {
+    "apagoes": {
+      "anoCompleto": 2025,
+      "ultimoMes": "2026-10",
+      "conjuntosAtivos": 14,
+      "conjuntosExclusivos": 10,
+      "conjuntosAcimaLimite": 6,
+      "decMedioExclusivos": 9.96,
+      "limiteDecExclusivos": 10.47,
+      "fecMedioExclusivos": 4.09,
+      "piorExclusivo": {
+        "id": "15677",
+        "nome": "Poty",
+        "dec": 12.69,
+        "limite_dec": 11.0,
+        "fec": 4.99
+      },
+      "melhorExclusivo": {
+        "id": "15681",
+        "nome": "Jockey",
+        "dec": 7.0,
+        "limite_dec": 10.0,
+        "fec": 2.94
+      },
+      "piorGeral": {
+        "id": "17262",
+        "nome": "Marambáia",
+        "escopo": "compartilhado",
+        "dec": 47.52,
+        "limite_dec": 23.0,
+        "fec": 12.16
+      },
+      "compensacaoAcumuladaTodosRs": 13315918.74,
+      "compensacaoAnoCompletoTodosRs": 5606109.51,
+      "decChuvosoMes": 1.61,
+      "decBroBroMes": 1.4,
+      "decTransicaoMes": 1.01,
+      "correlacaoChuva": 0.548,
+      "piorMes": {
+        "mes": 3,
+        "label": "Mar",
+        "dec": 1.96
+      },
+      "melhorMes": {
+        "mes": 6,
+        "label": "Jun",
+        "dec": 0.87
+      },
+      "topExclusivos": [
+        {
+          "id": "15677",
+          "nome": "Poty",
+          "dec": 12.69,
+          "limiteDec": 11.0,
+          "fec": 4.99,
+          "ucs": null
+        },
+        {
+          "id": "17267",
+          "nome": "Polo",
+          "dec": 11.39,
+          "limiteDec": 10.0,
+          "fec": 4.62,
+          "ucs": null
+        },
+        {
+          "id": "17275",
+          "nome": "Teresina",
+          "dec": 10.98,
+          "limiteDec": 9.0,
+          "fec": 4.95,
+          "ucs": null
+        },
+        {
+          "id": "17253",
+          "nome": "Esplanada",
+          "dec": 9.42,
+          "limiteDec": 10.0,
+          "fec": 3.18,
+          "ucs": null
+        },
+        {
+          "id": "17261",
+          "nome": "Macaúba",
+          "dec": 9.19,
+          "limiteDec": 10.0,
+          "fec": 3.23,
+          "ucs": null
+        }
+      ]
+    },
+    "onibus": {
+      "paradasOsm": 667,
+      "terminaisOsm": 44,
+      "rotasOsm": 3,
+      "abrigoSimPct": 14.1,
+      "semAbrigoRegistradoPct": 85.9,
+      "bairrosSemParadaOsm": 36,
+      "pontoOnibusIbgePct": 9.17,
+      "bairrosCriticosSol": 27,
+      "populacaoCriticaSol": 247838,
+      "piorBairroSol": "Redenção",
+      "piorScoreSol": 88.4,
+      "topEsperaSol": [
+        {
+          "id": "2211001008",
+          "nome": "Redenção",
+          "zona": "Centro",
+          "score": 88.4,
+          "tempC": 47.8,
+          "arborizacaoPct": 16.5,
+          "pontoOnibusIbgePct": 0.99,
+          "paradasOsm": 1
+        },
+        {
+          "id": "2211001050",
+          "nome": "Triunfo",
+          "zona": "Sul",
+          "score": 84.5,
+          "tempC": 47.4,
+          "arborizacaoPct": 9.09,
+          "pontoOnibusIbgePct": 1.97,
+          "paradasOsm": 5
+        },
+        {
+          "id": "2211001027",
+          "nome": "Vila São Francisco",
+          "zona": "Norte",
+          "score": 83.1,
+          "tempC": 46.7,
+          "arborizacaoPct": 27.06,
+          "pontoOnibusIbgePct": 4.74,
+          "paradasOsm": 0
+        },
+        {
+          "id": "2211001040",
+          "nome": "Parque Jacinta",
+          "zona": "Sul",
+          "score": 80.1,
+          "tempC": 49.3,
+          "arborizacaoPct": 62.18,
+          "pontoOnibusIbgePct": 10.89,
+          "paradasOsm": 0
+        },
+        {
+          "id": "2211001128",
+          "nome": "Portal da Alegria",
+          "zona": "Sul",
+          "score": 80.0,
+          "tempC": 47.5,
+          "arborizacaoPct": 44.41,
+          "pontoOnibusIbgePct": 6.69,
+          "paradasOsm": 0
+        }
+      ]
+    }
+  },
+  "ambiente": {
+    "ilhasCalor": {
+      "bairrosElegiveis": 120,
+      "medianaC": 45.9,
+      "amplitudeTotalC": 12.6,
+      "amplitudeElegivelC": 10.5,
+      "indiceFornoMedio": 57.3,
+      "maisCriticoForno": {
+        "id": "2211001008",
+        "nome": "Redenção",
+        "zona": "Centro",
+        "indice_forno": 75.9,
+        "temp_superficie_c": 47.8,
+        "arborizacao_pct": 16.5
+      },
+      "maisAmenoForno": {
+        "id": "2211001015",
+        "nome": "Embrapa",
+        "zona": "Norte",
+        "indice_forno": 16.1,
+        "temp_superficie_c": 41.0,
+        "arborizacao_pct": 100.0
+      },
+      "maisQuenteElegivel": {
+        "id": "2211001040",
+        "nome": "Parque Jacinta",
+        "zona": "Sul",
+        "temp_superficie_c": 49.3
+      },
+      "maisAmenoElegivel": {
+        "id": "2211001023",
+        "nome": "Olarias",
+        "zona": "Norte",
+        "temp_superficie_c": 38.8
+      },
+      "maiorRiscoDuplo": {
+        "id": "2211001094",
+        "nome": "Centro",
+        "zona": "Centro",
+        "risco_duplo_60plus": 74.7,
+        "pct_idosos_60plus": 30.1,
+        "temp_superficie_c": 46.1
+      },
+      "broBroDiasAcima36": 98.8,
+      "topForno": [
+        {
+          "id": "2211001008",
+          "nome": "Redenção",
+          "zona": "Centro",
+          "indiceForno": 75.9,
+          "tempC": 47.8,
+          "arborizacaoPct": 16.5,
+          "riscoDuplo60": 63.4
+        },
+        {
+          "id": "2211001040",
+          "nome": "Parque Jacinta",
+          "zona": "Sul",
+          "indiceForno": 75.8,
+          "tempC": 49.3,
+          "arborizacaoPct": 62.18,
+          "riscoDuplo60": 58.8
+        },
+        {
+          "id": "2211001050",
+          "nome": "Triunfo",
+          "zona": "Sul",
+          "indiceForno": 74.4,
+          "tempC": 47.4,
+          "arborizacaoPct": 9.09,
+          "riscoDuplo60": 58.1
+        },
+        {
+          "id": "2211001128",
+          "nome": "Portal da Alegria",
+          "zona": "Sul",
+          "indiceForno": 69.6,
+          "tempC": 47.5,
+          "arborizacaoPct": 44.41,
+          "riscoDuplo60": 50.8
+        },
+        {
+          "id": "2211001056",
+          "nome": "Itararé",
+          "zona": "Sudeste",
+          "indiceForno": 68.2,
+          "tempC": 47.5,
+          "arborizacaoPct": 42.49,
+          "riscoDuplo60": 68.4
+        }
+      ],
+      "topRiscoDuplo": [
+        {
+          "id": "2211001094",
+          "nome": "Centro",
+          "zona": "Centro",
+          "indiceForno": 57.8,
+          "tempC": 46.1,
+          "arborizacaoPct": 57.01,
+          "riscoDuplo60": 74.7
+        },
+        {
+          "id": "2211001043",
+          "nome": "Parque do Piauí",
+          "zona": "Sul",
+          "indiceForno": 67.6,
+          "tempC": 47.3,
+          "arborizacaoPct": 40.96,
+          "riscoDuplo60": 74.4
+        },
+        {
+          "id": "2211001045",
+          "nome": "Saci",
+          "zona": "Sul",
+          "indiceForno": 60.2,
+          "tempC": 46.6,
+          "arborizacaoPct": 58.11,
+          "riscoDuplo60": 74.4
+        },
+        {
+          "id": "2211001106",
+          "nome": "N.S.das Graças",
+          "zona": "Centro",
+          "indiceForno": 59.6,
+          "tempC": 46.8,
+          "arborizacaoPct": 62.46,
+          "riscoDuplo60": 71.6
+        },
+        {
+          "id": "2211001101",
+          "nome": "Mafuá",
+          "zona": "Centro",
+          "indiceForno": 57.1,
+          "tempC": 46.5,
+          "arborizacaoPct": 65.51,
+          "riscoDuplo60": 71.5
+        }
+      ]
+    },
+    "queimadas": {
+      "periodo": [
+        2016,
+        2026
+      ],
+      "ultimaData": "2026-12-18",
+      "totalSerie": 5060,
+      "teresinaSerie": 750,
+      "timonSerie": 1468,
+      "entornoSerie": 2842,
+      "pctBroBro": 70.9,
+      "pctForaTeresina": 85.2,
+      "ultimoAnoCompleto": {
+        "ano": 2025,
+        "teresina": 68,
+        "timon": 223,
+        "entorno": 376,
+        "total_regiao": 667,
+        "bro_bro_regiao": 503,
+        "pct_bro_bro": 75.4,
+        "parcial": false
+      },
+      "anoMaisRecente": {
+        "ano": 2026,
+        "teresina": 89,
+        "timon": 152,
+        "entorno": 271,
+        "total_regiao": 512,
+        "bro_bro_regiao": 411,
+        "pct_bro_bro": 80.3,
+        "parcial": true
+      },
+      "picoMes": {
+        "mes": 10,
+        "label": "Out",
+        "is_bro_bro": true,
+        "teresina_total": 266,
+        "timon_total": 429,
+        "entorno_total": 815,
+        "total_regiao": 1510,
+        "media_anual_teresina": 24.2,
+        "media_anual_regiao": 137.3,
+        "pct_do_ano": 29.8
+      },
+      "ventoBroOrigem": "NE",
+      "ventoBroEmpurraPara": "Oés-Sudoeste",
+      "ventoBroVelMediaKmh": 16.1,
+      "zonaMaisExposta": {
+        "zona": "Sul",
+        "lat": -5.1589,
+        "lon": -42.7769,
+        "indice_direcional": 100.0,
+        "nivel_exposicao": "Alta",
+        "focos_barlavento_bro": 158,
+        "focos_ate_15km_bro": 151,
+        "barlavento_teresina": 65,
+        "barlavento_entorno": 93,
+        "barlavento_timon": 0
+      }
+    },
+    "mapbiomas": {
+      "colecao": "Coleção 11",
+      "periodo": [
+        1985,
+        2025
+      ],
+      "anosTotal": 41,
+      "urbanaInicioHa": 7190.7,
+      "urbanaFimHa": 19406.0,
+      "urbanaInicioPct": 5.17,
+      "urbanaFimPct": 13.95,
+      "urbanaDeltaHa": 12215.3,
+      "urbanaFator": 2.7,
+      "urbanaCamposFutebol": 17108,
+      "vegetacaoInicioHa": 127905.2,
+      "vegetacaoFimHa": 100986.8,
+      "vegetacaoDeltaHa": -26918.4,
+      "vegetacaoDeltaPct": -21.0,
+      "vegetacaoCamposPerdidos": 37701,
+      "aguaInicioHa": 2283.5,
+      "aguaFimHa": 1640.8,
+      "aguaDeltaHa": -642.7,
+      "agroInicioHa": 1392.8,
+      "agroFimHa": 16349.5,
+      "picoExpansaoUrbana": {
+        "ano": 1999,
+        "delta_ha": 782.5
+      }
+    }
   },
   "inflacao": {
     "ultimaRef": "2026-11",

@@ -1,4 +1,4 @@
-name: Sync semanal de dados (01 e 02)
+name: Sync semanal de dados (01, 02 e 04)
 
 on:
   schedule:
@@ -13,7 +13,7 @@ permissions:
 jobs:
   sync-semanal:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,7 +23,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: 02-bolso-teresina/pipelines/requirements.txt
+          cache-dependency-path: |
+            02-bolso-teresina/pipelines/requirements.txt
+            04-calor-queimadas-40anos/pipelines/requirements.txt
 
       - name: Instalar dependências
         run: |
@@ -31,6 +33,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends libarchive-tools
           python -m pip install --upgrade pip
           pip install -r 02-bolso-teresina/pipelines/requirements.txt
+          pip install -r 04-calor-queimadas-40anos/pipelines/requirements.txt
 
       - name: Atualizar InfoDengue + Open-Meteo (Projeto 01)
         working-directory: 01-bairros-e-clima
@@ -40,7 +43,11 @@ jobs:
         working-directory: 02-bolso-teresina
         run: python pipelines/sync_all.py
 
-      - name: Atualizar resumo da rede e auditar dados
+      - name: Atualizar Queimadas INPE + Vento Open-Meteo (Projeto 04)
+        working-directory: 04-calor-queimadas-40anos
+        run: python pipelines/sync_all.py
+
+      - name: Atualizar resumo/status da rede e auditar dados
         run: |
           python scripts/build-rede-resumo.py
           python scripts/audit-dados.py
@@ -50,16 +57,18 @@ jobs:
         with:
           branch: bot/sync-semanal
           delete-branch: true
-          commit-message: "chore(dados): sync semanal (01 InfoDengue + 02 ANP/ANAC/Solar)"
-          title: "chore(dados): atualização semanal (01 e 02)"
+          commit-message: "chore(dados): sync semanal (01 InfoDengue + 02 ANP/ANAC/Solar + 04 Queimadas)"
+          title: "chore(dados): atualização semanal (01, 02 e 04)"
           body: |
-            Atualização automática dos datasets públicos de **01-bairros-e-clima** (`InfoDengue` + `Open-Meteo`) e **02-bolso-teresina** (`ANP` + `ANAC` + `INPE/ANEEL`).
-
-            - Auditoria executada via `python scripts/audit-dados.py` (confira o log do job antes de fazer merge).
-            - Nota: `02-bolso-teresina/pipelines/sync_all.py` ainda define `last_start` manualmente para a cobertura `.xlsx` da ANP; parametrize essa data quando quiser puxar novas semanas automaticamente.
+            Atualização automática semanal dos datasets públicos da Rede Teresinapédia:
+            - **01-bairros-e-clima:** InfoDengue + Open-Meteo
+            - **02-bolso-teresina:** ANP + ANAC + INPE/ANEEL
+            - **04-calor-queimadas-40anos:** INPE BDQueimadas + Open-Meteo Vento (e sincronia com 01)
+            - **Portal:** `rede_resumo.json` e `rede_status.json` atualizados + `python scripts/audit-dados.py`
           labels: |
             dados
             automated
           add-paths: |
             01-bairros-e-clima/public/data/
             02-bolso-teresina/public/data/
+            04-calor-queimadas-40anos/public/data/

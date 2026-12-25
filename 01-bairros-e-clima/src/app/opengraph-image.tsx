@@ -40,8 +40,8 @@ export default function OpenGraphImage() {
           <div style={{ display: "flex", fontSize: 78, fontWeight: 700, marginTop: 14 }}>
             Teresinapédia
           </div>
-          <div style={{ display: "flex", fontSize: 29, color: "#dbeafe", marginTop: 14 }}>
-            Bairros, calor, gasolina, voos, solar e inflação
+          <div style={{ display: "flex", fontSize: 27, color: "#dbeafe", marginTop: 14 }}>
+            Bairros, apagões, ônibus, calor, 40 anos, bolso e inflação
           </div>
           <div style={{ display: "flex", gap: 16, marginTop: 38 }}>
             <div

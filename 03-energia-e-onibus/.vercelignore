@@ -1,0 +1,4 @@
+pipelines/.cache
+tests
+.next
+node_modules

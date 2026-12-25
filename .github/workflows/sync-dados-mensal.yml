@@ -1,8 +1,8 @@
-name: Sync mensal de inflação (07)
+name: Sync mensal de dados (03 Infra e 07 Inflação)
 
 on:
   schedule:
-    # Todo dia 15 às 09:00 em Teresina (12:00 UTC), após a divulgação do IPCA
+    # Todo dia 15 às 09:00 em Teresina (12:00 UTC), após a divulgação do IPCA e fechamento ANEEL
     - cron: "0 12 15 * *"
   workflow_dispatch:
 
@@ -11,9 +11,9 @@ permissions:
   pull-requests: write
 
 jobs:
-  sync-inflacao:
+  sync-mensal:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,11 +30,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r 07-inflacao-e-precos/pipelines/requirements.txt
 
+      - name: Atualizar ANEEL DEC/FEC + OSM Ônibus (Projeto 03)
+        working-directory: 03-energia-e-onibus
+        run: python pipelines/sync_all.py
+
       - name: Atualizar IPCA / BCB / DIEESE / SINAPI / ANP (Projeto 07)
         working-directory: 07-inflacao-e-precos
         run: python pipelines/inflacao.py
 
-      - name: Atualizar resumo da rede e auditar dados
+      - name: Atualizar resumo/status da rede e auditar dados
         run: |
           python scripts/build-rede-resumo.py
           python scripts/audit-dados.py
@@ -42,18 +46,20 @@ jobs:
       - name: Abrir/atualizar PR se houver mudanças nos JSONs
         uses: peter-evans/create-pull-request@v7
         with:
-          branch: bot/sync-inflacao
+          branch: bot/sync-mensal
           delete-branch: true
-          commit-message: "chore(dados): sync mensal do Especial 07 (IPCA/BCB/DIEESE/SINAPI/ANP)"
-          title: "chore(dados): atualização mensal — Especial #07 (Inflação)"
+          commit-message: "chore(dados): sync mensal (03 ANEEL/OSM + 07 IPCA/BCB/DIEESE/SINAPI/ANP)"
+          title: "chore(dados): atualização mensal — Especiais #03 e #07"
           body: |
-            Atualização automática dos datasets de **07-inflacao-e-precos** (`IBGE SIDRA`, `BCB SGS`, `DIEESE`, `SINAPI-PI` e `ANP`).
-
-            - Auditoria executada via `python scripts/audit-dados.py`.
-            - Revise o resumo do IPCA/Cesta Básica e o status da CEPRO-PI antes de fazer merge.
+            Atualização automática mensal dos datasets de:
+            - **03-energia-e-onibus:** ANEEL DEC/FEC + Compensações + OpenStreetMap Overpass
+            - **07-inflacao-e-precos:** IBGE SIDRA, BCB SGS, DIEESE, SINAPI-PI e ANP
+            - **Portal:** `rede_resumo.json` e `rede_status.json` atualizados + `python scripts/audit-dados.py`
           labels: |
             dados
             automated
           add-paths: |
+            03-energia-e-onibus/public/data/
             07-inflacao-e-precos/public/data/
             01-bairros-e-clima/public/data/rede_resumo.json
+            01-bairros-e-clima/public/data/rede_status.json

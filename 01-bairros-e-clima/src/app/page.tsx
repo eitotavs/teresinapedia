@@ -57,6 +57,34 @@ function getLiveChips(codigo: Especial["codigo"]): LiveChip[] {
       p ? { label: "Pior voo SBTE", value: `${p.hora} · ${formatDecimal(p.riscoPct)}% risco` } : null,
     ].filter((c): c is LiveChip => Boolean(c));
   }
+  if (codigo === "03" && redeResumo.infra) {
+    const ap = redeResumo.infra.apagoes;
+    const on = redeResumo.infra.onibus;
+    return [
+      {
+        label: `DEC ${ap.anoCompleto}`,
+        value: `${formatDecimal(ap.decMedioExclusivos, 2)} h · ${ap.conjuntosAcimaLimite}/${ap.conjuntosAtivos} acima do teto`,
+      },
+      {
+        label: "Ônibus no sol",
+        value: `${on.bairrosCriticosSol} bairros críticos · ${formatInt(on.paradasOsm)} paradas`,
+      },
+    ];
+  }
+  if (codigo === "04" && redeResumo.ambiente) {
+    const mb = redeResumo.ambiente.mapbiomas;
+    const qm = redeResumo.ambiente.queimadas;
+    return [
+      {
+        label: `Mancha ${mb.periodo[0]}–${mb.periodo[1]}`,
+        value: `${formatDecimal(mb.urbanaFator, 2)}× (+${formatInt(mb.urbanaCamposFutebol)} campos)`,
+      },
+      {
+        label: `Queimadas ${qm.anoMaisRecente.ano}`,
+        value: `${formatInt(qm.anoMaisRecente.teresina)} focos THE · ${formatInt(qm.totalSerie)} série`,
+      },
+    ];
+  }
   if (codigo === "07") {
     const c = redeResumo.inflacao.cestaBasica;
     const br = redeResumo.inflacao.br;
@@ -261,10 +289,10 @@ export default function PortalPage() {
             <div>
               <Database aria-hidden="true" />
               <h3>Dados oficiais e auditáveis</h3>
-              <p>Usamos dados públicos oficiais e séries de pesquisa abertas. O catálogo registra a origem e a data de cada base.</p>
-              <a href="/data/manifest.json" className="portal-text-link">
-                Consultar catálogo de dados <ArrowUpRight className="size-4" aria-hidden="true" />
-              </a>
+              <p>Usamos dados públicos oficiais e séries de pesquisa abertas. O painel de saúde registra a origem, a data e as ressalvas de cada base.</p>
+              <Link href="/status" className="portal-text-link">
+                Abrir painel de transparência (/status) <ArrowUpRight className="size-4" aria-hidden="true" />
+              </Link>
             </div>
             <div>
               <BookOpen aria-hidden="true" />
@@ -293,7 +321,7 @@ export default function PortalPage() {
               <li>Open-Meteo · consulta em tempo real</li>
               <li>InfoDengue · última semana disponível: {dengue.latest.label}</li>
             </ul>
-            <p>Última atualização das bases <time dateTime={manifest.updated_at}>{formatDateBR(manifest.updated_at)}</time></p>
+            <p>Última atualização das bases <time dateTime={manifest.updated_at}>{formatDateBR(manifest.updated_at)}</time> · <Link href="/status" className="underline underline-offset-4 hover:text-[var(--accent-ink)]">Saúde da rede (/status)</Link></p>
           </div>
           <div className="portal-footer-brand">
             <Link href="/" className="flex items-center gap-2 font-display font-bold">

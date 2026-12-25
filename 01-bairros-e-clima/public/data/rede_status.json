@@ -1,0 +1,305 @@
+{
+  "geradoEm": "2026-12-25T06:57:01Z",
+  "resumo": {
+    "especiaisNoAr": 5,
+    "totalDatasets": 16,
+    "datasetsReais": 15,
+    "datasetsParciais": 1,
+    "datasetsDemo": 0,
+    "totalRegistros": 18875
+  },
+  "especiais": [
+    {
+      "codigo": "01",
+      "titulo": "Teresina por Dentro — Bairros & Clima",
+      "rota": "/01",
+      "manifestUrl": "/data/manifest.json",
+      "updatedAt": "2026-12-13T16:39:47Z",
+      "cadencia": "Semanal (InfoDengue/Open-Meteo) · Estático Censo 2022 / Landsat 9",
+      "datasets": [
+        {
+          "id": "ibge_censo_2022",
+          "title": "IBGE Censo 2022 — Bairros e Entorno dos Domicílios",
+          "source": "IBGE (API Agregados + Malha Censo 2022)",
+          "status": "real",
+          "records": 123,
+          "period": null,
+          "notes": "123 bairros oficiais de Teresina com polígonos reais e entorno urbano.",
+          "limitations": "Temperatura Landsat 9 é de superfície (solo/telhado), não do ar; Santa Rosa e Redonda ficam fora do ranking IQV por amostra < 50 domicílios.",
+          "pipelinePath": "01-bairros-e-clima/pipelines/fetch_ibge_teresina.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/01-bairros-e-clima/pipelines/fetch_ibge_teresina.py",
+          "updatedAt": "2026-12-13T04:34:43Z"
+        },
+        {
+          "id": "infodengue_teresina",
+          "title": "Monitor InfoDengue + Clima — Teresina (2211001)",
+          "source": "InfoDengue (Fiocruz/FGV) + Open-Meteo",
+          "status": "real",
+          "records": 205,
+          "period": null,
+          "notes": "Série semanal real de SE 01/23 a SE 48/26 (nível atual: Verde (Baixo risco)).",
+          "limitations": "Temperatura Landsat 9 é de superfície (solo/telhado), não do ar; Santa Rosa e Redonda ficam fora do ranking IQV por amostra < 50 domicílios.",
+          "pipelinePath": "01-bairros-e-clima/pipelines/fetch_infodengue.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/01-bairros-e-clima/pipelines/fetch_infodengue.py",
+          "updatedAt": "2026-12-13T04:34:46Z"
+        },
+        {
+          "id": "landsat_calor_teresina",
+          "title": "Mapa Térmico Real por Satélite (Landsat 9 · B-R-O Bró)",
+          "source": "NASA/USGS Landsat 9 C2L2 (Planetary Computer STAC)",
+          "status": "real",
+          "records": 122,
+          "period": null,
+          "notes": "Temperatura de superfície real de 122 bairros na passagem limpa (0% nuvem) de 10/09/2025: de 38.8°C a 51.4°C (mediana 45.9°C).",
+          "limitations": "Temperatura Landsat 9 é de superfície (solo/telhado), não do ar; Santa Rosa e Redonda ficam fora do ranking IQV por amostra < 50 domicílios.",
+          "pipelinePath": "01-bairros-e-clima/pipelines/fetch_landsat_heat.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/01-bairros-e-clima/pipelines/fetch_landsat_heat.py",
+          "updatedAt": "2026-12-13T06:24:52Z"
+        },
+        {
+          "id": "ibge_qualidade_vida",
+          "title": "IQV-THE v1.0 — Índice de Qualidade de Vida de Teresina (5 Pilares · OCDE/JRC)",
+          "source": "IBGE Censo 2022 (Domicílios, Alfabetização, Demografia e Entorno 10171) + NASA/USGS Landsat 9",
+          "status": "real",
+          "records": 121,
+          "period": null,
+          "notes": "IQV-THE v1.0 (média ponderada): 51.6/100 (Médio-Baixo) em 121/123 bairros elegíveis | P1 Saneamento 75.6 · P2 Clima 39.1 · P3 Acessib. 29.3 · P4 Infra 52.8 · P5 Educação 71.1.",
+          "limitations": "Temperatura Landsat 9 é de superfície (solo/telhado), não do ar; Santa Rosa e Redonda ficam fora do ranking IQV por amostra < 50 domicílios.",
+          "pipelinePath": "01-bairros-e-clima/pipelines/fetch_ibge_qualidade_vida.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/01-bairros-e-clima/pipelines/fetch_ibge_qualidade_vida.py",
+          "updatedAt": "2026-12-13T16:39:47Z"
+        }
+      ]
+    },
+    {
+      "codigo": "02",
+      "titulo": "Quanto Custa, Teresina? — Bolso",
+      "rota": "/bolso",
+      "manifestUrl": "/bolso/data/manifest.json",
+      "updatedAt": "2026-12-22",
+      "cadencia": "Semanal (ANP) · Mensal (ANAC VRA) · Anual (ANEEL/INPE)",
+      "datasets": [
+        {
+          "id": "anp_gasolina",
+          "title": "Radar da Gasolina — ANP Série Histórica + LPC Semanal",
+          "source": "ANP (Levantamento de Preços de Combustíveis)",
+          "status": "real",
+          "records": 2809,
+          "period": [
+            "2025-01-05",
+            "2026-12-19"
+          ],
+          "notes": "102 semanas apuradas em Teresina (2809 observações de preços por CNPJ).",
+          "limitations": "Amostra variável. Bairro cadastral. Datas de observação distintas, sem inferência sobre conduta ou preço atual.",
+          "pipelinePath": "02-bolso-teresina/pipelines/sync_all.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/02-bolso-teresina/pipelines/sync_all.py",
+          "updatedAt": "2026-12-22"
+        },
+        {
+          "id": "anac_voos_sbte",
+          "title": "Pontualidade de Voos — Aeroporto Petrônio Portella (SBTE)",
+          "source": "ANAC — Voo Regular Ativo (VRA)",
+          "status": "real",
+          "records": 8489,
+          "period": [
+            "2025-11",
+            "2026-10"
+          ],
+          "notes": "8489 movimentos previstos (partidas e chegadas, Linha N) em 12 meses.",
+          "limitations": "Sem previsão, o registro não entra. Sem hora real, um realizado não entra no risco. Grupos pequenos têm grande variação. Não é uma previsão individual.",
+          "pipelinePath": "02-bolso-teresina/pipelines/anac.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/02-bolso-teresina/pipelines/anac.py",
+          "updatedAt": "2026-12-22"
+        },
+        {
+          "id": "inpe_aneel_solar",
+          "title": "Simulador de Energia Solar B1 — Equatorial PI",
+          "source": "INPE Atlas Solar 2017 + ANEEL Tarifas Homologadas (B1 Convencional)",
+          "status": "real",
+          "records": 12,
+          "period": [
+            "Atlas 2017, 2ª edição",
+            "2026-12-02",
+            "2027-12-01"
+          ],
+          "notes": "Teresina, plano inclinado por mês. Equatorial PI residencial B1 convencional. Projeção dez/26 a nov/27.",
+          "limitations": "Projeção mensal sem tributos, bandeiras, demanda de injeção ou rateio entre unidades. Atlas sujeito às restrições comerciais do INPE. Tarifas ANEEL ODbL.",
+          "pipelinePath": "02-bolso-teresina/pipelines/sync_all.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/02-bolso-teresina/pipelines/sync_all.py",
+          "updatedAt": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "codigo": "03",
+      "titulo": "Luz e Linha — Energia & Mobilidade Urbana",
+      "rota": "/infra",
+      "manifestUrl": "/infra/data/manifest.json",
+      "updatedAt": "2026-12-25T06:48:01Z",
+      "cadencia": "Mensal (ANEEL DEC/FEC + OpenStreetMap Overpass)",
+      "datasets": [
+        {
+          "id": "aneel_apagoes",
+          "title": "Mapa dos Apagões — Continuidade DEC/FEC e Compensações (ANEEL · Equatorial Piauí)",
+          "source": "ANEEL Dados Abertos (IndQual Município, Indicadores Coletivos DEC/FEC, Limites e Compensações) + Open-Meteo",
+          "status": "real",
+          "records": 956,
+          "period": [
+            "2020-01",
+            "2026-10"
+          ],
+          "notes": "14 conjuntos elétricos ativos atendem Teresina (10 exclusivos de Teresina + 4 compartilhados com municípios vizinhos), filtrados pelo relacionamento oficial ANEEL IndQual Município (CodMunicipio = 2211001) e CNPJ 06840748000189 (Equatorial Piauí). Último ano completo (2025): DEC médio ponderado 9.96h (limite 10.47h), FEC 4.09x; última apuração mensal: 2026-10.",
+          "limitations": "Conjuntos elétricos da ANEEL são divisões operacionais ligadas a subestações e não coincidem com os 123 bairros do IBGE. Em 2024 a ANEEL reconfigurou os conjuntos da Equatorial Piauí (ciclo 2024–2028), criando novos códigos; por isso, códigos distintos não são fundidos na série. O ano mais recente pode estar parcial (meses já publicados pela ANEEL).",
+          "pipelinePath": "03-energia-e-onibus/pipelines/sync_all.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/03-energia-e-onibus/pipelines/sync_all.py",
+          "updatedAt": "2026-12-25T06:47:20Z"
+        },
+        {
+          "id": "osm_onibus_calor",
+          "title": "Cadê o Ônibus? & Esperar Ônibus no Sol (OSM + IBGE Censo 2022 + Landsat 9)",
+          "source": "OpenStreetMap (Overpass API) + IBGE Censo Demográfico 2022 (Tabela 10171) + NASA/USGS Landsat 9 C2L2",
+          "status": "real",
+          "records": 711,
+          "period": [
+            "2022-08",
+            "2026-12"
+          ],
+          "notes": "667 paradas de ônibus e 44 terminais/estações do OpenStreetMap associados por spatial join (ponto-em-polígono) aos 123 bairros oficiais do IBGE em Teresina (51 elementos fora dos polígonos urbanos descartados) + 3 rotas de ônibus mapeadas no OSM, cruzados com entorno IBGE 2022 (ponto de ônibus e arborização) e temperatura de superfície Landsat 9 (10/09/2025).",
+          "limitations": "Sem API aberta de GPS em tempo real do Inthegra (STRANS exige credenciais privadas e Teresina não publica GTFS aberto) e sem base estruturada pública de subsídios mensais por linha. Os dados de paradas e abrigos do OpenStreetMap são colaborativos e têm completude heterogênea entre bairros: ausência da tag shelter=yes significa 'não registrado no OSM', não necessariamente ausência física de cobertura.",
+          "pipelinePath": "03-energia-e-onibus/pipelines/sync_all.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/03-energia-e-onibus/pipelines/sync_all.py",
+          "updatedAt": "2026-12-25T06:48:01Z"
+        }
+      ]
+    },
+    {
+      "codigo": "04",
+      "titulo": "Teresina em 40 Verões — Calor, Queimadas & Memória Urbana",
+      "rota": "/ambiente",
+      "manifestUrl": "/ambiente/data/manifest.json",
+      "updatedAt": "2026-12-25T06:22:36Z",
+      "cadencia": "Semanal (INPE Queimadas + Open-Meteo Vento) · Anual (MapBiomas)",
+      "datasets": [
+        {
+          "id": "ilhas_calor",
+          "title": "Ilhas de Calor no B-R-O Bró & Índice de Forno",
+          "source": "NASA/USGS Landsat 9 Collection 2 Level-2 (Banda Térmica ST_B10, 10/09/2025) + IBGE Censo 2022 (Tabelas 9923, 9922 e 10171) + Open-Meteo (2023–2026)",
+          "status": "real",
+          "records": 123,
+          "period": [
+            "2025-09-10",
+            "2025-09-10"
+          ],
+          "notes": "120/123 bairros elegíveis; mediana 45.9°C, amplitude 12.6°C (10.5°C entre elegíveis). Maior Índice de Forno: Redenção (75.9/100).",
+          "limitations": "Landsat 9 mede temperatura de superfície (LST) às ~10h15 de 10/09/2025 (não temperatura do ar). Santa Rosa (2 domicílios) e Redonda (22 domicílios) ficam fora do ranking por amostra < 50 domicílios; Árvores Verdes não teve pixel válido.",
+          "pipelinePath": "04-calor-queimadas-40anos/pipelines/sync_all.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/04-calor-queimadas-40anos/pipelines/sync_all.py",
+          "updatedAt": "2026-12-25T06:22:27Z"
+        },
+        {
+          "id": "queimadas_vento",
+          "title": "Radar de Queimadas & Rosa dos Ventos de Teresina",
+          "source": "INPE BDQueimadas (Satélite de Referência AQUA_M-T, 2016–2026) + Open-Meteo Archive API (Vento 10m diário, 2023–2026)",
+          "status": "real",
+          "records": 5060,
+          "period": [
+            "2016",
+            "2026"
+          ],
+          "notes": "5060 focos do satélite de referência (2016–2026): 750 em Teresina, 1468 em Timon-MA e 2842 no entorno imediato. 70.9% concentrados no B-R-O Bró; vento predominante NE soprando para Oés-Sudoeste.",
+          "limitations": "Série histórica usa exclusivamente o satélite de referência do INPE (AQUA_M-T) para comparabilidade entre anos (subestima pequenos focos urbanos sob nuvens/fumaça). O índice direcional de fumaça por zona é uma estimativa geométrica de vento de superfície (10m), não um modelo químico de dispersão de PM2.5.",
+          "pipelinePath": "04-calor-queimadas-40anos/pipelines/sync_all.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/04-calor-queimadas-40anos/pipelines/sync_all.py",
+          "updatedAt": "2026-12-25T06:22:35Z"
+        },
+        {
+          "id": "mapbiomas_40anos",
+          "title": "Teresina em 40 Anos — Uso e Cobertura da Terra (MapBiomas Coleção 11)",
+          "source": "MapBiomas Brasil — Coleção 11 (Cobertura e Uso da Terra 30m, 1985–2025)",
+          "status": "real",
+          "records": 41,
+          "period": [
+            "1985",
+            "2025"
+          ],
+          "notes": "Série anual completa (1985–2025, 41 anos): área urbanizada cresceu 2.7× (7190.7 → 19406.0 ha); vegetação nativa variou -26918.4 ha (-21.0%).",
+          "limitations": "Classificação automática Landsat de 30m (MapBiomas Coleção 11) mede todo o território municipal de Teresina (zona urbana + rural, ~139 mil ha). Oscilações interanuais pequenas podem refletir sazonalidade climática ou nuvens.",
+          "pipelinePath": "04-calor-queimadas-40anos/pipelines/sync_all.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/04-calor-queimadas-40anos/pipelines/sync_all.py",
+          "updatedAt": "2026-12-25T06:22:27Z"
+        }
+      ]
+    },
+    {
+      "codigo": "07",
+      "titulo": "Termômetro da Inflação & Custo de Vida",
+      "rota": "/inflacao",
+      "manifestUrl": "/inflacao/data/manifest.json",
+      "updatedAt": "2026-12-22",
+      "cadencia": "Mensal (dia 15 — IBGE SIDRA, BCB SGS, DIEESE, SINAPI-PI) · Semanal (ANP)",
+      "datasets": [
+        {
+          "id": "ibge_ipca_sidra",
+          "title": "Explorer IPCA Brasil & Comparativo Regional (SIDRA 1737/1419/7060)",
+          "source": "IBGE SIDRA (IPCA Brasil, Fortaleza, São Luís e Recife)",
+          "status": "real",
+          "records": 0,
+          "period": [
+            "2012-01",
+            "2026-11"
+          ],
+          "notes": "0 nós hierárquicos do IPCA (POF 2017–2018) e série histórica desde 1979.",
+          "limitations": "O detalhe de 2012 a 2019 usa a POF 2008–2009 (1419). Desde 2020 usa a POF 2017–2018 (7060). A hierarquia e os grupos do resumo seguem a base atual. São Luís tem variação mensal desde maio de 2018. Fortaleza e Recife representam regiões metropolitanas. Séries indisponíveis e variações com traço e peso nulo na cesta aparecem como null. Peso com traço significa zero absoluto de acordo com a convenção do SIDRA.",
+          "pipelinePath": "07-inflacao-e-precos/pipelines/inflacao.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/07-inflacao-e-precos/pipelines/inflacao.py",
+          "updatedAt": "2026-12-22"
+        },
+        {
+          "id": "bcb_sgs_macro",
+          "title": "Índices Macro (IPCA, INPC, IGP-M e IPCA-15)",
+          "source": "Banco Central do Brasil (SGS 433, 188, 189 e 4449)",
+          "status": "real",
+          "records": 4,
+          "period": [
+            "1980-01",
+            "2026-11"
+          ],
+          "notes": "4 séries oficiais do SGS em vigência mensal contínua.",
+          "limitations": "O acumulado 12m do SGS encadeia as taxas mensais publicadas.",
+          "pipelinePath": "07-inflacao-e-precos/pipelines/inflacao.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/07-inflacao-e-precos/pipelines/inflacao.py",
+          "updatedAt": "2026-12-22"
+        },
+        {
+          "id": "dieese_sinapi_local",
+          "title": "Teresina na Prática — Cesta Básica DIEESE, SINAPI-PI e ANP",
+          "source": "DIEESE/Conab + IBGE SINAPI-PI + ANP LPC",
+          "status": "real",
+          "records": 99,
+          "period": [
+            "2025-08",
+            "2026-11"
+          ],
+          "notes": "Cesta Básica Teresina (16 meses), SINAPI-PI (83 meses) e etanol/diesel/GLP ANP.",
+          "limitations": "Tabela 1 dos boletins oficiais com índice de texto em JSON, disponível a partir de ago/2025 neste recorte. Percentual sobre o salário mínimo líquido e tempo de trabalho publicados pelo DIEESE/Conab.",
+          "pipelinePath": "07-inflacao-e-precos/pipelines/inflacao.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/07-inflacao-e-precos/pipelines/inflacao.py",
+          "updatedAt": "2026-12-22"
+        },
+        {
+          "id": "cepro_ipc_teresina",
+          "title": "IPC Municipal de Teresina (CEPRO-PI)",
+          "source": "Fundação CEPRO-PI",
+          "status": "parcial",
+          "records": 0,
+          "period": null,
+          "notes": "Status documentado com transparência: sem API ou planilha aberta mensal validável da série histórica do IPC de Teresina.",
+          "limitations": "A CEPRO publicou boletins históricos em PDF e informes sobre a cesta básica. Não foi encontrada API ou planilha pública validável da série mensal do IPC de Teresina.",
+          "pipelinePath": "07-inflacao-e-precos/pipelines/inflacao.py",
+          "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/07-inflacao-e-precos/pipelines/inflacao.py",
+          "updatedAt": "2026-12-22"
+        }
+      ]
+    }
+  ]
+}
