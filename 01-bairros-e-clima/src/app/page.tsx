@@ -102,18 +102,42 @@ const moduleIcons = { bairros: Map, clima: CloudSun, perguntar: Sparkles };
 
 const STATUS_LABELS: Record<Especial["status"], string> = {
   "no-ar": "No ar",
-  "em-construcao": "Em breve",
+  "em-construcao": "Em desenvolvimento",
   planejado: "Na fila",
 };
 
 function EspecialStatus({ especial }: { especial: Especial }) {
   const href = especialHref(especial);
   const status = especial.status === "no-ar" && !href ? "em-construcao" : especial.status;
+  const progresso =
+    status === "em-construcao" && typeof especial.progresso === "number"
+      ? Math.max(0, Math.min(100, Math.round(especial.progresso)))
+      : undefined;
 
   return (
-    <span className="portal-status" data-status={status}>
-      <span aria-hidden="true" />
-      {STATUS_LABELS[status]}
+    <span className="portal-status-group">
+      <span className="portal-status" data-status={status}>
+        <span aria-hidden="true" />
+        {STATUS_LABELS[status]}
+        {progresso != null && (
+          <>
+            <span className="portal-status-sep" aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums">{progresso}%</span>
+          </>
+        )}
+      </span>
+      {progresso != null && (
+        <span
+          className="portal-progress"
+          role="progressbar"
+          aria-valuenow={progresso}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Progresso de ${especial.titulo}: ${progresso}%`}
+        >
+          <span className="portal-progress-fill" style={{ width: `${progresso}%` }} />
+        </span>
+      )}
     </span>
   );
 }
@@ -123,9 +147,10 @@ function EspecialRow({ especial }: { especial: Especial }) {
   const status = especial.status === "no-ar" && !href ? "em-construcao" : especial.status;
   const Icon = editionIcons[especial.codigo];
   const isLive = status === "no-ar" && Boolean(href);
+  const isDev = status === "em-construcao" && Boolean(href);
   const isProject01 = especial.codigo === "01";
   const isExternal = Boolean(href && /^https?:\/\//.test(href));
-  const liveChips = isLive ? getLiveChips(especial.codigo) : [];
+  const liveChips = isLive || isDev ? getLiveChips(especial.codigo) : [];
 
   return (
     <article
@@ -202,6 +227,16 @@ function EspecialRow({ especial }: { especial: Especial }) {
               Abrir projeto <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
           )
+        ) : isDev && href ? (
+          isExternal || !isProject01 ? (
+            <a href={href} className="portal-cta-dev portal-row-cta">
+              Abrir prévia <ArrowUpRight className="size-4" aria-hidden="true" />
+            </a>
+          ) : (
+            <Link href={href} className="portal-cta-dev portal-row-cta">
+              Abrir prévia <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          )
         ) : especial.href && /^\/(?![\/\\])/.test(especial.href) ? (
           <Link href={especial.href} className="portal-text-link">
             Ver na fila <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -216,6 +251,9 @@ function EspecialRow({ especial }: { especial: Especial }) {
 
 export default function PortalPage() {
   const iqv = ibge.municipio.indice_urbano;
+  const countNoAr = ESPECIAIS.filter((e) => e.status === "no-ar").length;
+  const countDev = ESPECIAIS.filter((e) => e.status === "em-construcao").length;
+  const countFila = ESPECIAIS.filter((e) => e.status === "planejado").length;
   const indicadores = [
     { label: "Habitantes", value: formatInt(ibge.municipio.populacao), source: "Censo 2022" },
     { label: "Bairros", value: formatInt(ibge.bairros.length), source: "Malha do IBGE" },
@@ -269,8 +307,9 @@ export default function PortalPage() {
           <div className="portal-section-heading">
             <h2 id="projetos-title">Projetos da rede</h2>
             <p>
-              {ESPECIAIS.filter((e) => e.status === "no-ar").length} no ar ·{" "}
-              {ESPECIAIS.length} especiais no catálogo
+              {countNoAr} no ar
+              {countDev > 0 ? ` · ${countDev} em desenvolvimento` : ""}
+              {countFila > 0 ? ` · ${countFila} na fila` : ""}
             </p>
           </div>
           <div className="portal-row-list">

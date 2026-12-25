@@ -7,6 +7,7 @@ export interface Especial {
   fontesOficiais: readonly string[];
   modulos: readonly string[];
   status: "no-ar" | "em-construcao" | "planejado";
+  progresso?: number;
   href?: string;
 }
 
@@ -44,7 +45,8 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
       "Compare horas sem luz (DEC/FEC) e compensações da Equatorial Piauí por conjunto elétrico e cruze paradas de ônibus (OSM) com arborização e calor de satélite.",
     fontesOficiais: ["ANEEL (DEC/FEC)", "OpenStreetMap", "IBGE Censo 2022", "Landsat 9", "Open-Meteo"],
     modulos: ["Mapa dos Apagões", "Ônibus & Calor"],
-    status: "no-ar",
+    status: "em-construcao",
+    progresso: 67,
     href: process.env.NEXT_PUBLIC_ESPECIAL_03_URL || "/infra",
   },
   {
@@ -56,7 +58,8 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
       "Explore o Índice de Forno nos 123 bairros, acompanhe 5.060 focos de queimadas com rosa dos ventos real e navegue por 41 anos de expansão urbana pelo MapBiomas.",
     fontesOficiais: ["NASA/USGS Landsat 9", "INPE BDQueimadas", "MapBiomas Col. 11", "Open-Meteo", "IBGE"],
     modulos: ["Ilhas de Calor", "Queimadas & Vento", "40 Anos"],
-    status: "no-ar",
+    status: "em-construcao",
+    progresso: 52,
     href: process.env.NEXT_PUBLIC_ESPECIAL_04_URL || "/ambiente",
   },
   {
@@ -99,7 +102,7 @@ export const ESPECIAIS: readonly [Especial, ...Especial[]] = [
 
 export function especialHref(especial: Especial): string | undefined {
   const href = especial.href?.trim();
-  if (especial.status !== "no-ar" || !href) return;
+  if ((especial.status !== "no-ar" && especial.status !== "em-construcao") || !href) return;
   if (/^\/(?![\/\\])/.test(href) && !href.includes("\\")) return href;
 
   try {
