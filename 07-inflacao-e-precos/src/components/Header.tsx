@@ -12,13 +12,12 @@ import { TeresinaEmblem } from "./ui/TeresinaEmblem";
 import { useTheme } from "./theme/ThemeProvider";
 
 const CENTRAL_URL = "https://www.teresinapedia.online";
-const BOLSO_URL = "https://www.teresinapedia.online/bolso";
 
 const sections = [
-  ["#explorer", "Explorer", Search],
-  ["#serie", "Série histórica", LineChart],
-  ["#teresina", "Teresina na prática", MapPin],
-  ["#macro", "Resumo & BCB", BarChart3],
+  ["#explorer", "Explorer", "Explorer", Search],
+  ["#serie", "Série histórica", "Série", LineChart],
+  ["#teresina", "Teresina na prática", "Teresina", MapPin],
+  ["#macro", "Resumo & BCB", "Resumo", BarChart3],
 ] as const;
 
 export function Header() {
@@ -44,7 +43,7 @@ export function Header() {
             <a href={CENTRAL_URL}>Central</a>
             <a href={`${CENTRAL_URL}/#projetos`}>Projetos</a>
             <a href={`${CENTRAL_URL}/01`}>Bairros e clima</a>
-            <a href={BOLSO_URL}>Quanto custa?</a>
+            <a href={`${CENTRAL_URL}/status`}>Status</a>
           </nav>
 
           <button
@@ -68,7 +67,7 @@ export function Header() {
               Termômetro da Inflação
             </Link>
             <span className="project-sep" aria-hidden="true" />
-            {sections.map(([href, title, Symbol]) => (
+            {sections.map(([href, title, , Symbol]) => (
               <a href={href} key={href} className="project-tab">
                 <Symbol aria-hidden="true" />
                 <span>{title}</span>
@@ -83,10 +82,10 @@ export function Header() {
           className="mobile-project-nav"
           aria-label="Seções do Termômetro da Inflação"
         >
-          {sections.map(([href, title, Symbol]) => (
+          {sections.map(([href, , shortTitle, Symbol]) => (
             <a href={href} key={href} className="mobile-tab">
               <Symbol aria-hidden="true" />
-              <span>{title}</span>
+              <span>{shortTitle}</span>
             </a>
           ))}
         </nav>

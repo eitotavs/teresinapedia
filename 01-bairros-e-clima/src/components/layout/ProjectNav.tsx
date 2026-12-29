@@ -20,7 +20,7 @@ export function ProjectNav({ project, mobile = false }: { project: ProjectNaviga
     <nav
       aria-label={`Módulos do ${project.label}`}
       className={mobile
-        ? "pointer-events-auto flex items-center gap-0.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] p-1 shadow-lg backdrop-blur-md"
+        ? "pointer-events-auto flex items-center gap-0.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-solid)] p-1 shadow-xl backdrop-blur-md"
         : "mx-auto flex w-full max-w-[1320px] items-center gap-1 px-6 py-1.5"}
     >
       <Link

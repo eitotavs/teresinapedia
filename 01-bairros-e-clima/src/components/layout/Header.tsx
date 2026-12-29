@@ -18,9 +18,9 @@ export function Header({ project }: { project?: ProjectNavigation }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)] backdrop-blur-md">
-        <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
-          <Link href="/" className="flex min-h-16 w-fit items-center gap-2.5" aria-label="Central da Rede Teresinapédia">
+      <header className="relative z-20 border-b border-[var(--border)] bg-[var(--surface)] pt-[env(safe-area-inset-top,0px)] shadow-[var(--glass-highlight)] backdrop-blur-md">
+        <div className="mx-auto grid min-h-16 max-w-[1320px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
+          <Link href="/" className="inline-flex min-h-16 w-fit items-center gap-2.5 whitespace-nowrap" aria-label="Central da Rede Teresinapédia">
             <TeresinaEmblem variant="mark" className="size-8 shrink-0" />
             <span className="font-display text-[15px] font-bold tracking-tight text-[var(--ink)]">
               Rede Teresinapédia
@@ -29,12 +29,12 @@ export function Header({ project }: { project?: ProjectNavigation }) {
 
           <nav
             aria-label="Navegação da rede"
-            className="col-span-2 row-start-2 flex w-fit items-center gap-1 pb-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:pb-0"
+            className="col-span-2 row-start-2 flex max-w-full items-center gap-0.5 overflow-x-auto pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:gap-1 sm:pb-0"
           >
             <Link
               href="/"
               aria-current={onCentral ? "page" : undefined}
-              className={`rounded-full px-3.5 py-2 text-sm font-semibold ${onCentral
+              className={`inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold transition-colors sm:px-3.5 sm:text-sm ${onCentral
                 ? "site-accent-action"
                 : "text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"}`}
             >
@@ -42,20 +42,20 @@ export function Header({ project }: { project?: ProjectNavigation }) {
             </Link>
             <Link
               href="/#projetos"
-              className="rounded-full px-3.5 py-2 text-sm font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+              className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)] sm:px-3.5 sm:text-sm"
             >
               Projetos
             </Link>
             <Link
               href="/01"
-              className="rounded-full px-3.5 py-2 text-sm font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+              className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)] sm:px-3.5 sm:text-sm"
             >
               Bairros e clima
             </Link>
             <Link
               href="/status"
               aria-current={onStatus ? "page" : undefined}
-              className={`rounded-full px-3.5 py-2 text-sm font-semibold ${onStatus
+              className={`inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold transition-colors sm:px-3.5 sm:text-sm ${onStatus
                 ? "site-accent-action"
                 : "text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"}`}
             >
@@ -68,9 +68,9 @@ export function Header({ project }: { project?: ProjectNavigation }) {
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Mudar para tema claro" : "Mudar para tema escuro"}
             title={theme === "dark" ? "Tema claro" : "Tema escuro"}
-            className="col-start-2 row-start-1 inline-flex min-h-10 cursor-pointer items-center gap-1.5 justify-self-end rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)] sm:col-start-3"
+            className="col-start-2 row-start-1 inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center gap-1.5 justify-self-end rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)] sm:col-start-3 sm:px-3"
           >
-            <ThemeIcon className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+            <ThemeIcon className="size-3.5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
             <span className="hidden sm:inline">{themeLabel}</span>
           </button>
         </div>
