@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { DatasetStatusEntry, RedeStatus, StatusNivel } from "@/lib/rede-status";
 import { formatInt } from "@/lib/format";
+import { StatusArt } from "@/components/ui/HeroArts";
 
 function formatUpdated(iso: string | null): string {
   if (!iso) return "—";
@@ -130,26 +131,30 @@ export function StatusClient({ data }: { data: RedeStatus }) {
 
   return (
     <div className="space-y-8">
-      <header className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-semibold text-emerald-700 dark:text-emerald-400">
-            <Database className="size-3.5" aria-hidden="true" />
-            Auditoria automática de manifestos (01, 02, 03, 04 e 07)
-          </span>
-          <span className="font-mono text-[var(--ink-muted)]">
-            Consolidado em {formatUpdated(data.geradoEm)}
-          </span>
+      <header className="flex items-center justify-between gap-6">
+        <div className="min-w-0 flex-1 space-y-3.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-semibold text-emerald-700 dark:text-emerald-400">
+              <Database className="size-3.5" aria-hidden="true" />
+              Auditoria automática de manifestos (01, 02, 03, 04 e 07)
+            </span>
+            <span className="font-mono text-[var(--ink-muted)]">
+              Consolidado em {formatUpdated(data.geradoEm)}
+            </span>
+          </div>
+
+          <h1 className="font-display max-w-3xl text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
+            Quais bases oficiais alimentam a Teresinapédia e qual a saúde de cada pipeline?
+          </h1>
+
+          <p className="max-w-3xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Este painel lê diretamente os arquivos <code className="font-mono text-xs">manifest.json</code> de cada Especial
+            publicado. Nenhum dado fictício é disfarçado de oficial: quando uma base pública não existe ou tem acesso restrito,
+            a limitação aparece registrada aqui e no código do pipeline.
+          </p>
         </div>
 
-        <h1 className="font-display max-w-3xl text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-          Quais bases oficiais alimentam a Teresinapédia e qual a saúde de cada pipeline?
-        </h1>
-
-        <p className="max-w-3xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-          Este painel lê diretamente os arquivos <code className="font-mono text-xs">manifest.json</code> de cada Especial
-          publicado. Nenhum dado fictício é disfarçado de oficial: quando uma base pública não existe ou tem acesso restrito,
-          a limitação aparece registrada aqui e no código do pipeline.
-        </p>
+        <StatusArt className="hidden h-auto w-[34%] max-w-[420px] shrink-0 md:block" />
       </header>
 
       <section aria-label="Resumo geral de saúde das bases" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

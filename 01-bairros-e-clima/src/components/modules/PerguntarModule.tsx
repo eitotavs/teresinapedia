@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Check, Copy, RotateCcw, Send, Sparkles } from "lucide-react";
 import { CornerCard } from "@/components/ui/CornerCard";
 import { SourceBadge } from "@/components/ui/SourceBadge";
+import { PerguntarArt } from "@/components/ui/HeroArts";
 import { MarkdownLite } from "@/components/perguntar/MarkdownLite";
 import { AskAnswerBlocks } from "@/components/perguntar/AskAnswerBlocks";
 import type { AskResponse } from "@/lib/ask-types";
@@ -88,10 +89,13 @@ export function PerguntarModule({ initialQuestion = "" }: { initialQuestion?: st
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="space-y-2.5">
-        <SourceBadge source="Copiloto da rede · 01 Bairros · 02 Bolso · 03 Infra · 04 Ambiente · 07 Inflação" status="real" />
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">Pergunte a Teresina</h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">Consulte os 123 bairros, apagões da Equatorial, ônibus no sol, ilhas de calor, queimadas e vento, 40 anos de satélite, gasolina, voos, solar, cesta básica e IPCA num só lugar.</p>
+      <div className="flex items-center justify-between gap-6">
+        <div className="min-w-0 flex-1 space-y-2.5">
+          <SourceBadge source="Copiloto da rede · 01 Bairros · 02 Bolso · 03 Infra · 04 Ambiente · 07 Inflação" status="real" />
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">Pergunte a Teresina</h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">Consulte os 123 bairros, apagões da Equatorial, ônibus no sol, ilhas de calor, queimadas e vento, 40 anos de satélite, gasolina, voos, solar, cesta básica e IPCA num só lugar.</p>
+        </div>
+        <PerguntarArt className="hidden h-auto w-[36%] max-w-[330px] shrink-0 md:block" />
       </div>
 
       <CornerCard className="overflow-hidden">

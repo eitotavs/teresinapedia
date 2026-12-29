@@ -41,6 +41,7 @@ import { DetailDrawer } from "@/components/ui/DetailDrawer";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { MetricIcon } from "@/components/ui/MetricIcons";
 import { MetricExplainTrigger } from "@/components/ui/MetricExplainModal";
+import { ClimaArt } from "@/components/ui/HeroArts";
 import { DengueTimeSeries } from "@/components/viz/DengueTimeSeries";
 import { BroBroChart } from "@/components/viz/BroBroChart";
 import { TeresinaChoropleth } from "@/components/viz/TeresinaChoropleth";
@@ -359,9 +360,9 @@ export function DengueModule() {
 
   return (
     <div ref={pageRef} className="space-y-5">
-      {/* Cabeçalho compacto para priorizar o gráfico acima da dobra */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-1.5">
+      {/* Cabeçalho editorial com arte SVG temática à direita */}
+      <div className="flex items-center justify-between gap-6">
+        <div className="min-w-0 flex-1 space-y-2">
           <SourceBadge
             source="Open-Meteo Tempo Real (5 Zonas) & Histórico · InfoDengue (2211001)"
             updatedAt={data.updated_at}
@@ -374,13 +375,16 @@ export function DengueModule() {
             Leitura ao vivo nas 5 zonas, climatologia do calor extremo e
             vigilância semanal de dengue cruzados com a arborização dos bairros.
           </p>
+          <div className="pt-1">
+            <ShareToolbar
+              captureRef={pageRef}
+              filename={`teresinapedia-clima-dengue-${anoParam}.png`}
+              watermarkSource="Open-Meteo + InfoDengue (2211001)"
+            />
+          </div>
         </div>
 
-        <ShareToolbar
-          captureRef={pageRef}
-          filename={`teresinapedia-clima-dengue-${anoParam}.png`}
-          watermarkSource="Open-Meteo + InfoDengue (2211001)"
-        />
+        <ClimaArt className="hidden h-auto w-[34%] max-w-[400px] shrink-0 md:block" />
       </div>
 
       {/* Barra compacta de Telemetria ao Vivo + 5 Zonas de Teresina */}

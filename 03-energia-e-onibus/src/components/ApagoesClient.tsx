@@ -28,6 +28,7 @@ import {
   SummaryCard,
   useQuery,
 } from "./shared";
+import { EnergiaArt } from "./InfraArts";
 import {
   ApagaoClimaChart,
   ApagoesHeatmap,
@@ -173,6 +174,7 @@ export function ApagoesClient({
         sourceLabel="Dados oficiais ANEEL + Open-Meteo"
         sourceHref={ANEEL_PORTAL_URL}
         updatedLabel={`${fmtDateBR(data.aneel_data_geracao)} (série até ${fmtYmBR(r.ultimo_mes_apurado)})`}
+        art={<EnergiaArt />}
         methodology={
           <>
             <p>

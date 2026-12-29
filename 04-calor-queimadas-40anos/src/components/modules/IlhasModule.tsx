@@ -31,6 +31,7 @@ import {
   plural,
 } from "@/lib/format";
 import { useQueryState } from "@/lib/useQueryState";
+import { CalorArt } from "@/components/ui/AmbienteArts";
 import {
   ActiveFilterBar,
   CopyLinkButton,
@@ -273,6 +274,7 @@ export function IlhasModule({
         sourceLabel="NASA/USGS Landsat 9 + IBGE Censo 2022 + Open-Meteo"
         sourceHref="https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2"
         updatedAt={activeData.updated_at}
+        art={<CalorArt />}
         methodology={
           <>
             <p>

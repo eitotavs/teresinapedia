@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { BairroQuickSearch } from "@/components/home/BairroQuickSearch";
 import { HomeInteractiveMap } from "@/components/home/HomeInteractiveMap";
-import { PonteEstaiadaBg } from "@/components/home/PonteEstaiadaBg";
 import { Header } from "@/components/layout/Header";
 import { CornerCard } from "@/components/ui/CornerCard";
+import { BairrosArt } from "@/components/ui/HeroArts";
 import { geo, ibge } from "@/lib/atlas-data";
 import { PROJECT_01_NAV } from "@/lib/catalog";
 import { ESPECIAIS } from "@/lib/especiais";
@@ -30,30 +30,64 @@ export default function ProjetoBairrosPage() {
   }));
 
   return (
-    <div className="atlas-mesh-bg relative min-h-screen">
-      <PonteEstaiadaBg />
-      <div className="relative z-10">
-        <Header project={PROJECT_01_NAV} />
-        <main id="conteudo" tabIndex={-1} className="mx-auto grid max-w-[1280px] scroll-mt-28 items-start gap-6 px-4 py-8 pb-24 sm:px-6 lg:grid-cols-12 lg:py-12">
+    <div className="atlas-mesh-bg min-h-screen">
+      <Header project={PROJECT_01_NAV} />
+      <main id="conteudo" tabIndex={-1} className="mx-auto grid max-w-[1280px] scroll-mt-28 items-start gap-6 px-4 py-8 pb-24 sm:px-6 lg:grid-cols-12 lg:py-10">
+          <section className="flex items-center justify-between gap-6 lg:col-span-12">
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <p className="font-mono-hud text-xs text-[var(--ink-secondary)]">
+                Teresina por Dentro · Teresina, PI · IBGE {municipio.ibge}
+              </p>
+              <h1 className="font-display max-w-[24ch] text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+                Como é viver nos {bairros.length} bairros de Teresina?
+              </h1>
+              <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+                {projeto.titulo} — consulte sombra, asfalto, drenagem, qualidade de vida e o calor do B-R-O Bró
+                com dados do IBGE Censo 2022, Landsat 9, Open-Meteo e InfoDengue.
+              </p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+                <Link href="#modulos" className="portal-text-link">
+                  Explorar módulos <ArrowDown className="size-4" aria-hidden="true" />
+                </Link>
+                <p className="font-mono-hud text-xs text-[var(--ink-secondary)]">
+                  Base de bairros atualizada em <time dateTime={updated_at}>{formatDateBR(updated_at)}</time>
+                </p>
+              </div>
+            </div>
+
+            <BairrosArt
+              idPrefix="portal01"
+              className="hidden h-auto w-[34%] max-w-[430px] shrink-0 md:block"
+            />
+          </section>
+
           <CornerCard largeCorner className="z-10 space-y-5 p-6 lg:col-span-5">
-            <p className="font-mono-hud text-xs text-[var(--ink-secondary)]">
-              Teresina por Dentro · Teresina, PI · IBGE {municipio.ibge}
-            </p>
-            <h1 className="font-display text-4xl font-bold leading-tight tracking-tight">
-              Como é viver nos {bairros.length} bairros de Teresina?
-            </h1>
-            <p className="font-display text-base font-semibold">{projeto.titulo}</p>
-            <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Consulte sombra, asfalto, drenagem, qualidade de vida e o calor do B-R-O Bró
-              com dados do IBGE Censo 2022, Landsat 9, Open-Meteo e InfoDengue.
-            </p>
+            <div className="space-y-1.5">
+              <p className="font-mono-hud text-xs font-semibold uppercase tracking-wider text-[var(--accent-ink)]">
+                Consulta rápida
+              </p>
+              <h2 className="font-display text-xl font-bold tracking-tight text-[var(--ink)]">
+                Encontre o seu bairro
+              </h2>
+              <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
+                Pesquise pelo nome para abrir a ficha completa com indicadores do Censo 2022 e calor por satélite.
+              </p>
+            </div>
             <BairroQuickSearch bairros={searchItems} />
-            <Link href="#modulos" className="portal-text-link">
-              Explorar módulos <ArrowDown className="size-4" aria-hidden="true" />
-            </Link>
-            <p className="font-mono-hud text-xs text-[var(--ink-secondary)]">
-              Base de bairros atualizada em <time dateTime={updated_at}>{formatDateBR(updated_at)}</time>
-            </p>
+            <div className="grid grid-cols-3 gap-3 border-t border-[var(--border)] pt-4">
+              <div>
+                <p className="font-display text-xl font-bold text-[var(--ink)]">{bairros.length}</p>
+                <p className="text-xs text-[var(--ink-secondary)]">Bairros</p>
+              </div>
+              <div>
+                <p className="font-display text-xl font-bold text-[var(--ink)]">5</p>
+                <p className="text-xs text-[var(--ink-secondary)]">Zonas</p>
+              </div>
+              <div>
+                <p className="font-display text-xl font-bold text-[var(--ink)]">18</p>
+                <p className="text-xs text-[var(--ink-secondary)]">Indicadores</p>
+              </div>
+            </div>
           </CornerCard>
 
           <div className="editorial-corner min-w-0 lg:col-span-7">
@@ -75,9 +109,8 @@ export default function ProjetoBairrosPage() {
                 </Link>
               ))}
             </div>
-          </section>
-        </main>
-      </div>
+        </section>
+      </main>
     </div>
   );
 }

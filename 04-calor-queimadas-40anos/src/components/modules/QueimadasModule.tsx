@@ -19,6 +19,7 @@ import {
   plural,
 } from "@/lib/format";
 import { useQueryState } from "@/lib/useQueryState";
+import { QueimadasArt } from "@/components/ui/AmbienteArts";
 import {
   ActiveFilterBar,
   CopyLinkButton,
@@ -184,6 +185,7 @@ export function QueimadasModule({
         sourceLabel="INPE BDQueimadas (Sat. Referência) + Open-Meteo Archive"
         sourceHref="https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/anual/"
         updatedAt={activeData.updated_at}
+        art={<QueimadasArt />}
         methodology={
           <>
             <p>

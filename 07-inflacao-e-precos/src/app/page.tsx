@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { download, image, type Row } from "@/lib/export";
 import { Active, useQuery } from "@/components/shared";
+import { InflacaoArt } from "@/components/InflacaoArt";
 import {
   InflacaoItemIcon,
   InflacaoPanel,
@@ -405,6 +406,7 @@ export default function InflacaoPage() {
             <h1>Quanto a inflação está pesando no bolso em Teresina?</h1>
             <div className="infl-skeleton-line w-64" />
           </div>
+          <InflacaoArt />
         </div>
         <div className="columns">
           <div className="infl-skeleton-card" />
@@ -434,6 +436,7 @@ export default function InflacaoPage() {
               </span>
             </div>
           </div>
+          <InflacaoArt />
         </div>
 
         <section className="infl-empty" role="status">
@@ -676,42 +679,6 @@ export default function InflacaoPage() {
             </span>
           </div>
 
-          <div
-            className="infl-scope-strip"
-            aria-label="Transparência geográfica e temporal dos dados"
-          >
-            <div className="infl-scope-item">
-              <Globe2 aria-hidden="true" />
-              <div>
-                <strong>IPCA · Brasil e Capitais NE (IBGE)</strong>
-                <span>
-                  Teresina não está nas 16 áreas do IPCA/IBGE; comparamos Brasil
-                  com Fortaleza, São Luís e Recife.
-                </span>
-              </div>
-            </div>
-            <div className="infl-scope-item">
-              <MapPin aria-hidden="true" />
-              <div>
-                <strong>Local · Teresina e Piauí</strong>
-                <span>
-                  Cesta Básica (DIEESE), Construção (SINAPI-PI), CEPRO-PI e ANP
-                  separados abaixo.
-                </span>
-              </div>
-            </div>
-            <div className="infl-scope-item">
-              <Calendar aria-hidden="true" />
-              <div>
-                <strong>Frequência oficial mensal</strong>
-                <span>
-                  Índices oficiais são divulgados mês a mês — não existe
-                  inflação oficial diária.
-                </span>
-              </div>
-            </div>
-          </div>
-
           <details className="methodology">
             <summary>
               <BookOpen />
@@ -736,6 +703,43 @@ export default function InflacaoPage() {
               </p>
             </div>
           </details>
+        </div>
+        <InflacaoArt />
+      </div>
+
+      <div
+        className="infl-scope-strip"
+        aria-label="Transparência geográfica e temporal dos dados"
+      >
+        <div className="infl-scope-item">
+          <Globe2 aria-hidden="true" />
+          <div>
+            <strong>IPCA · Brasil e Capitais NE (IBGE)</strong>
+            <span>
+              Teresina não está nas 16 áreas do IPCA/IBGE; comparamos Brasil
+              com Fortaleza, São Luís e Recife.
+            </span>
+          </div>
+        </div>
+        <div className="infl-scope-item">
+          <MapPin aria-hidden="true" />
+          <div>
+            <strong>Local · Teresina e Piauí</strong>
+            <span>
+              Cesta Básica (DIEESE), Construção (SINAPI-PI), CEPRO-PI e ANP
+              separados abaixo.
+            </span>
+          </div>
+        </div>
+        <div className="infl-scope-item">
+          <Calendar aria-hidden="true" />
+          <div>
+            <strong>Frequência oficial mensal</strong>
+            <span>
+              Índices oficiais são divulgados mês a mês — não existe
+              inflação oficial diária.
+            </span>
+          </div>
         </div>
       </div>
 

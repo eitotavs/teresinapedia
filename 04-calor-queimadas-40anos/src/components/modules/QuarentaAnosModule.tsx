@@ -19,6 +19,7 @@ import {
   plural,
 } from "@/lib/format";
 import { useQueryState } from "@/lib/useQueryState";
+import { QuarentaAnosArt } from "@/components/ui/AmbienteArts";
 import {
   ActiveFilterBar,
   CopyLinkButton,
@@ -130,6 +131,7 @@ export function QuarentaAnosModule({
         sourceLabel={`MapBiomas Brasil · ${activeData.colecao} (30m · 1985–2025)`}
         sourceHref="https://brasil.mapbiomas.org/estatisticas/"
         updatedAt={activeData.updated_at}
+        art={<QuarentaAnosArt />}
         methodology={
           <>
             <p>

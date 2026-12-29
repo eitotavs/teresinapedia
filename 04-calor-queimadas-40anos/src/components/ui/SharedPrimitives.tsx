@@ -53,6 +53,7 @@ export function PageIntro({
   sourceHref,
   updatedAt,
   methodology,
+  art,
 }: {
   question: string;
   subtitle: string;
@@ -60,50 +61,58 @@ export function PageIntro({
   sourceHref: string;
   updatedAt: string;
   methodology: React.ReactNode;
+  art?: React.ReactNode;
 }) {
   return (
-    <section className="mb-4 pt-3 sm:pt-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <a
-          href={sourceHref}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-emerald-500/35 bg-[var(--sem-emerald-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--sem-emerald)]"
-        >
-          <BadgeCheck className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>{sourceLabel}</span>
-        </a>
-        <span className="font-mono-num text-xs text-[var(--ink-muted)]">
-          Atualizado em {formatDateBR(updatedAt)}
-        </span>
-      </div>
-
-      <h1 className="mt-1.5 max-w-[34ch] font-display text-[clamp(1.4rem,2.5vw,2.15rem)] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)] text-balance">
-        {question}
-      </h1>
-
-      <p className="mt-1 hidden max-w-[76ch] text-xs leading-snug text-[var(--ink-secondary)] sm:block sm:text-sm">
-        {subtitle}
-      </p>
-
-      <details className="mt-2.5 max-w-[72ch] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--glass-highlight)] backdrop-blur-md">
-        <summary className="hover-surface flex min-h-10 cursor-pointer list-none items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[var(--ink)]">
-          <BookOpen
-            className="size-4 shrink-0 text-[var(--accent-ink)]"
-            aria-hidden="true"
-          />
-          <span>Como ler esta página</span>
-          <span
-            className="ml-auto font-mono-num text-sm text-[var(--ink-muted)]"
-            aria-hidden="true"
+    <section className="mb-4 flex items-center justify-between gap-6 pt-3 sm:pt-4">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={sourceHref}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-emerald-500/35 bg-[var(--sem-emerald-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--sem-emerald)]"
           >
-            +
+            <BadgeCheck className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>{sourceLabel}</span>
+          </a>
+          <span className="font-mono-num text-xs text-[var(--ink-muted)]">
+            Atualizado em {formatDateBR(updatedAt)}
           </span>
-        </summary>
-        <div className="space-y-2 border-t border-[var(--border)] px-4 py-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
-          {methodology}
         </div>
-      </details>
+
+        <h1 className="mt-1.5 max-w-[34ch] font-display text-[clamp(1.4rem,2.5vw,2.15rem)] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)] text-balance">
+          {question}
+        </h1>
+
+        <p className="mt-1 hidden max-w-[76ch] text-xs leading-snug text-[var(--ink-secondary)] sm:block sm:text-sm">
+          {subtitle}
+        </p>
+
+        <details className="mt-2.5 max-w-[72ch] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--glass-highlight)] backdrop-blur-md">
+          <summary className="hover-surface flex min-h-10 cursor-pointer list-none items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[var(--ink)]">
+            <BookOpen
+              className="size-4 shrink-0 text-[var(--accent-ink)]"
+              aria-hidden="true"
+            />
+            <span>Como ler esta página</span>
+            <span
+              className="ml-auto font-mono-num text-sm text-[var(--ink-muted)]"
+              aria-hidden="true"
+            >
+              +
+            </span>
+          </summary>
+          <div className="space-y-2 border-t border-[var(--border)] px-4 py-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
+            {methodology}
+          </div>
+        </details>
+      </div>
+      {art && (
+        <div className="hidden w-[34%] max-w-[440px] shrink-0 md:block">
+          {art}
+        </div>
+      )}
     </section>
   );
 }

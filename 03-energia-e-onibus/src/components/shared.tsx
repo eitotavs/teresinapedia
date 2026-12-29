@@ -135,6 +135,7 @@ export function PageIntro({
   sourceHref,
   updatedLabel,
   methodology,
+  art,
 }: {
   editionLabel: string;
   title: string;
@@ -143,39 +144,43 @@ export function PageIntro({
   sourceHref: string;
   updatedLabel: string;
   methodology: ReactNode;
+  art?: ReactNode;
 }) {
   return (
-    <section className="mb-4 pt-2 sm:pt-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <a
-          href={sourceHref}
-          target="_blank"
-          rel="noreferrer"
-          className="badge badge-emerald"
-        >
-          <BadgeCheck className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>{sourceLabel}</span>
-        </a>
-        <span className="font-mono-num text-xs text-[var(--ink-muted)]">
-          {editionLabel} · Atualizado em {updatedLabel}
-        </span>
+    <section className="intro-hero mb-4 pt-2 sm:pt-3">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={sourceHref}
+            target="_blank"
+            rel="noreferrer"
+            className="badge badge-emerald"
+          >
+            <BadgeCheck className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>{sourceLabel}</span>
+          </a>
+          <span className="font-mono-num text-xs text-[var(--ink-muted)]">
+            {editionLabel} · Atualizado em {updatedLabel}
+          </span>
+        </div>
+
+        <h1 className="hero-title mt-1.5">{title}</h1>
+        <p className="mt-1 hidden max-w-[74ch] text-xs leading-snug text-[var(--ink-secondary)] sm:block sm:text-sm">
+          {subtitle}
+        </p>
+
+        <details className="methodology mt-2.5">
+          <summary>
+            <BookOpen
+              className="size-4 shrink-0 text-[var(--accent-ink)]"
+              aria-hidden="true"
+            />
+            <span>Como ler esta página</span>
+          </summary>
+          <div className="space-y-2">{methodology}</div>
+        </details>
       </div>
-
-      <h1 className="hero-title mt-1.5">{title}</h1>
-      <p className="mt-1 hidden max-w-[74ch] text-xs leading-snug text-[var(--ink-secondary)] sm:block sm:text-sm">
-        {subtitle}
-      </p>
-
-      <details className="methodology mt-2.5">
-        <summary>
-          <BookOpen
-            className="size-4 shrink-0 text-[var(--accent-ink)]"
-            aria-hidden="true"
-          />
-          <span>Como ler esta página</span>
-        </summary>
-        <div className="space-y-2">{methodology}</div>
-      </details>
+      {art}
     </section>
   );
 }

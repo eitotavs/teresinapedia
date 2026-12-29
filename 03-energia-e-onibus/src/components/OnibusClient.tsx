@@ -25,6 +25,7 @@ import {
   SummaryCard,
   useQuery,
 } from "./shared";
+import { OnibusArt } from "./InfraArts";
 import { OnibusMap } from "./OnibusMap";
 import { MetricIcon } from "./ui/MetricIcons";
 
@@ -161,6 +162,7 @@ export function OnibusClient({
         sourceLabel="Dados abertos OSM + IBGE 2022 + Landsat 9"
         sourceHref="https://www.openstreetmap.org/"
         updatedLabel={fmtDateBR(data.updated_at)}
+        art={<OnibusArt />}
         methodology={
           <>
             <p>

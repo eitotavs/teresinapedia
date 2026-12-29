@@ -10,6 +10,7 @@ import {
   useQuery,
 } from "@/components/shared";
 import { SolarResults } from "@/components/SolarResults";
+import { SolarArt } from "@/components/SolarArt";
 import { annualTarget, compare, periods, type Scenario } from "@/lib/solar";
 const tariff = Number(((ref.te + ref.tusd) / 1000).toFixed(5));
 const solarPeakWh = Math.max(...ref.whMesDia);
@@ -94,6 +95,7 @@ export default function Solar() {
         title="Quanto eu economizaria com energia solar?"
         source="INPE · ANEEL · Equatorial PI"
         href="/bolso/data/manifest.json"
+        art={<SolarArt />}
       >
         Simulação residencial B1 convencional para uma unidade em Teresina.
         Projetamos 12 ciclos de dezembro de 2026 a novembro de 2027 com a mesma

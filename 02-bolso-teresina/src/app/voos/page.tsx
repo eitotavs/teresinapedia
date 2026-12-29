@@ -11,6 +11,7 @@ import {
   useQuery,
 } from "@/components/shared";
 import { PlaneLanding, PlaneTakeoff } from "lucide-react";
+import { VoosArt } from "@/components/VoosArt";
 import { stats, type Flight } from "@/lib/model";
 import {
   AirlineBreakdown,
@@ -133,6 +134,7 @@ export default function Voos() {
         }
         source={"ANAC · VRA · " + range}
         href={sources.origem}
+        art={<VoosArt />}
       >
         No Petrônio Portella (SBTE), o mês e a hora são os previstos para a{" "}
         {direction.toLowerCase()} em horário de Brasília. A hora vai de 00 a 59

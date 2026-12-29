@@ -38,6 +38,7 @@ import { DetailDrawer } from "@/components/ui/DetailDrawer";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { MetricIcon } from "@/components/ui/MetricIcons";
 import { MetricExplainTrigger } from "@/components/ui/MetricExplainModal";
+import { BairrosArt } from "@/components/ui/HeroArts";
 import {
   TeresinaChoropleth,
   type BairroMetricKey,
@@ -941,9 +942,9 @@ export function BairrosModule() {
 
   return (
     <div ref={pageRef} className="space-y-4">
-      {/* 1. Cabeçalho compacto (altura vertical enxuta para o mapa abrir acima da dobra) */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-1">
+      {/* 1. Cabeçalho editorial com arte SVG temática à direita */}
+      <div className="flex items-center justify-between gap-6">
+        <div className="min-w-0 flex-1 space-y-2">
           <SourceBadge
             source="IBGE · Censo 2022 (Tabelas 9923, 9922 e 10171)"
             updatedAt={censo.updated_at}
@@ -955,12 +956,18 @@ export function BairrosModule() {
           <p className="max-w-2xl text-xs leading-snug text-[var(--ink-secondary)] sm:text-sm">
             123 bairros e 5 zonas em 18 indicadores oficiais (IBGE Censo 2022 + Satélite Landsat 9).
           </p>
+          <div className="pt-1">
+            <ShareToolbar
+              captureRef={pageRef}
+              filename={`teresinapedia-bairros-${metrica}-${zona.toLowerCase()}.png`}
+              watermarkSource="IBGE Censo 2022 (Tabelas 9923, 9922 e 10171)"
+            />
+          </div>
         </div>
 
-        <ShareToolbar
-          captureRef={pageRef}
-          filename={`teresinapedia-bairros-${metrica}-${zona.toLowerCase()}.png`}
-          watermarkSource="IBGE Censo 2022 (Tabelas 9923, 9922 e 10171)"
+        <BairrosArt
+          idPrefix="bairros"
+          className="hidden h-auto w-[34%] max-w-[400px] shrink-0 md:block"
         />
       </div>
 
