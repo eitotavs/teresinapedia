@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import type { BillBreakdown } from "@/lib/solar";
 import { money, num } from "./shared";
 
 export type SolarRow = {
@@ -17,6 +18,12 @@ export type SolarRow = {
   fioReais: number;
   energiaReais: number;
   complementoReais: number;
+  bandeiraReais: number;
+  pisReais: number;
+  cofinsReais: number;
+  icmsReais: number;
+  tributosReais: number;
+  cosipReais: number;
   extras: number;
   semSolar: number;
   comSolar: number;
@@ -35,6 +42,76 @@ const monthShort = (iso: string) => {
   const names = "Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez".split(" ");
   return names[Number(iso.slice(5, 7)) - 1];
 };
+
+export function BillCompositionBar({ breakdown }: { breakdown: BillBreakdown }) {
+  const energyPure = breakdown.te + breakdown.tusd + breakdown.complemento;
+  const pisCofins = breakdown.pis + breakdown.cofins;
+  const segments = [
+    {
+      label: "Energia e fios",
+      value: energyPure,
+      color: "var(--chart-primary)",
+    },
+    {
+      label: "Bandeira",
+      value: breakdown.bandeira,
+      color: "var(--chart-amber)",
+    },
+    {
+      label: "PIS/COFINS",
+      value: pisCofins,
+      color: "#8b5cf6",
+    },
+    {
+      label: "ICMS-PI",
+      value: breakdown.icms,
+      color: "var(--chart-rose)",
+    },
+    {
+      label: "Ilum. pública",
+      value: breakdown.cosip + breakdown.extras,
+      color: "var(--chart-emerald)",
+    },
+  ].filter((s) => s.value > 0.005);
+
+  const total = Math.max(
+    0.01,
+    segments.reduce((acc, s) => acc + s.value, 0),
+  );
+
+  return (
+    <div style={{ margin: "12px 0 8px" }}>
+      <div
+        className="stack-bar"
+        style={{ height: 14 }}
+        role="img"
+        aria-label="Composição percentual do talão de luz"
+      >
+        {segments.map((seg) => (
+          <span
+            key={seg.label}
+            style={{
+              width: `${(seg.value / total) * 100}%`,
+              backgroundColor: seg.color,
+            }}
+            title={`${seg.label}: ${money(seg.value)} (${num((seg.value / total) * 100, 1)}%)`}
+          />
+        ))}
+      </div>
+      <div className="chart-legend" style={{ marginTop: 10 }}>
+        {segments.map((seg) => (
+          <span key={seg.label} className="chart-legend-item">
+            <span
+              className="swatch-box"
+              style={{ backgroundColor: seg.color }}
+            />
+            {seg.label}: <b>{num((seg.value / total) * 100, 1)}%</b>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function SolarMonthlyChart({
   rows,
@@ -83,30 +160,55 @@ export function SolarMonthlyChart({
         {mode === "conta" ? (
           <>
             <span className="chart-legend-item">
-              <span className="swatch-box" style={{ background: "rgba(148,163,184,0.65)" }} />
+              <span
+                className="swatch-box"
+                style={{ background: "rgba(148,163,184,0.65)" }}
+              />
               Sem solar
             </span>
             <span className="chart-legend-item">
-              <span className="swatch-box" style={{ background: "var(--chart-primary)" }} />
-              Energia líq.
+              <span
+                className="swatch-box"
+                style={{ background: "var(--chart-primary)" }}
+              />
+              Energia/mínimo
             </span>
             <span className="chart-legend-item">
-              <span className="swatch-box" style={{ background: "var(--chart-amber)" }} />
-              Fio B
+              <span
+                className="swatch-box"
+                style={{ background: "var(--chart-amber)" }}
+              />
+              Taxa Fio B
             </span>
             <span className="chart-legend-item">
-              <span className="swatch-box" style={{ background: "var(--chart-emerald)" }} />
-              Piso/fixos
+              <span
+                className="swatch-box"
+                style={{ background: "var(--chart-rose)" }}
+              />
+              Impostos
+            </span>
+            <span className="chart-legend-item">
+              <span
+                className="swatch-box"
+                style={{ background: "var(--chart-emerald)" }}
+              />
+              Ilum. pública
             </span>
           </>
         ) : (
           <>
             <span className="chart-legend-item">
-              <span className="swatch-box" style={{ background: "rgba(148,163,184,0.65)" }} />
+              <span
+                className="swatch-box"
+                style={{ background: "rgba(148,163,184,0.65)" }}
+              />
               Consumo
             </span>
             <span className="chart-legend-item">
-              <span className="swatch-box" style={{ background: "var(--chart-emerald)" }} />
+              <span
+                className="swatch-box"
+                style={{ background: "var(--chart-emerald)" }}
+              />
               Geração solar
             </span>
           </>
@@ -115,22 +217,25 @@ export function SolarMonthlyChart({
 
       {r && (
         <div className="chart-readout" data-skip aria-live="polite">
-          <strong>{monthShort(r.mes)}/{r.mes.slice(2, 4)}</strong>
+          <strong>
+            {monthShort(r.mes)}/{r.mes.slice(2, 4)}
+          </strong>
           {mode === "conta" ? (
             <span>
-              Sem: {money(r.semSolar)} · Com: {money(r.comSolar)} (Fio B{" "}
-              {r.fioPercentual}%: {money(r.fioReais)}) · Economia:{" "}
+              Sem solar: {money(r.semSolar)} · Com solar: {money(r.comSolar)}{" "}
+              (Fio B: {money(r.fioReais)} · Impostos: {money(r.tributosReais)}{" "}
+              · Ilum.: {money(r.cosipReais)}) · Economia:{" "}
               <b style={{ color: "var(--chart-emerald-ink)" }}>
                 {money(r.economia)}
               </b>
             </span>
           ) : (
             <span>
-              Consumo: {num(r.consumo, 0)} kWh · Geração:{" "}
+              Consumo: {num(r.consumo, 0)} kWh · Geração solar:{" "}
               <b style={{ color: "var(--chart-emerald-ink)" }}>
                 {num(r.geracao, 0)} kWh
               </b>{" "}
-              · Saldo créditos: {num(r.saldo, 0)} kWh
+              · Créditos guardados: {num(r.saldo, 0)} kWh
             </span>
           )}
         </div>
@@ -167,7 +272,12 @@ export function SolarMonthlyChart({
                     >
                       <span
                         style={{
-                          flexGrow: Math.max(0, x.energiaReais),
+                          flexGrow: Math.max(
+                            0,
+                            x.energiaReais +
+                              x.complementoReais +
+                              x.bandeiraReais,
+                          ),
                           backgroundColor: "var(--chart-primary)",
                         }}
                       />
@@ -179,7 +289,13 @@ export function SolarMonthlyChart({
                       />
                       <span
                         style={{
-                          flexGrow: Math.max(0, x.complementoReais + x.extras),
+                          flexGrow: Math.max(0, x.tributosReais),
+                          backgroundColor: "var(--chart-rose)",
+                        }}
+                      />
+                      <span
+                        style={{
+                          flexGrow: Math.max(0, x.cosipReais + x.extras),
                           backgroundColor: "var(--chart-emerald)",
                         }}
                       />
@@ -212,8 +328,9 @@ export function SolarMonthlyChart({
         })}
       </div>
       <small>
-        Clique em qualquer mês para abrir a memória de cálculo completa. No
-        modo Energia, note o salto de geração no B-R-O Bró (ago–out).
+        Toque em qualquer mês para abrir o detalhe da conta. Em &ldquo;Energia
+        (kWh)&rdquo;, veja como o sol forte do B-R-O Bró (ago–out) faz as placas
+        gerarem mais.
       </small>
     </div>
   );
@@ -288,7 +405,6 @@ export function PaybackCurveChart({
         </div>
 
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          {/* Área de investimento a recuperar (< R$ 0) */}
           {years > 0 && (
             <polygon
               points={`0,${zeroY} ${Math.min(100, breakEvenX)},${zeroY} 0,${y(minVal)}`}
@@ -296,7 +412,6 @@ export function PaybackCurveChart({
               fillOpacity="0.10"
             />
           )}
-          {/* Área de lucro acumulado (> R$ 0) */}
           {years <= horizon && (
             <polygon
               points={`${breakEvenX},${zeroY} ${x(horizon)},${y(points[horizon].val)} ${x(horizon)},${zeroY}`}
@@ -304,7 +419,6 @@ export function PaybackCurveChart({
               fillOpacity="0.14"
             />
           )}
-          {/* Ano 0 -> Ano 1 (sólida) */}
           <path
             d={`M${x(0)} ${y(points[0].val)} L${x(1)} ${y(points[1].val)}`}
             stroke="#3b82f6"
@@ -312,7 +426,6 @@ export function PaybackCurveChart({
             vectorEffect="non-scaling-stroke"
             fill="none"
           />
-          {/* Ano 1 -> Horizonte (tracejada) */}
           <path
             d={`M${x(1)} ${y(points[1].val)} L${x(horizon)} ${y(points[horizon].val)}`}
             stroke="#10b981"
@@ -321,7 +434,6 @@ export function PaybackCurveChart({
             vectorEffect="non-scaling-stroke"
             fill="none"
           />
-          {/* Guia vertical do ponto de empate */}
           {years <= horizon && (
             <line
               x1={breakEvenX}
@@ -387,20 +499,19 @@ export function PaybackCurveChart({
 
       <p className="compare-summary" style={{ marginTop: 8 }}>
         <span>
-          Ponto de empate estimado:{" "}
+          O sistema se paga em:{" "}
           <strong style={{ color: "var(--chart-emerald-ink)" }}>
             ~{num(years, 1)} anos
           </strong>
         </span>
         <span>
-          Saldo em {horizon} anos:{" "}
+          Lucro acumulado em {horizon} anos:{" "}
           <strong>{money(points.at(-1)!.val)}</strong>
         </span>
       </p>
       <small>
-        Extrapolação linear simples a partir da economia do ano 1 —{" "}
-        <strong>não inclui</strong> reajuste tarifário, mudanças do Fio B após
-        2027 (Lei 14.300), degradação dos módulos, manutenção ou financiamento.
+        Conta simples repetindo a economia do 1º ano — não inclui aumentos
+        futuros na luz, parcelas de financiamento nem manutenção.
       </small>
     </div>
   );

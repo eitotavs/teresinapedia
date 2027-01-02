@@ -253,8 +253,8 @@
       "2026-12-02",
       "2027-12-01"
     ],
-    "cobertura": "Teresina, plano inclinado por mês. Equatorial PI residencial B1 convencional. Projeção dez/26 a nov/27.",
-    "metodo": "Geração = potência × desempenho × dias × irradiação diária mensal / 1000. Autoconsumo local, compensação do ciclo, depois créditos mais antigos. Piso de disponibilidade e Fio B GD II de 60% em 2026 e 75% em 2027. Lei 14.300 arts. 13, 26 e 27 e REN 1000 arts. 291, 655-G e 655-I.",
-    "limites": "Projeção mensal sem tributos, bandeiras, demanda de injeção ou rateio entre unidades. Atlas sujeito às restrições comerciais do INPE. Tarifas ANEEL ODbL."
+    "cobertura": "Teresina, plano inclinado por mês. Equatorial PI baixa tensão convencional (B1 Residencial e B3 Comercial). Projeção dez/26 a nov/27.",
+    "metodo": "Geração = potência × desempenho × dias × irradiação diária mensal / 1000. Talão real Equatorial PI com TE e TUSD (REH ANEEL 3.621/2026), Fio B GD II (60% em 2026; 75% em 2027 — Lei 14.300 e REN 1.000 arts. 291, 655-G e 655-I), bandeiras ANEEL, PIS/COFINS 'por dentro' (STF Tema 69), ICMS-PI 22,5% 'por dentro' (Lei PI 8.558/2024, Decreto 24.249/2025 e TJ-PI nov/2026) e COSIP Teresina 12% (LC 4.974/2016).",
+    "limites": "Alíquotas efetivas de PIS/COFINS variam mensalmente na fatura (valores editáveis). Não inclui financiamento, manutenção, degradação, demanda de injeção ou rateio entre unidades. Atlas sujeito às restrições comerciais do INPE. Tarifas ANEEL ODbL."
   }
 }
