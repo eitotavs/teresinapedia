@@ -12,7 +12,7 @@ import { useTheme } from "./theme/ThemeProvider";
  * A ANEEL não publica polígonos georreferenciados dos alimentadores em dados abertos;
  * posicionamos cada conjunto na subestação/região nominal divulgada pela distribuidora.
  */
-const CONJUNTO_ANCHORS: Record<
+export const CONJUNTO_ANCHORS: Record<
   string,
   { lat: number; lon: number; zona: string; short: string }
 > = {
@@ -34,7 +34,7 @@ const CONJUNTO_ANCHORS: Record<
   "17252": { lat: -5.182, lon: -42.740, zona: "Sudeste", short: "Demerval" },
 };
 
-function inferAnchor(c: ConjuntoSnapshot["conjunto"]) {
+export function inferAnchor(c: ConjuntoSnapshot["conjunto"]) {
   if (CONJUNTO_ANCHORS[c.id]) return CONJUNTO_ANCHORS[c.id];
   const txt = `${c.nome} ${c.regiao_referencia}`.toLowerCase();
   if (txt.includes("norte") || txt.includes("poty") || txt.includes("maramb")) {
@@ -91,16 +91,26 @@ export function ApagoesMap({
   geo,
   items,
   selectedId,
+  hoveredId: controlledHoveredId,
+  onHoverChange,
   onSelect,
 }: {
   geo: TeresinaGeoDataset;
   items: ConjuntoSnapshot[];
   selectedId: string | null;
+  hoveredId?: string | null;
+  onHoverChange?: (id: string | null) => void;
   onSelect: (id: string) => void;
 }) {
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [internalHoveredId, setInternalHoveredId] = useState<string | null>(null);
+  const hoveredId =
+    controlledHoveredId !== undefined ? controlledHoveredId : internalHoveredId;
+  const setHoveredId = (id: string | null) => {
+    if (onHoverChange) onHoverChange(id);
+    else setInternalHoveredId(id);
+  };
 
   const width = 540;
   const height = 560;
@@ -198,10 +208,10 @@ export function ApagoesMap({
 
       {/* Área do mapa SVG */}
       <div className="relative flex-1">
-        {/* Card flutuante de leitura rápida */}
+        {/* Card de leitura rápida sempre em fluxo normal acima do mapa (zero sobreposição em Marambáia no mobile e desktop) */}
         {activeNode && (
-          <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[235px] rounded-xl border border-[var(--border-strong)] bg-[var(--surface-solid)] px-3 py-2 text-xs shadow-lg backdrop-blur-md">
-            <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[var(--border)] bg-[var(--surface-solid)] px-3.5 py-2 text-xs">
+            <div className="flex min-w-0 items-center gap-2">
               <span className="font-display font-bold text-[var(--ink)]">
                 {activeNode.snap.conjunto.nome}
               </span>
@@ -212,17 +222,19 @@ export function ApagoesMap({
                 {fmtHours(activeNode.snap.serie.dec)}
               </span>
             </div>
-            <div className="mt-0.5 text-[11px] text-[var(--ink-secondary)]">
-              Teto ANEEL:{" "}
-              <span className="font-mono-num font-semibold text-[var(--ink)]">
-                {activeNode.snap.serie.limite_dec !== null
-                  ? fmtHours(activeNode.snap.serie.limite_dec, 1)
-                  : "—"}
-              </span>{" "}
-              · FEC {fmtNum(activeNode.snap.serie.fec, 2)}x
-            </div>
-            <div className="mt-0.5 text-[10.5px] text-[var(--ink-muted)]">
-              {fmtInt(activeNode.snap.serie.ucs_media)} consumidores · clique p/ ficha
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[var(--ink-secondary)]">
+              <span>
+                Teto ANEEL:{" "}
+                <strong className="font-mono-num text-[var(--ink)]">
+                  {activeNode.snap.serie.limite_dec !== null
+                    ? fmtHours(activeNode.snap.serie.limite_dec, 1)
+                    : "—"}
+                </strong>
+              </span>
+              <span>Quedas (FEC) {fmtNum(activeNode.snap.serie.fec, 2)}x</span>
+              <span className="text-[var(--ink-muted)]">
+                {fmtInt(activeNode.snap.serie.ucs_media)} cons.
+              </span>
             </div>
           </div>
         )}
@@ -268,6 +280,7 @@ export function ApagoesMap({
             {nodes.map(({ snap, anchor, x, y, r, tone }) => {
               const isSelected = selectedId === snap.conjunto.id;
               const isHovered = hoveredId === snap.conjunto.id;
+              const isDimmed = Boolean(hoveredId && !isHovered && !isSelected);
               const glowId = snap.serie.violou_dec
                 ? "url(#glow-rose)"
                 : tone.fill === "#f59e0b"
@@ -278,17 +291,19 @@ export function ApagoesMap({
                 <g
                   key={snap.conjunto.id}
                   transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)})`}
-                  className="cursor-pointer"
+                  className="cursor-pointer transition-opacity duration-200"
+                  style={{ opacity: isDimmed ? 0.36 : 1 }}
                   role="button"
                   tabIndex={0}
                   aria-label={`${snap.conjunto.nome}: ${fmtHours(snap.serie.dec)} sem luz (limite ${fmtHours(snap.serie.limite_dec, 1)})`}
                   onMouseEnter={() => setHoveredId(snap.conjunto.id)}
                   onMouseLeave={() =>
-                    setHoveredId((cur) =>
-                      cur === snap.conjunto.id ? null : cur,
-                    )
+                    setHoveredId(hoveredId === snap.conjunto.id ? null : hoveredId)
                   }
                   onFocus={() => setHoveredId(snap.conjunto.id)}
+                  onBlur={() =>
+                    setHoveredId(hoveredId === snap.conjunto.id ? null : hoveredId)
+                  }
                   onClick={() => onSelect(snap.conjunto.id)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {

@@ -4,6 +4,7 @@ import type {
   ConjuntoEletrico,
   ConjuntoSerieAnual,
   OnibusDataset,
+  ParadaOsm,
 } from "./types";
 
 /** Formatação numérica brasileira com proteção contra null/NaN */
@@ -265,7 +266,9 @@ export type OnibusMapMetric =
   | "indice_espera_sol"
   | "densidade_paradas_km2"
   | "ponto_onibus_pct"
-  | "temp_superficie_c";
+  | "temp_superficie_c"
+  | "calcada_livre_pct"
+  | "rampa_pct";
 
 export function buildStressBairro(): BairroOnibus {
   return {
@@ -281,7 +284,10 @@ export function buildStressBairro(): BairroOnibus {
     arborizacao_pct: null,
     arborizacao_5plus_pct: null,
     calcada_pct: null,
+    calcada_livre_pct: 4.2,
+    rampa_pct: 1.5,
     iluminacao_pct: 100,
+    pct_idosos_60plus: 19.4,
     temp_superficie_c: 53.4,
     temp_superficie_p90_c: 55.2,
     delta_ilha_calor_c: 7.5,
@@ -339,6 +345,16 @@ export function filterBairrosOnibus(
       const vb = b.ponto_onibus_pct ?? 999;
       return va - vb || b.populacao - a.populacao;
     }
+    if (opts.ordenarPor === "calcada_livre_pct") {
+      const va = a.calcada_livre_pct ?? 999;
+      const vb = b.calcada_livre_pct ?? 999;
+      return va - vb || b.populacao - a.populacao;
+    }
+    if (opts.ordenarPor === "rampa_pct") {
+      const va = a.rampa_pct ?? 999;
+      const vb = b.rampa_pct ?? 999;
+      return va - vb || b.populacao - a.populacao;
+    }
     if (opts.ordenarPor === "temp_superficie_c") {
       const va = a.temp_superficie_c ?? -999;
       const vb = b.temp_superficie_c ?? -999;
@@ -364,4 +380,267 @@ export function findBairroByFicha(
       (b) => b.id === ficha || normalizeText(b.nome) === normalizeText(ficha),
     ) ?? null
   );
+}
+
+/* ============================================================================
+ * Helpers puros — Pacote 1 (geolocalização, OSM, REN 1000/2021, percentis)
+ * ========================================================================== */
+
+/** Distância em linha reta (metros) entre duas coordenadas WGS84 (Haversine). */
+export function haversineMeters(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number,
+): number {
+  const R = 6_371_000;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+/** Verifica se uma coordenada está dentro da área urbana aproximada de Teresina. */
+export function isInsideTeresinaBounds(lat: number, lon: number): boolean {
+  return lat >= -5.26 && lat <= -4.92 && lon >= -42.9 && lon <= -42.65;
+}
+
+function normalizeTerminalKey(raw: string): string {
+  return normalizeText(raw)
+    .replace(/\bde integracao\b/g, " ")
+    .replace(/\bterminal\b/g, " ")
+    .replace(/\bdo\b|\bda\b|\bdos\b|\bdas\b|\bde\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Filtra terminais OSM com nome preenchido e remove duplicatas node+way
+ * próximas (<150 m) ou com nome equivalente dentro do mesmo bairro.
+ */
+export function dedupeNamedTerminals(terminais: ParadaOsm[]): ParadaOsm[] {
+  const named = terminais
+    .filter((t) => Boolean(t.nome && t.nome.trim()))
+    .sort((a, b) => {
+      // Prefere `way` (polígono real da estação) ou nome mais descritivo
+      const aw = a.id.startsWith("w") ? 0 : 1;
+      const bw = b.id.startsWith("w") ? 0 : 1;
+      return aw - bw || (b.nome?.length ?? 0) - (a.nome?.length ?? 0);
+    });
+
+  const kept: ParadaOsm[] = [];
+  for (const item of named) {
+    const key = normalizeTerminalKey(item.nome ?? "");
+    const duplicate = kept.some((existing) => {
+      if (existing.bairro_id !== item.bairro_id) return false;
+      const dist = haversineMeters(existing.lat, existing.lon, item.lat, item.lon);
+      if (dist < 150) return true;
+      return key.length > 0 && key === normalizeTerminalKey(existing.nome ?? "");
+    });
+    if (!duplicate) kept.push(item);
+  }
+  return kept.sort((a, b) =>
+    (a.nome ?? "").localeCompare(b.nome ?? "", "pt-BR"),
+  );
+}
+
+export interface NearestStopResult extends ParadaOsm {
+  distanceM: number;
+  walkMinutes: number;
+}
+
+/** Retorna as N paradas/terminais OSM mais próximos em linha reta. */
+export function findNearestStops(
+  lat: number,
+  lon: number,
+  paradas: ParadaOsm[],
+  terminais: ParadaOsm[],
+  limit = 5,
+): NearestStopResult[] {
+  const pool = [...paradas, ...dedupeNamedTerminals(terminais)];
+  return pool
+    .map((p) => {
+      const distanceM = Math.round(haversineMeters(lat, lon, p.lat, p.lon));
+      return {
+        ...p,
+        distanceM,
+        walkMinutes: Math.max(1, Math.round(distanceM / 75)),
+      };
+    })
+    .sort((a, b) => a.distanceM - b.distanceM)
+    .slice(0, Math.max(1, limit));
+}
+
+/** Converte ID interno OSM ("n590494998" / "w489997236") para link compatível com celular. */
+export function osmFeatureUrl(id: string): string {
+  if (!id || id.length < 2) return "https://www.openstreetmap.org/";
+  const prefix = id[0];
+  const numeric = id.slice(1);
+  if (!/^\d+$/.test(numeric)) return "https://www.openstreetmap.org/";
+  if (prefix === "n") return `https://www.openstreetmap.org/node/${numeric}`;
+  if (prefix === "w") return `https://www.openstreetmap.org/way/${numeric}`;
+  return "https://www.openstreetmap.org/";
+}
+
+/**
+ * Média real paga por fatura compensada (`comp_rs / comp_ucs`) excluindo o
+ * outlier conhecido da base ANEEL em 2024-02 (onde `comp_ucs` veio quase igual a `comp_rs`).
+ */
+export function computeSafeAvgCompPerUc(serie: ConjuntoSerieAnual): {
+  avgRs: number;
+  totalRs: number;
+  totalUcs: number;
+  excludedOutlier: boolean;
+} | null {
+  let totalRs = 0;
+  let totalUcs = 0;
+  let excludedOutlier = false;
+
+  for (const m of serie.mensal) {
+    if (serie.ano === 2024 && m.mes === 2) {
+      excludedOutlier = true;
+      continue;
+    }
+    if (m.comp_rs > 0 && m.comp_ucs > 0) {
+      totalRs += m.comp_rs;
+      totalUcs += m.comp_ucs;
+    }
+  }
+
+  if (totalUcs <= 0 || totalRs <= 0) return null;
+  return {
+    avgRs: Number((totalRs / totalUcs).toFixed(2)),
+    totalRs: Number(totalRs.toFixed(2)),
+    totalUcs: Math.round(totalUcs),
+    excludedOutlier,
+  };
+}
+
+export interface InvoiceCheckInput {
+  dic?: number | null;
+  dicLimit?: number | null;
+  fic?: number | null;
+  ficLimit?: number | null;
+  dmic?: number | null;
+  dmicLimit?: number | null;
+  conjuntoNome: string;
+  conjuntoId: string;
+  ano: number;
+  decConjunto: number;
+  limiteDecConjunto: number | null;
+}
+
+export interface InvoiceCheckResult {
+  evaluated: number;
+  violated: string[];
+  status: "empty" | "violated" | "ok";
+  protocolText: string;
+}
+
+/**
+ * Avalia os indicadores individuais (DIC/FIC/DMIC) informados pelo morador
+ * frente aos limites impressos na própria fatura. Não estima reembolso em R$
+ * (que depende do EUSDm individual, conforme REN 1000/2021 ANEEL).
+ */
+export function evaluateInvoiceCompliance(
+  input: InvoiceCheckInput,
+): InvoiceCheckResult {
+  const checks: { code: string; label: string; real?: number | null; lim?: number | null; unit: string }[] = [
+    { code: "DIC", label: "DIC", real: input.dic, lim: input.dicLimit, unit: "h" },
+    { code: "FIC", label: "FIC", real: input.fic, lim: input.ficLimit, unit: "x" },
+    { code: "DMIC", label: "DMIC", real: input.dmic, lim: input.dmicLimit, unit: "h" },
+  ];
+
+  let evaluated = 0;
+  const violated: string[] = [];
+  const lines: string[] = [];
+
+  for (const c of checks) {
+    if (
+      typeof c.real === "number" &&
+      Number.isFinite(c.real) &&
+      typeof c.lim === "number" &&
+      Number.isFinite(c.lim) &&
+      c.lim > 0
+    ) {
+      evaluated += 1;
+      const isOver = c.real > c.lim;
+      lines.push(
+        `- ${c.label}: ${fmtNum(c.real, 2)}${c.unit} (limite na fatura: ${fmtNum(c.lim, 2)}${c.unit})${isOver ? " — ACIMA DO LIMITE" : ""}`,
+      );
+      if (isOver) violated.push(c.code);
+    }
+  }
+
+  const status: InvoiceCheckResult["status"] =
+    evaluated === 0 ? "empty" : violated.length > 0 ? "violated" : "ok";
+
+  const limConjTxt =
+    input.limiteDecConjunto !== null
+      ? `${fmtHours(input.limiteDecConjunto, 1)}`
+      : "não informado";
+
+  const headerLine =
+    status === "violated"
+      ? `Solicitação de verificação de compensação automática na fatura (REN ANEEL nº 1.000/2021 — PRODIST Módulo 8).`
+      : `Pedido de informação sobre indicadores de continuidade na fatura (REN ANEEL nº 1.000/2021).`;
+
+  const bodyLines = [
+    headerLine,
+    `Conjunto elétrico de referência: ${input.conjuntoNome} (código ANEEL ${input.conjuntoId}).`,
+    `Referência coletiva oficial ANEEL (${input.ano}): DEC ${fmtHours(input.decConjunto)} (teto do conjunto: ${limConjTxt}).`,
+    ...(lines.length > 0
+      ? ["Indicadores individuais informados da fatura:", ...lines]
+      : []),
+    ...(status === "violated"
+      ? [
+          `Como houve violação em ${violated.join(", ")}, solicito o crédito automático devido em fatura no prazo regulatório (até 2 ciclos de faturamento), com detalhamento do cálculo sobre o EUSDm e registro de número de protocolo.`,
+        ]
+      : [
+          "Solicito confirmação dos limites e apurações individuais (DIC, FIC, DMIC e DICRI) desta unidade consumidora e o respectivo número de protocolo.",
+        ]),
+    "Canais oficiais: Equatorial Piauí (0800 086 0800) · ANEEL (167) · consumidor.gov.br",
+  ];
+
+  return {
+    evaluated,
+    violated,
+    status,
+    protocolText: bodyLines.join("\n"),
+  };
+}
+
+/**
+ * Calcula em que faixa percentual ("entre os X% mais críticos") o valor alvo cai
+ * dentro de um conjunto de referência. Ex.: maior valor com higherIsWorse=true → ~1..5%.
+ */
+export function computePercentileRank(
+  values: number[],
+  target: number | null | undefined,
+  higherIsWorse = true,
+): number | null {
+  const valid = values.filter((v) => typeof v === "number" && Number.isFinite(v));
+  if (!valid.length || typeof target !== "number" || !Number.isFinite(target)) {
+    return null;
+  }
+  const asBadOrWorse = valid.filter((v) =>
+    higherIsWorse ? v >= target : v <= target,
+  ).length;
+  const pct = Math.round((asBadOrWorse / valid.length) * 100);
+  return Math.max(1, Math.min(100, pct));
+}
+
+/** Explica exatamente por que um bairro está fora do ranking (corrige Árvores Verdes). */
+export function bairroMotivoSemRanking(b: BairroOnibus): string | null {
+  if (b.elegivel_ranking) return null;
+  if (b.populacao >= 500 && b.temp_superficie_c === null) {
+    return "Sem dado térmico Landsat";
+  }
+  if (b.populacao < 500) {
+    return "Baixa amostra urbana (<500 hab)";
+  }
+  return "Dados incompletos";
 }

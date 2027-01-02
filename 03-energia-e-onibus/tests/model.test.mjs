@@ -1,12 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  bairroMotivoSemRanking,
   buildStressBairro,
   buildStressConjunto,
+  computePercentileRank,
+  computeSafeAvgCompPerUc,
+  dedupeNamedTerminals,
+  evaluateInvoiceCompliance,
   filterBairrosOnibus,
   filterConjuntos,
   findBairroByFicha,
   findConjuntoByFicha,
+  findNearestStops,
   fmtBRL,
   fmtDateBR,
   fmtHours,
@@ -14,6 +20,9 @@ import {
   fmtNum,
   fmtPct,
   fmtYmBR,
+  haversineMeters,
+  isInsideTeresinaBounds,
+  osmFeatureUrl,
   pluralize,
   summarizeConjuntos,
 } from "../src/lib/model.ts";
@@ -138,4 +147,118 @@ test("Filtros de ônibus e calor ordenam e respeitam stress mode", () => {
   assert.equal(comStress[0].id, buildStressBairro().id);
   assert.equal(findBairroByFicha(onibus, "2211001999", true)?.id, "2211001999");
   assert.equal(findBairroByFicha(onibus, "2211001999", false), null);
+});
+
+test("Helpers do Pacote 1: Haversine, terminais deduplicados, URLs OSM e Árvores Verdes", () => {
+  const dist = haversineMeters(-5.089, -42.801, -5.089, -42.801);
+  assert.equal(dist, 0);
+  const distKm = haversineMeters(-5.089, -42.801, -5.080, -42.801);
+  assert(distKm > 950 && distKm < 1050);
+
+  assert.equal(isInsideTeresinaBounds(-5.089, -42.801), true);
+  assert.equal(isInsideTeresinaBounds(-23.55, -46.63), false);
+
+  const deduped = dedupeNamedTerminals(onibus.terminais);
+  assert(deduped.length > 0 && deduped.length < onibus.terminais.length);
+  assert(deduped.every((t) => Boolean(t.nome && t.nome.trim())));
+
+  const nearest = findNearestStops(
+    -5.089,
+    -42.801,
+    onibus.paradas,
+    onibus.terminais,
+    5,
+  );
+  assert.equal(nearest.length, 5);
+  assert(nearest[0].distanceM <= nearest[4].distanceM);
+
+  assert.equal(osmFeatureUrl("n590494998"), "https://www.openstreetmap.org/node/590494998");
+  assert.equal(osmFeatureUrl("w489997236"), "https://www.openstreetmap.org/way/489997236");
+  assert.equal(osmFeatureUrl("xbad"), "https://www.openstreetmap.org/");
+
+  const arvores = onibus.bairros.find((b) => b.nome === "Árvores Verdes");
+  const santaRosa = onibus.bairros.find((b) => b.nome === "Santa Rosa");
+  assert.equal(bairroMotivoSemRanking(arvores), "Sem dado térmico Landsat");
+  assert.equal(bairroMotivoSemRanking(santaRosa), "Baixa amostra urbana (<500 hab)");
+
+  const pct = computePercentileRank([10, 20, 30, 40], 40, true);
+  assert.equal(pct, 25);
+});
+
+test("REN 1000/2021: exclui outlier 2024-02 da média e avalia violações individuais", () => {
+  const safe = computeSafeAvgCompPerUc({
+    ano: 2024,
+    meses_apurados: 2,
+    completo: false,
+    dec: 10,
+    fec: 4,
+    limite_dec: 11,
+    limite_fec: 8,
+    limite_dec_proporcional: null,
+    limite_fec_proporcional: null,
+    violou_dec: false,
+    violou_fec: false,
+    razao_dec_limite: null,
+    razao_fec_limite: null,
+    ucs_media: 10000,
+    dec_programada: 1,
+    dec_nao_programada: 9,
+    dec_dia_critico: 2,
+    compensacao_rs: 70000,
+    compensacao_ucs: 63200,
+    mensal: [
+      {
+        mes: 2,
+        dec: 1,
+        fec: 0.5,
+        ucs: 10000,
+        dec_programada: 0,
+        dec_nao_programada: 1,
+        dec_dia_critico: 0,
+        comp_rs: 60000,
+        comp_ucs: 60000,
+      },
+      {
+        mes: 3,
+        dec: 1,
+        fec: 0.5,
+        ucs: 10000,
+        dec_programada: 0,
+        dec_nao_programada: 1,
+        dec_dia_critico: 0,
+        comp_rs: 10000,
+        comp_ucs: 200,
+      },
+    ],
+  });
+  assert(safe !== null);
+  assert.equal(safe.excludedOutlier, true);
+  assert.equal(safe.avgRs, 50);
+
+  const checkViol = evaluateInvoiceCompliance({
+    dic: 14.5,
+    dicLimit: 8.0,
+    fic: 3,
+    ficLimit: 5,
+    conjuntoNome: "Poty",
+    conjuntoId: "15677",
+    ano: 2025,
+    decConjunto: 12.69,
+    limiteDecConjunto: 11.0,
+  });
+  assert.equal(checkViol.status, "violated");
+  assert.deepEqual(checkViol.violated, ["DIC"]);
+  assert(checkViol.protocolText.includes("REN ANEEL nº 1.000/2021"));
+  assert(checkViol.protocolText.includes("15677"));
+
+  const checkOk = evaluateInvoiceCompliance({
+    dic: 4,
+    dicLimit: 8,
+    conjuntoNome: "Jockey",
+    conjuntoId: "15681",
+    ano: 2025,
+    decConjunto: 7.0,
+    limiteDecConjunto: 10.0,
+  });
+  assert.equal(checkOk.status, "ok");
 });

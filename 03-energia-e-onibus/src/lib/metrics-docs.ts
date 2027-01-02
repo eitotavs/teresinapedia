@@ -18,7 +18,7 @@ export const METRICS_DOCS = {
     sourceUrl:
       "https://dadosabertos.aneel.gov.br/dataset/indicadores-coletivos-de-continuidade-dec-e-fec",
     limitations:
-      "Conjuntos elétricos correspondem a áreas de subestações e não coincidem 1:1 com bairros do IBGE. Em 2024 a ANEEL reconfigurou códigos de conjuntos para o ciclo 2024–2028; séries de IDs diferentes não são fundidas. Anos parciais mostram o acumulado dos meses já apurados.",
+      "Conjuntos elétricos correspondem a áreas de subestações e não coincidem 1:1 com bairros do IBGE. Em 2024 a ANEEL reconfigurou códigos de conjuntos para o ciclo 2024–2028; séries de IDs diferentes não são fundidas. Além do DEC regular (não programada + programada), a ANEEL contabiliza à parte as horas em Dia Crítico (DECINC), expurgadas do indicador oficial — exibidas separadamente na timeline para transparência. Anos parciais mostram o acumulado dos meses já apurados.",
   },
   apagao_calor: {
     title: "Sazonalidade: Apagão × Clima (B-R-O Bró vs Chuvas)",
@@ -41,7 +41,7 @@ export const METRICS_DOCS = {
     sourceUrl:
       "https://dadosabertos.aneel.gov.br/dataset/indicadores-coletivos-de-continuidade-dec-e-fec",
     limitations:
-      "O direito à compensação automática na fatura depende dos indicadores individuais (DIC, FIC, DMIC e DICRI) da sua unidade consumidora, impressos na conta de luz — não apenas do DEC coletivo do conjunto. Este guia é estritamente informativo e não constitui aconselhamento jurídico.",
+      "O direito à compensação automática na fatura depende dos indicadores individuais (DIC, FIC, DMIC e DICRI) e do EUSDm da sua unidade consumidora, impressos na conta de luz — não apenas do DEC coletivo do conjunto. No cálculo da média real devolvida por fatura compensada, excluímos o mês anômalo 2024-02 (outlier de contagem de UCs na base ANEEL). Este guia é estritamente informativo e não constitui aconselhamento jurídico.",
   },
   espera_sol: {
     title: "Índice Esperar Ônibus no Sol (0–100)",
@@ -64,6 +64,17 @@ export const METRICS_DOCS = {
     sourceUrl: "https://www.openstreetmap.org/",
     limitations:
       "Teresina não disponibiliza API pública aberta de GPS em tempo real do Inthegra nem GTFS aberto sem autenticação. Paradas e abrigos do OSM dependem de contribuidores voluntários: 'sem abrigo registrado' significa ausência de tag shelter=yes, não prova de ausência física de cobertura.",
+  },
+  caminhada_ponto: {
+    title: "Caminhada até o Ponto — Calçada Livre, Obstáculos e Rampas (IBGE 2022)",
+    formula:
+      "Percentual de domicílios cujo logradouro possui calçada (calcada_pct), calçada livre de obstáculos (calcada_livre_pct = 100 − obstaculo_calcada_pct) e rampa de acessibilidade para cadeirantes (rampa_pct) na Tabela 10171 do Censo Demográfico 2022.",
+    whatCounts:
+      "Características físicas observadas pelos recenseadores do IBGE na face de quadra dos domicílios em todos os 123 bairros oficiais de Teresina, complementadas pela proporção de moradores com 60 anos ou mais (maior vulnerabilidade térmica na espera).",
+    source: "IBGE Censo Demográfico 2022 — Tabela 10171 (Características Urbanísticas do Entorno)",
+    sourceUrl: "https://servicodados.ibge.gov.br/api/v3/agregados/10171",
+    limitations:
+      "O Censo mede a presença na face de quadra do domicílio (retrato de 2022), não o trajeto contínuo passo a passo até cada parada. Em Teresina, ter calçada (93,3%) não garante passagem desobstruída: apenas 14,1% das quadras têm calçada livre de obstáculos.",
   },
 } as const satisfies Record<string, MetricDoc>;
 

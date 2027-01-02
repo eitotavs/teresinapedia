@@ -341,7 +341,10 @@ def run(offline: bool = False) -> dict[str, Any]:
         arb_pct = ib.get("arborizacao_pct")
         arb5_pct = ib.get("arborizacao_5plus_pct")
         calcada_pct = ib.get("calcada_pct")
+        calcada_livre_pct = ib.get("calcada_livre_pct")
+        rampa_pct = ib.get("rampa_pct")
         ilum_pct = ib.get("iluminacao_pct")
+        pct_idosos_60plus = ib.get("pct_idosos_60plus")
         temp_c = ls.get("temp_superficie_c")
         temp_p90_c = ls.get("temp_superficie_p90_c")
         delta_calor = ls.get("delta_ilha_calor_c")
@@ -387,7 +390,10 @@ def run(offline: bool = False) -> dict[str, Any]:
             "arborizacao_pct": round(float(arb_pct), 2) if arb_pct is not None else None,
             "arborizacao_5plus_pct": round(float(arb5_pct), 2) if arb5_pct is not None else None,
             "calcada_pct": round(float(calcada_pct), 2) if calcada_pct is not None else None,
+            "calcada_livre_pct": round(float(calcada_livre_pct), 2) if calcada_livre_pct is not None else None,
+            "rampa_pct": round(float(rampa_pct), 2) if rampa_pct is not None else None,
             "iluminacao_pct": round(float(ilum_pct), 2) if ilum_pct is not None else None,
+            "pct_idosos_60plus": round(float(pct_idosos_60plus), 2) if pct_idosos_60plus is not None else None,
             "temp_superficie_c": round(float(temp_c), 1) if temp_c is not None else None,
             "temp_superficie_p90_c": round(float(temp_p90_c), 1) if temp_p90_c is not None else None,
             "delta_ilha_calor_c": round(float(delta_calor), 1) if delta_calor is not None else None,
@@ -477,6 +483,18 @@ def run(offline: bool = False) -> dict[str, Any]:
         # Médias ponderadas por domicílios_entorno / população
         arb_w = sum((x["arborizacao_pct"] or 0) * x["domicilios_entorno"] for x in items if x["arborizacao_pct"] is not None)
         arb_pct_z = round(arb_w / dom_ent_z, 2) if dom_ent_z > 0 else 0.0
+        cl_den = sum(x["domicilios_entorno"] for x in items if x["calcada_livre_pct"] is not None)
+        cl_pct_z = round(
+            sum(x["calcada_livre_pct"] * x["domicilios_entorno"] for x in items if x["calcada_livre_pct"] is not None) / cl_den, 2
+        ) if cl_den > 0 else None
+        rm_den = sum(x["domicilios_entorno"] for x in items if x["rampa_pct"] is not None)
+        rm_pct_z = round(
+            sum(x["rampa_pct"] * x["domicilios_entorno"] for x in items if x["rampa_pct"] is not None) / rm_den, 2
+        ) if rm_den > 0 else None
+        id_den = sum(x["populacao"] for x in items if x["pct_idosos_60plus"] is not None)
+        id_pct_z = round(
+            sum(x["pct_idosos_60plus"] * x["populacao"] for x in items if x["pct_idosos_60plus"] is not None) / id_den, 2
+        ) if id_den > 0 else None
         elig_z = [x for x in items if x["elegivel_ranking"]]
         pop_elig_z = sum(x["populacao"] for x in elig_z)
         temp_z = round(
@@ -502,6 +520,9 @@ def run(offline: bool = False) -> dict[str, Any]:
             "sem_abrigo_registrado_pct": round(((par_z - abr_sim_z) / par_z) * 100.0, 1) if par_z > 0 else None,
             "ponto_onibus_pct": ponto_pct_z,
             "arborizacao_pct": arb_pct_z,
+            "calcada_livre_pct": cl_pct_z,
+            "rampa_pct": rm_pct_z,
+            "pct_idosos_60plus": id_pct_z,
             "temp_superficie_c": temp_z,
             "indice_espera_sol": idx_z,
         })
@@ -571,6 +592,9 @@ def run(offline: bool = False) -> dict[str, Any]:
             "bairros_sem_parada_osm": bairros_sem_osm,
             "ponto_onibus_ibge_pct": mun_ibge.get("ponto_onibus_pct"),
             "arborizacao_ibge_pct": mun_ibge.get("arborizacao_pct"),
+            "calcada_livre_ibge_pct": mun_ibge.get("calcada_livre_pct"),
+            "rampa_ibge_pct": mun_ibge.get("rampa_pct"),
+            "pct_idosos_60plus_ibge": mun_ibge.get("pct_idosos_60plus"),
             "temp_superficie_mediana_c": landsat.get("resumo", {}).get("mediana_teresina_c"),
             "indice_espera_sol_mediana": round(median(elig_scores), 1) if elig_scores else None,
             "bairros_exposicao_critica": len(bairros_criticos),

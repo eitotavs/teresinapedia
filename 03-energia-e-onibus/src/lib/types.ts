@@ -187,7 +187,10 @@ export interface BairroOnibus {
   arborizacao_pct: number | null;
   arborizacao_5plus_pct: number | null;
   calcada_pct: number | null;
+  calcada_livre_pct: number | null;
+  rampa_pct: number | null;
   iluminacao_pct: number | null;
+  pct_idosos_60plus: number | null;
   temp_superficie_c: number | null;
   temp_superficie_p90_c: number | null;
   delta_ilha_calor_c: number | null;
@@ -224,6 +227,9 @@ export interface ZonaOnibus {
   sem_abrigo_registrado_pct: number | null;
   ponto_onibus_pct: number;
   arborizacao_pct: number;
+  calcada_livre_pct: number | null;
+  rampa_pct: number | null;
+  pct_idosos_60plus: number | null;
   temp_superficie_c: number | null;
   indice_espera_sol: number | null;
 }
@@ -276,6 +282,9 @@ export interface OnibusDataset {
     bairros_sem_parada_osm: number;
     ponto_onibus_ibge_pct: number | null;
     arborizacao_ibge_pct: number | null;
+    calcada_livre_ibge_pct: number | null;
+    rampa_ibge_pct: number | null;
+    pct_idosos_60plus_ibge: number | null;
     temp_superficie_mediana_c: number | null;
     indice_espera_sol_mediana: number | null;
     bairros_exposicao_critica: number;

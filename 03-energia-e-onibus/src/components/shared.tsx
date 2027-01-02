@@ -311,7 +311,7 @@ export function Modal({
         </h2>
         <button
           type="button"
-          className="btn-ghost min-h-[40px] min-w-[40px] px-2"
+          className="btn-ghost min-h-[44px] min-w-[44px] px-2 sm:min-h-[40px] sm:min-w-[40px]"
           aria-label="Fechar janela"
           onClick={close}
         >
@@ -375,7 +375,7 @@ export function Drawer({
           {headerActions}
           <button
             type="button"
-            className="btn-ghost min-h-[40px] min-w-[40px] px-2"
+            className="btn-ghost min-h-[44px] min-w-[44px] px-2 sm:min-h-[40px] sm:min-w-[40px]"
             aria-label="Fechar ficha"
             onClick={close}
           >

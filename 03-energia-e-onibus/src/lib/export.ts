@@ -39,19 +39,26 @@ export function download(rows: Row[], name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export async function image(node: HTMLElement, name: string) {
+export async function image(
+  node: HTMLElement,
+  name: string,
+  opts?: { width?: number; height?: number; backgroundColor?: string },
+) {
   const { toPng } = await import("html-to-image");
   await document.fonts.ready;
   const isDark = document.documentElement.classList.contains("dark");
   const color =
-    getComputedStyle(document.documentElement)
+    opts?.backgroundColor ??
+    (getComputedStyle(document.documentElement)
       .getPropertyValue("--bg")
-      .trim() || (isDark ? "#09090B" : "#FFFFFF");
+      .trim() || (isDark ? "#09090B" : "#FFFFFF"));
 
   save(
     await toPng(node, {
       pixelRatio: 2,
       backgroundColor: color,
+      ...(opts?.width ? { width: opts.width } : {}),
+      ...(opts?.height ? { height: opts.height } : {}),
       filter: (el) => !el.hasAttribute?.("data-skip"),
     }),
     name + ".png",

@@ -92,7 +92,7 @@ class TestEspecial03Pipelines(unittest.TestCase):
             r["total_paradas_osm"],
         )
 
-        # Todos os bairros elegíveis têm score entre 0 e 100
+        # Todos os bairros elegíveis têm score entre 0 e 100 e novos campos de caminhada válidos
         for b in on["bairros"]:
             if b["elegivel_ranking"]:
                 self.assertIsNotNone(b["indice_espera_sol"])
@@ -100,6 +100,14 @@ class TestEspecial03Pipelines(unittest.TestCase):
                 self.assertLessEqual(b["indice_espera_sol"], 100.0)
             else:
                 self.assertIsNone(b["indice_espera_sol"])
+            for field in ("calcada_livre_pct", "rampa_pct", "pct_idosos_60plus"):
+                self.assertIn(field, b)
+                if b[field] is not None:
+                    self.assertGreaterEqual(b[field], 0.0)
+                    self.assertLessEqual(b[field], 100.0)
+        self.assertIsNotNone(r.get("calcada_livre_ibge_pct"))
+        self.assertIsNotNone(r.get("rampa_ibge_pct"))
+        self.assertIsNotNone(r.get("pct_idosos_60plus_ibge"))
 
         # Transparência explícita do Inthegra
         self.assertEqual(
