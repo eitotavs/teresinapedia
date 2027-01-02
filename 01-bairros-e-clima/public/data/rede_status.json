@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-25T06:57:01Z",
+  "geradoEm": "2027-01-02T06:58:35Z",
   "resumo": {
     "especiaisNoAr": 5,
     "totalDatasets": 16,
@@ -122,8 +122,8 @@
             "2026-12-02",
             "2027-12-01"
           ],
-          "notes": "Teresina, plano inclinado por mês. Equatorial PI residencial B1 convencional. Projeção dez/26 a nov/27.",
-          "limitations": "Projeção mensal sem tributos, bandeiras, demanda de injeção ou rateio entre unidades. Atlas sujeito às restrições comerciais do INPE. Tarifas ANEEL ODbL.",
+          "notes": "Teresina, plano inclinado por mês. Equatorial PI baixa tensão convencional (B1 Residencial e B3 Comercial). Projeção dez/26 a nov/27.",
+          "limitations": "Alíquotas efetivas de PIS/COFINS variam mensalmente na fatura (valores editáveis). Não inclui financiamento, manutenção, degradação, demanda de injeção ou rateio entre unidades. Atlas sujeito às restrições comerciais do INPE. Tarifas ANEEL ODbL.",
           "pipelinePath": "02-bolso-teresina/pipelines/sync_all.py",
           "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/02-bolso-teresina/pipelines/sync_all.py",
           "updatedAt": "2026-12-22"
@@ -135,7 +135,7 @@
       "titulo": "Luz e Linha — Energia & Mobilidade Urbana",
       "rota": "/infra",
       "manifestUrl": "/infra/data/manifest.json",
-      "updatedAt": "2026-12-25T06:48:01Z",
+      "updatedAt": "2026-12-29T05:17:39Z",
       "cadencia": "Mensal (ANEEL DEC/FEC + OpenStreetMap Overpass)",
       "datasets": [
         {
@@ -152,7 +152,7 @@
           "limitations": "Conjuntos elétricos da ANEEL são divisões operacionais ligadas a subestações e não coincidem com os 123 bairros do IBGE. Em 2024 a ANEEL reconfigurou os conjuntos da Equatorial Piauí (ciclo 2024–2028), criando novos códigos; por isso, códigos distintos não são fundidos na série. O ano mais recente pode estar parcial (meses já publicados pela ANEEL).",
           "pipelinePath": "03-energia-e-onibus/pipelines/sync_all.py",
           "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/03-energia-e-onibus/pipelines/sync_all.py",
-          "updatedAt": "2026-12-25T06:47:20Z"
+          "updatedAt": "2026-12-29T05:17:39Z"
         },
         {
           "id": "osm_onibus_calor",
@@ -168,7 +168,7 @@
           "limitations": "Sem API aberta de GPS em tempo real do Inthegra (STRANS exige credenciais privadas e Teresina não publica GTFS aberto) e sem base estruturada pública de subsídios mensais por linha. Os dados de paradas e abrigos do OpenStreetMap são colaborativos e têm completude heterogênea entre bairros: ausência da tag shelter=yes significa 'não registrado no OSM', não necessariamente ausência física de cobertura.",
           "pipelinePath": "03-energia-e-onibus/pipelines/sync_all.py",
           "pipelineUrl": "https://github.com/eitotavs/teresinapedia/blob/main/03-energia-e-onibus/pipelines/sync_all.py",
-          "updatedAt": "2026-12-25T06:48:01Z"
+          "updatedAt": "2026-12-29T05:17:39Z"
         }
       ]
     },
