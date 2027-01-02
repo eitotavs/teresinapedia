@@ -158,7 +158,7 @@ export function QueimadasArt() {
           stroke="none"
           textAnchor="middle"
         >
-          NE → SO
+          NE → OSO
         </text>
       </g>
 

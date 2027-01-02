@@ -141,7 +141,7 @@ export function CalorArvoresScatter({
             y={padT + 15}
             fontSize="10"
             fontWeight="700"
-            fill="#f87171"
+            fill="var(--sem-rose)"
           >
             FORNO SEM SOMBRA
           </text>
@@ -156,11 +156,11 @@ export function CalorArvoresScatter({
           />
           <text
             x={padL + plotW - 8}
-            y={padT + plotH - 8}
+            y={toY(45.5) + 15}
             textAnchor="end"
             fontSize="10"
             fontWeight="700"
-            fill="#34d399"
+            fill="var(--sem-emerald)"
           >
             MAIS ARBORIZADO E AMENO
           </text>
@@ -226,7 +226,7 @@ export function CalorArvoresScatter({
             fontSize="11"
             fill="var(--ink-secondary)"
           >
-            Domicílios com arborização na quadra (IBGE Censo 2022)
+            Casas com árvores na rua (IBGE Censo 2022)
           </text>
 
           {/* Linha de tendência */}
@@ -245,9 +245,9 @@ export function CalorArvoresScatter({
 
           {/* Bolhas dos 120 bairros */}
           {points.map((b) => {
-            const cx = toX(b.arborizacao_pct ?? 0);
-            const cy = toY(b.temp_superficie_c ?? 45);
-            const r = 4 + Math.sqrt(b.populacao / maxPop) * 8;
+            const cx = Number(toX(b.arborizacao_pct ?? 0).toFixed(2));
+            const cy = Number(toY(b.temp_superficie_c ?? 45).toFixed(2));
+            const r = Number((4 + Math.sqrt(b.populacao / maxPop) * 8).toFixed(2));
             const isHighlighted = b.id === highlightAId || b.id === highlightBId;
             const isHovered = b.id === hoveredId;
             const dimmed = selectedZona !== "Todas" && b.zona !== selectedZona;
@@ -258,10 +258,10 @@ export function CalorArvoresScatter({
                 <circle
                   cx={cx}
                   cy={cy}
-                  r={isHovered || isHighlighted ? r + 2 : r}
+                  r={isHovered || isHighlighted ? Number((r + 2).toFixed(2)) : r}
                   fill={fill}
                   fillOpacity={dimmed ? 0.16 : isHovered || isHighlighted ? 0.96 : 0.76}
-                  stroke={isHovered || isHighlighted ? "#ffffff" : "rgba(0,0,0,0.35)"}
+                  stroke={isHovered || isHighlighted ? "var(--ink)" : "rgba(0,0,0,0.32)"}
                   strokeWidth={isHovered || isHighlighted ? 2 : 0.8}
                   className="cursor-pointer"
                   onMouseEnter={() => setHoveredId(b.id)}
@@ -275,7 +275,7 @@ export function CalorArvoresScatter({
                 {(isHighlighted || isHovered) && (
                   <text
                     x={cx}
-                    y={cy - r - 6}
+                    y={Number((cy - r - 6).toFixed(2))}
                     textAnchor="middle"
                     fontSize="10"
                     fontWeight="700"

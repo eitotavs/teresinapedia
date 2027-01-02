@@ -308,7 +308,7 @@ export function DetailModal({
 
 export function MetricExplainTrigger({
   metricId,
-  label = "Como essa métrica é feita?",
+  label = "Como isso é calculado?",
 }: {
   metricId: string;
   label?: string;

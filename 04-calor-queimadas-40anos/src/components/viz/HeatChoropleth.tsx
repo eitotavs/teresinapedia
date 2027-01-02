@@ -407,7 +407,9 @@ export function HeatChoropleth({
           aria-describedby={helpId}
           aria-label={`Mapa térmico de Teresina: ${metricLabel}`}
           className={`h-[340px] w-full select-none sm:h-[460px] ${
-            zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-default"
+            zoom > 1
+              ? "cursor-grab touch-none active:cursor-grabbing"
+              : "cursor-default touch-pan-y"
           }`}
           onPointerDown={(e) => {
             if (zoom <= 1) return;

@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Compass,
   Flame,
+  RotateCcw,
   SlidersHorizontal,
   Wind,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import {
   formatDec,
   formatInt,
   formatPct,
+  formatSetorPT,
   plural,
 } from "@/lib/format";
 import { useQueryState } from "@/lib/useQueryState";
@@ -181,54 +183,66 @@ export function QueimadasModule({
 
       <PageIntro
         question="De onde vem a fumaça das queimadas que cobre Teresina?"
-        subtitle="Focos oficiais do Satélite de Referência do INPE (2016–2026) em Teresina, Timon-MA e entorno imediato, cruzados com a Rosa dos Ventos real de superfície (Open-Meteo, 2023–2026)."
-        sourceLabel="INPE BDQueimadas (Sat. Referência) + Open-Meteo Archive"
+        subtitle="Mostramos onde o satélite do INPE flagrou queimadas (2016–2026) em Teresina, Timon e cidades vizinhas, junto com a direção real do vento que traz a fumaça."
+        sourceLabel="INPE Queimadas + Vento Open-Meteo"
         sourceHref="https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/anual/"
         updatedAt={activeData.updated_at}
         art={<QueimadasArt />}
         methodology={
           <>
             <p>
-              <strong>Satélite de referência (AQUA_M-T):</strong> o INPE usa um
-              único sensor estável para comparar anos sem distorção por entrada
-              de novos satélites. Por ter pixel nominal de ~1 km, captura os
-              principais focos, mas subestima queimadas urbanas pequenas ou fora
-              do horário de passagem.
+              <strong>Como o satélite conta queimadas:</strong> usamos o
+              satélite oficial de referência do INPE (AQUA_M-T), o mesmo desde
+              2016, para comparar um ano com o outro de forma justa. Queimadas
+              muito pequenas em terreno baldio podem não aparecer.
             </p>
             <p>
-              <strong>Rosa dos Ventos (Open-Meteo, 10m):</strong> mostra de{" "}
-              <em>onde</em> o vento sopra. Quando o vento sopra de{" "}
-              <strong>Nordeste / Leste</strong> no B-R-O Bró, ele transporta a
-              fumaça para <strong>Oés-Sudoeste</strong>, atravessando Teresina
-              rumo ao Centro/Sul e Timon-MA.
+              <strong>Direção do vento:</strong> no B-R-O Bró (setembro a
+              dezembro), o vento sopra principalmente de{" "}
+              <strong>Nordeste (NE)</strong> e empurra a fumaça para{" "}
+              <strong>Sudoeste/Oeste (OSO)</strong> — levando fumaça das cidades
+              vizinhas direto para dentro de Teresina e Timon.
             </p>
             <p>
-              <strong>Limite importante:</strong> o índice direcional por zona é
-              uma estimativa geométrica de vento de superfície, não um modelo
-              atmosférico químico de dispersão de PM2,5.
+              <strong>Aviso honesto:</strong> o ranking por zona mostra quais
+              regiões ficam mais no caminho do vento das queimadas; não mede a
+              poluição exata do ar (Teresina não tem rede pública de sensores de
+              fumaça).
             </p>
           </>
         }
       />
 
       {/* Toggle de filtros no mobile para o Mapa de Queimadas abrir já na 1ª tela */}
-      <div className="mb-2.5 flex items-center justify-between gap-2 md:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileFiltersOpen((v) => !v)}
-          className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-[var(--glass-highlight)] backdrop-blur-md"
-          aria-expanded={mobileFiltersOpen}
-        >
-          <SlidersHorizontal className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
-          <span>{mobileFiltersOpen ? "Ocultar filtros" : "Filtros e vento"}</span>
-        </button>
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 md:hidden">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+            aria-expanded={mobileFiltersOpen}
+          >
+            <SlidersHorizontal className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+            <span>{mobileFiltersOpen ? "Ocultar filtros" : "Filtros e vento"}</span>
+          </button>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => clearParams(true)}
+              className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 text-xs font-medium text-[var(--ink-secondary)]"
+            >
+              <RotateCcw className="size-3" aria-hidden="true" />
+              <span>Limpar</span>
+            </button>
+          )}
+        </div>
         <CopyLinkButton compact />
       </div>
 
       {/* Filtros sincronizados via URL */}
       <div className={`${mobileFiltersOpen ? "grid" : "hidden"} mb-3 grid-cols-1 gap-3 sm:grid-cols-2 md:grid lg:grid-cols-4`}>
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-          <span>Escopo no mapa</span>
+          <span>Qual área mostrar</span>
           <select
             aria-label="Filtrar escopo dos focos"
             value={escopo}
@@ -239,15 +253,15 @@ export function QueimadasModule({
             }
             className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] shadow-[var(--glass-highlight)] backdrop-blur-md"
           >
-            <option value="todos">Teresina + Timon + Entorno</option>
+            <option value="todos">Teresina + Timon + Cidades vizinhas</option>
             <option value="teresina">Somente Teresina (PI)</option>
             <option value="timon">Somente Timon (MA)</option>
-            <option value="entorno">Somente entorno imediato</option>
+            <option value="entorno">Somente cidades vizinhas</option>
           </select>
         </label>
 
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-          <span>Ano plotado no mapa</span>
+          <span>Ano das queimadas</span>
           <select
             aria-label="Filtrar ano dos focos"
             value={anoMapa}
@@ -258,7 +272,7 @@ export function QueimadasModule({
             }
             className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] shadow-[var(--glass-highlight)] backdrop-blur-md"
           >
-            <option value="todos">2024–2026 (3 anos)</option>
+            <option value="todos">2024–2026 (últimos 3 anos)</option>
             <option value="2026">2026</option>
             <option value="2025">2025</option>
             <option value="2024">2024</option>
@@ -266,7 +280,7 @@ export function QueimadasModule({
         </label>
 
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-          <span>Estação no mapa</span>
+          <span>Época do ano</span>
           <select
             aria-label="Filtrar estação"
             value={periodo}
@@ -284,7 +298,7 @@ export function QueimadasModule({
         </label>
 
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-          <span>Regime da Rosa dos Ventos</span>
+          <span>Direção do vento</span>
           <select
             aria-label="Escolher regime de vento"
             value={ventoMode}
@@ -311,8 +325,8 @@ export function QueimadasModule({
 
       {/* Painel 1: Mapa de focos + Rosa dos Ventos — abre logo na primeira dobra */}
       <DataPanel
-        title="Mapa de focos de calor e Rosa dos Ventos"
-        subtitle="Focos reais do satélite de referência (2024–2026) sobre o recorte metropolitano e frequência direcional do vento em Teresina."
+        title="Mapa de queimadas e direção do vento"
+        subtitle="Cada ponto é uma queimada vista pelo satélite (2024–2026). As setas animadas mostram o vento real: no B-R-O Bró ele vem de Nordeste (NE) e leva a fumaça para Sudoeste/Oeste (OSO), passando por cima de Teresina."
         sourceCredit="INPE BDQueimadas (AQUA_M-T) + Open-Meteo Archive (2023–2026)"
         metricId="rosa_ventos"
         csvRows={mapCsvRows}
@@ -326,6 +340,7 @@ export function QueimadasModule({
             bbox={activeData.bbox_entorno}
             wind={windActive}
             onSelectFoco={(f) => setParams({ ficha: `mes:${f.mes}` })}
+            onSelectZona={(z) => setParams({ ficha: `zona:${z}` })}
           />
           <WindRoseSvg
             wind={windActive}
@@ -417,20 +432,20 @@ export function QueimadasModule({
             />
           </div>
           <div className="kpi-value mt-2 text-[var(--accent-ink)]">
-            {r.vento_predominante_bro} →{" "}
-            {activeData.rosa_ventos.bro_bro.transporte_para_setor}
+            {formatSetorPT(r.vento_predominante_bro)} →{" "}
+            {formatSetorPT(activeData.rosa_ventos.bro_bro.transporte_para_setor)}
           </div>
           <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
-            Rajada média {formatDec(r.vento_bro_vel_media_kmh)} km/h ·{" "}
-            {formatPct(r.vento_bro_concentracao_pct)} no arco NE/L
+            Vem de Nordeste p/ Sudoeste/Oeste · vento médio{" "}
+            {formatDec(r.vento_bro_vel_media_kmh)} km/h
           </p>
         </div>
       </div>
 
       {/* Painel 2: Série anual (2016–2026) + Sazonalidade mensal */}
       <DataPanel
-        title="Série histórica (2016–2026) e explosão no B-R-O Bró"
-        subtitle="Clique em qualquer ano ou mês para abrir a ficha detalhada."
+        title="Queimadas por ano (2016–2026) e meses mais críticos"
+        subtitle="Toque em qualquer ano ou mês para ver os detalhes."
         sourceCredit="INPE BDQueimadas — Satélite de Referência AQUA_M-T (2016–2026)"
         metricId="focos_inpe"
         csvRows={anualCsvRows}
@@ -496,8 +511,34 @@ export function QueimadasModule({
                 );
               })}
             </div>
-            <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-[var(--ink-muted)]">
-              <span>Formato à direita: Teresina / Região total</span>
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
+              <div className="flex flex-wrap items-center gap-3 text-[var(--ink-secondary)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <i
+                    className="inline-block size-2 rounded-full"
+                    style={{ backgroundColor: "var(--sem-rose)" }}
+                    aria-hidden="true"
+                  />
+                  Teresina
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <i
+                    className="inline-block size-2 rounded-full"
+                    style={{ backgroundColor: "var(--sem-amber)" }}
+                    aria-hidden="true"
+                  />
+                  Timon-MA
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <i
+                    className="inline-block size-2 rounded-full opacity-80"
+                    style={{ backgroundColor: "var(--accent)" }}
+                    aria-hidden="true"
+                  />
+                  Entorno
+                </span>
+              </div>
+              <span>À direita: Teresina / Região</span>
             </div>
           </div>
 
@@ -505,10 +546,10 @@ export function QueimadasModule({
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[var(--ink)]">
-                Distribuição mensal acumulada (Jan–Dez)
+                Em quais meses queima mais (Jan–Dez)
               </span>
               <span className="font-mono-num text-[11px] text-[var(--sem-amber)]">
-                B-R-O Bró em destaque
+                B-R-O Bró em laranja
               </span>
             </div>
             <div className="grid grid-cols-12 items-end gap-1.5 pt-4">
@@ -564,8 +605,8 @@ export function QueimadasModule({
 
       {/* Painel 3: Estimativa direcional de fumaça por zona + Municípios do entorno */}
       <DataPanel
-        title="Quais zonas de Teresina ficam mais na rota do vento das queimadas?"
-        subtitle="Estimativa direcional geométrica cruzando os focos reais do B-R-O Bró (2020–2026) com a Rosa dos Ventos de superfície."
+        title="Quais zonas de Teresina ficam mais no caminho da fumaça?"
+        subtitle="Cruzamos onde acontecem as queimadas no B-R-O Bró (2020–2026) com a direção para onde o vento sopra."
         sourceCredit="Cruzamento INPE BDQueimadas (2020–2026) × Open-Meteo Vento 10m"
         metricId="exposicao_fumaca"
         csvRows={zonasCsvRows}
@@ -578,8 +619,10 @@ export function QueimadasModule({
             aria-hidden="true"
           />
           <span>
-            <strong>Transparência metodológica:</strong>{" "}
-            {activeData.nota_metodologica_fumaca}
+            <strong>Aviso importante:</strong> este ranking mostra quais zonas
+            ficam mais na rota do vento que traz fumaça das queimadas — não mede
+            a poluição exata do ar (Teresina ainda não tem rede pública de
+            sensores de fumaça).
           </span>
         </div>
 
@@ -607,8 +650,8 @@ export function QueimadasModule({
                   </div>
                   <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-[var(--ink-muted)]">
                     <span>
-                      {plural(z.focos_barlavento_bro, "foco", "focos")} a
-                      barlavento (B-R-O Bró)
+                      {plural(z.focos_barlavento_bro, "foco", "focos")} na
+                      direção de onde vem o vento
                     </span>
                     <span>·</span>
                     <span>{formatInt(z.focos_ate_15km_bro)} em até 15 km</span>
@@ -646,7 +689,7 @@ export function QueimadasModule({
                 className="size-4 text-[var(--accent-ink)]"
                 aria-hidden="true"
               />
-              <span>Municípios com mais focos no cinturão (2016–2026)</span>
+              <span>Cidades vizinhas com mais queimadas (2016–2026)</span>
             </div>
             <div className="mt-3 divide-y divide-[var(--border)] text-xs">
               {activeData.municipios_bbox.slice(0, 8).map((m) => (
@@ -738,7 +781,7 @@ export function QueimadasModule({
               </div>
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5">
                 <div className="text-xs text-[var(--ink-muted)]">
-                  Focos a barlavento (B-R-O Bró)
+                  Focos na rota do vento (B-R-O Bró)
                 </div>
                 <div className="mt-1 font-display text-2xl font-bold tabular-nums text-[var(--ink)]">
                   {formatInt(fichaDetail.data.focos_barlavento_bro)}

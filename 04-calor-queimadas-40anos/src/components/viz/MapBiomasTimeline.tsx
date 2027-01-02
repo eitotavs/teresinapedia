@@ -11,35 +11,35 @@ const CLASSES = [
     key: "urbana" as const,
     haKey: "urbana_ha" as const,
     pctKey: "urbana_pct" as const,
-    label: "Área Urbanizada",
+    label: "Cidade construída (ruas e casas)",
     color: "var(--sem-rose)",
   },
   {
     key: "vegetacao_nativa" as const,
     haKey: "vegetacao_nativa_ha" as const,
     pctKey: "vegetacao_nativa_pct" as const,
-    label: "Vegetação Nativa",
+    label: "Mata nativa e cerrado",
     color: "var(--sem-emerald)",
   },
   {
     key: "agropecuaria" as const,
     haKey: "agropecuaria_ha" as const,
     pctKey: "agropecuaria_pct" as const,
-    label: "Agropecuária e Pastagem",
+    label: "Pasto e roças (zona rural)",
     color: "var(--sem-amber)",
   },
   {
     key: "agua" as const,
     haKey: "agua_ha" as const,
     pctKey: "agua_pct" as const,
-    label: "Rios e Corpos d'Água",
+    label: "Rios e lagoas",
     color: "var(--accent)",
   },
   {
     key: "outras" as const,
     haKey: "outras_ha" as const,
     pctKey: "outras_pct" as const,
-    label: "Outras Não Vegetadas",
+    label: "Solo exposto e outros",
     color: "var(--ink-muted)",
   },
 ];
@@ -76,6 +76,8 @@ export function MapBiomasTimeline({
     () => serie.find((s) => s.ano === compareYear) ?? serie[0],
     [serie, compareYear],
   );
+  const [initialSnapshot] = useState(() => current);
+  const isFirstAnimateRef = useRef(true);
 
   // Playback timer
   useEffect(() => {
@@ -99,59 +101,65 @@ export function MapBiomasTimeline({
 
   const xForYear = (ano: number) => {
     const span = Math.max(1, lastYear - firstYear);
-    return padL + ((ano - firstYear) / span) * plotW;
+    return Number((padL + ((ano - firstYear) / span) * plotW).toFixed(2));
   };
-  const yForPct = (pct: number) => padT + plotH - (pct / 100) * plotH;
+  const yForPct = (pct: number) =>
+    Number((padT + plotH - (pct / 100) * plotH).toFixed(2));
 
-  // GSAP coreografado com gsap.matchMedia() respeitando prefers-reduced-motion
+  // GSAP contínuo (sem revert() a cada tick para interpolar suavemente) respeitando prefers-reduced-motion
   useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add(
-      { reduceMotion: "(prefers-reduced-motion: reduce)" },
-      (context) => {
-        const reduce = Boolean(context.conditions?.reduceMotion);
-        const dur = reduce ? 0 : playing ? 0.16 : 0.32;
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isInitial = isFirstAnimateRef.current;
+    isFirstAnimateRef.current = false;
+    const dur = reduce || isInitial ? 0 : playing ? 0.16 : 0.28;
 
-        // Barras proporcionais via transform scaleX (composite-only, zero reflow!)
-        CLASSES.forEach((cls) => {
-          const el = barRefs.current[cls.key];
-          if (!el) return;
-          const ratio = Math.max(0.015, Math.min(1, current[cls.pctKey] / 100));
-          gsap.to(el, {
-            scaleX: ratio,
-            transformOrigin: "left center",
-            duration: dur,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-        });
+    CLASSES.forEach((cls) => {
+      const el = barRefs.current[cls.key];
+      if (!el) return;
+      const ratio = Math.max(0.015, Math.min(1, current[cls.pctKey] / 100));
+      gsap.to(el, {
+        scaleX: ratio,
+        transformOrigin: "left center",
+        duration: dur,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
+    });
 
-        // Cursor temporal no gráfico de área empilhada
-        if (cursorLineRef.current) {
-          const targetX = xForYear(current.ano) - padL;
-          gsap.to(cursorLineRef.current, {
-            x: targetX,
-            duration: dur,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-        }
+    if (cursorLineRef.current) {
+      const targetX = Number((xForYear(current.ano) - padL).toFixed(2));
+      gsap.to(cursorLineRef.current, {
+        x: targetX,
+        duration: dur,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
+    }
 
-        // Pulso sutil de confirmação no indicador do ano
-        if (yearBadgeRef.current && !reduce && !playing) {
-          gsap.fromTo(
-            yearBadgeRef.current,
-            { scale: 0.96 },
-            { scale: 1, duration: 0.22, ease: "power2.out", overwrite: "auto" },
-          );
-        }
-      },
-      stageRef,
-    );
-
-    return () => mm.revert();
+    if (yearBadgeRef.current && !reduce && !playing && !isInitial) {
+      gsap.fromTo(
+        yearBadgeRef.current,
+        { scale: 0.96 },
+        { scale: 1, duration: 0.2, ease: "power2.out", overwrite: "auto" },
+      );
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current.ano, playing]);
+
+  useEffect(() => {
+    const bars = barRefs.current;
+    const cursor = cursorLineRef.current;
+    const badge = yearBadgeRef.current;
+    return () => {
+      Object.values(bars).forEach((el) => {
+        if (el) gsap.killTweensOf(el);
+      });
+      if (cursor) gsap.killTweensOf(cursor);
+      if (badge) gsap.killTweensOf(badge);
+    };
+  }, []);
 
   const stackedPaths = useMemo(() => {
     // Ordem empilhada de baixo para cima: urbana, agua, agropecuaria, outras, vegetacao_nativa
@@ -307,12 +315,15 @@ export function MapBiomasTimeline({
         </div>
 
         <div className="mt-3">
-          <div className="flex items-center justify-between text-xs text-[var(--ink-muted)]">
-            <label htmlFor="mapbiomas-year-slider" className="font-semibold text-[var(--ink-secondary)]">
-              Linha do tempo anual (MapBiomas Coleção 11)
+          <div className="flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
+            <label
+              htmlFor="mapbiomas-year-slider"
+              className="min-w-0 font-semibold text-[var(--ink-secondary)]"
+            >
+              Linha do tempo (MapBiomas Col. 11)
             </label>
-            <span className="font-mono-num font-bold text-[var(--ink)]">
-              Ano selecionado: {selectedYear}
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono-num text-xs font-bold text-[var(--accent-ink)]">
+              Ano: {selectedYear}
             </span>
           </div>
           <input
@@ -346,7 +357,7 @@ export function MapBiomasTimeline({
           <div className="flex items-center justify-between gap-3">
             <div ref={yearBadgeRef}>
               <div className="text-[11px] font-semibold text-[var(--accent-ink)]">
-                Retrato territorial de Teresina
+                Como estava Teresina em
               </div>
               <div
                 data-testid="active-year-heading"
@@ -428,7 +439,7 @@ export function MapBiomasTimeline({
                     style={{
                       backgroundColor: cls.color,
                       transformOrigin: "left center",
-                      transform: `scaleX(${Math.max(0.015, current[cls.pctKey] / 100)})`,
+                      transform: `scaleX(${Number(Math.max(0.015, initialSnapshot[cls.pctKey] / 100).toFixed(4))})`,
                     }}
                   />
                 </div>
@@ -436,22 +447,28 @@ export function MapBiomasTimeline({
             ))}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3 text-xs">
-            <span className="text-[var(--ink-secondary)]">
-              vs {baseline.ano}:{" "}
-              <strong className="font-mono-num text-[var(--ink)]">
-                {urbanGrowthVsBase !== null
-                  ? `${formatDec(urbanGrowthVsBase, 2)}× área urbana`
-                  : "—"}
-              </strong>
-            </span>
-            <button
-              type="button"
-              onClick={() => onOpenYearFicha(current.ano)}
-              className="btn-press cursor-pointer font-semibold text-[var(--accent-ink)] hover:underline"
-            >
-              Abrir ficha de {current.ano}
-            </button>
+          <div className="mt-4 space-y-2 border-t border-[var(--border)] pt-3 text-xs">
+            <p className="text-[11px] leading-snug text-[var(--ink-muted)]">
+              Conta todo o município (cidade + zona rural:{" "}
+              {formatInt(current.total_ha)} ha · 1 ha ≈ 1,4 campo de futebol).
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[var(--ink-secondary)]">
+                vs {baseline.ano}:{" "}
+                <strong className="font-mono-num text-[var(--ink)]">
+                  {urbanGrowthVsBase !== null
+                    ? `${formatDec(urbanGrowthVsBase, 2)}× área urbana`
+                    : "—"}
+                </strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenYearFicha(current.ano)}
+                className="btn-press cursor-pointer font-semibold text-[var(--accent-ink)] hover:underline"
+              >
+                Abrir ficha de {current.ano}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -459,7 +476,7 @@ export function MapBiomasTimeline({
         <div className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span className="font-display text-sm font-bold text-[var(--ink)]">
-              Evolução da cobertura do município ({firstYear}–{lastYear})
+              Como o chão de Teresina mudou ({firstYear}–{lastYear})
             </span>
             <span className="font-mono-num text-[11px] text-[var(--ink-muted)]">
               Total: {formatInt(current.total_ha)} ha
@@ -528,7 +545,7 @@ export function MapBiomasTimeline({
               stroke="var(--ink)"
               strokeWidth={2.2}
               style={{
-                transform: `translateX(${xForYear(current.ano) - padL}px)`,
+                transform: `translateX(${Number((xForYear(initialSnapshot.ano) - padL).toFixed(2))}px)`,
               }}
             />
 

@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Flame,
   Info,
+  RotateCcw,
   Search,
   ShieldAlert,
   SlidersHorizontal,
@@ -46,22 +47,22 @@ import { HeatChoropleth } from "@/components/viz/HeatChoropleth";
 import { WrappedAmbientalCard } from "@/components/viz/WrappedAmbientalCard";
 
 const METRIC_OPTIONS: Array<{ key: CalorMetricKey; label: string; short: string }> = [
-  { key: "indice_forno", label: "Índice de Forno (0–100)", short: "Índice de Forno" },
+  { key: "indice_forno", label: "Índice de Forno (calor + falta de sombra)", short: "Índice de Forno" },
   {
     key: "temp_superficie_c",
-    label: "Superfície Landsat 9 (°C)",
-    short: "Superfície (°C)",
+    label: "Calor no chão e telhados (°C)",
+    short: "Calor no chão (°C)",
   },
   {
     key: "temp_superficie_p90_c",
-    label: "Pico térmico p90 (°C)",
-    short: "Pico p90 (°C)",
+    label: "Pontos mais quentes do bairro (°C)",
+    short: "Pontos mais quentes",
   },
-  { key: "deficit_sombra", label: "Déficit de sombra (%)", short: "Déficit de sombra" },
+  { key: "deficit_sombra", label: "Falta de árvores nas ruas (%)", short: "Falta de árvores" },
   {
     key: "risco_duplo_60plus",
-    label: "Risco Duplo 60+ (0–100)",
-    short: "Risco Duplo 60+",
+    label: "Risco para idosos 60+ (calor × idade)",
+    short: "Risco 60+",
   },
 ];
 
@@ -270,7 +271,7 @@ export function IlhasModule({
 
       <PageIntro
         question="Por que alguns bairros de Teresina viram forno no B-R-O Bró?"
-        subtitle="Cruzamento da banda térmica do satélite Landsat 9 (passagem limpa com 0% de nuvem em 10/09/2025) com a arborização e demografia dos 123 bairros no Censo 2022 do IBGE."
+        subtitle="Cruzamos o calor medido no chão e telhados pelo satélite Landsat 9 (10/09/2025, 0% de nuvens) com as árvores na rua e a população 60+ dos 123 bairros no Censo 2022 do IBGE."
         sourceLabel="NASA/USGS Landsat 9 + IBGE Censo 2022 + Open-Meteo"
         sourceHref="https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2"
         updatedAt={activeData.updated_at}
@@ -278,39 +279,52 @@ export function IlhasModule({
         methodology={
           <>
             <p>
-              <strong>Temperatura de superfície ≠ temperatura do ar:</strong> o
-              Landsat 9 mede às ~10h15 o calor irradiado por telhados, asfalto e
-              solo exposto (pixels de 30m). Valores entre 38,8°C e 51,4°C
-              mostram onde o chão urbano acumula mais calor.
+              <strong>Calor do chão ≠ temperatura do ar:</strong> o satélite
+              Landsat 9 mediu às ~10h15 de 10/09/2025 o calor que telhados,
+              asfalto e solo exposto devolvem para cima (por isso chega a
+              38,8°C–51,4°C). Isso mostra exatamente quais bairros esquentam
+              mais.
             </p>
             <p>
-              <strong>Índice de Forno (0–100):</strong> combina 45% de calor
-              mediano de superfície (régua 38–52°C), 20% do pico térmico p90
-              (régua 40–55°C) e 35% de déficit de sombra arborizada (IBGE Tabela
-              10171).
+              <strong>Índice de Forno (0 a 100):</strong> nota simples que junta
+              o calor do bairro no satélite (65% do peso) com a falta de árvores
+              nas ruas medida no Censo 2022 do IBGE (35% do peso). Quanto maior
+              a nota, mais quente e sem sombra é o bairro.
             </p>
             <p>
-              <strong>Elegibilidade:</strong> apenas os{" "}
-              <strong>{r.bairros_elegiveis} bairros</strong> com pixel Landsat
-              válido e 50+ domicílios entram no ranking oficial. Santa Rosa (2
-              domicílios), Redonda (22 domicílios) e Árvores Verdes (sem pixel
-              térmico) seguem visíveis com aviso explícito.
+              <strong>Quem entra no ranking:</strong> os{" "}
+              <strong>{r.bairros_elegiveis} bairros</strong> com leitura limpa
+              do satélite e pelo menos 50 casas no Censo 2022. Santa Rosa (só 2
+              casas), Redonda (22 casas) e Árvores Verdes (sem leitura de
+              satélite) continuam no mapa, mas sem nota oficial.
             </p>
           </>
         }
       />
 
       {/* Toggle compacto de filtros no mobile para o Mapa de Calor abrir já na 1ª tela */}
-      <div className="mb-2.5 flex items-center justify-between gap-2 md:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileFiltersOpen((v) => !v)}
-          className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-[var(--glass-highlight)] backdrop-blur-md"
-          aria-expanded={mobileFiltersOpen}
-        >
-          <SlidersHorizontal className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
-          <span>{mobileFiltersOpen ? "Ocultar filtros" : `Filtros (${metricInfo.short})`}</span>
-        </button>
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 md:hidden">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+            aria-expanded={mobileFiltersOpen}
+          >
+            <SlidersHorizontal className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+            <span>{mobileFiltersOpen ? "Ocultar filtros" : `Filtros (${metricInfo.short})`}</span>
+          </button>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => clearParams(true)}
+              className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 text-xs font-medium text-[var(--ink-secondary)]"
+            >
+              <RotateCcw className="size-3" aria-hidden="true" />
+              <span>Limpar</span>
+            </button>
+          )}
+        </div>
         <CopyLinkButton compact />
       </div>
 
@@ -337,7 +351,7 @@ export function IlhasModule({
         </label>
 
         <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-          <span>Métrica cartográfica</span>
+          <span>O que mostrar no mapa</span>
           <select
             aria-label="Escolher métrica do mapa"
             value={metricKey}
@@ -389,7 +403,7 @@ export function IlhasModule({
       {/* Painel principal: Mapa + Ranking clicável — abre logo na primeira dobra */}
       <DataPanel
         title="Mapa de calor e ranking dos 123 bairros"
-        subtitle={`Passagem Landsat 9 de 10/09/2025 (~10h15, 0% nuvem) · Correlação déficit de sombra × calor: r = ${formatSigned(r.correlacao_sombra_temp, "", 2)}`}
+        subtitle="Calor medido nos telhados e asfalto pelo satélite em 10/09/2025 (~10h15, céu limpo — não é temperatura do ar). O Índice de Forno (0 a 100) junta calor + falta de árvores."
         sourceCredit="NASA/USGS Landsat 9 (ST_B10) + IBGE Censo 2022"
         metricId={metricKey === "risco_duplo_60plus" ? "risco_duplo" : "indice_forno"}
         csvRows={rankingCsvRows}
@@ -480,7 +494,7 @@ export function IlhasModule({
                             </span>
                             {!b.elegivel && (
                               <span className="shrink-0 whitespace-nowrap rounded-full border border-amber-500/40 bg-[var(--sem-amber-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sem-amber)]">
-                                Fora do ranking
+                                Sem nota no ranking
                               </span>
                             )}
                           </div>
@@ -553,7 +567,7 @@ export function IlhasModule({
           style={{ borderTopColor: "var(--sem-amber)" }}
         >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Amplitude térmica</span>
+            <span>Diferença entre bairros</span>
             <ThermometerSun
               className="size-4 shrink-0 text-[var(--sem-amber)]"
               aria-hidden="true"
@@ -563,8 +577,8 @@ export function IlhasModule({
             {formatDec(r.amplitude_elegivel_c)}°C
           </div>
           <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
-            {formatTemp(r.min_elegivel_c)} a {formatTemp(r.max_elegivel_c)} ·{" "}
-            {formatDec(r.amplitude_total_c)}°C c/ Santa Rosa
+            De {formatTemp(r.min_elegivel_c)} a {formatTemp(r.max_elegivel_c)} na
+            mesma manhã ({formatDec(r.amplitude_total_c)}°C c/ Santa Rosa)
           </p>
         </div>
 
@@ -585,7 +599,7 @@ export function IlhasModule({
             {r.mais_critico_forno.nome}
           </div>
           <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
-            Forno {formatDec(r.mais_critico_forno.indice_forno)}/100 ·{" "}
+            Calor + falta de sombra: {formatDec(r.mais_critico_forno.indice_forno)}/100 ·{" "}
             {formatTemp(r.mais_critico_forno.temp_superficie_c)} ·{" "}
             {formatPct(r.mais_critico_forno.arborizacao_pct)} árvores
           </p>
@@ -608,8 +622,8 @@ export function IlhasModule({
             {r.maior_risco_duplo.nome}
           </div>
           <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
-            Score {formatDec(r.maior_risco_duplo.risco_duplo_60plus)}/100 ·{" "}
-            {formatPct(r.maior_risco_duplo.pct_idosos_60plus)} idosos 60+
+            Calor alto + idosos: {formatDec(r.maior_risco_duplo.risco_duplo_60plus)}/100 ·{" "}
+            {formatPct(r.maior_risco_duplo.pct_idosos_60plus)} moradores 60+
           </p>
         </button>
 
@@ -618,7 +632,7 @@ export function IlhasModule({
           style={{ borderTopColor: "var(--accent)" }}
         >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Calor no B-R-O Bró (ar)</span>
+            <span>Dias acima de 36°C no B-R-O Bró</span>
             <Flame
               className="size-4 shrink-0 text-[var(--accent-ink)]"
               aria-hidden="true"
@@ -628,7 +642,7 @@ export function IlhasModule({
             {formatDec(r.bro_bro_dias_acima_36, 0)} dias/ano
           </div>
           <p className="mt-1.5 text-[11px] text-[var(--ink-muted)]">
-            Tmáx ≥ 36°C entre set–dez · pico em Out (
+            Temperatura do ar entre set e dez · pico em Out (
             {r.pico_mensal_ar ? formatTemp(r.pico_mensal_ar.temp_max_media) : "—"})
           </p>
         </div>
@@ -636,8 +650,8 @@ export function IlhasModule({
 
       {/* Gráfico visual de dispersão: Calor × Arborização nos 120 bairros */}
       <DataPanel
-        title="Mais árvores = menos calor no chão? Dispersão dos 120 bairros"
-        subtitle={`Cada bolha é um bairro de Teresina (tamanho = população). A linha tracejada mostra a tendência real (r = ${formatSigned(r.correlacao_sombra_temp, "", 2)}). Clique em qualquer bolha para abrir a ficha.`}
+        title="Mais árvores = menos calor no chão? Veja os 120 bairros"
+        subtitle={`Cada bolha é um bairro (quanto maior, mais gente mora lá). A linha tracejada confirma a tendência real: onde tem mais árvores na rua, o calor no chão tende a cair (correlação r = ${formatSigned(r.correlacao_arborizacao_temp, "", 2)}). Toque numa bolha para ver o bairro.`}
         sourceCredit="NASA/USGS Landsat 9 (10/09/2025) + IBGE Censo 2022"
         metricId="indice_forno"
         csvRows={rankingCsvRows}
@@ -713,11 +727,11 @@ export function IlhasModule({
         {/* Barras comparativas visuais coloridas (Bairro A vs Bairro B) */}
         <div className="mb-3 flex flex-wrap items-center gap-4 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
-            <span className="size-2.5 rounded-full bg-[#f43f5e]" />
+            <span className="size-2.5 rounded-full bg-[var(--sem-rose)]" />
             {bairroA.nome} (A)
           </span>
           <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
-            <span className="size-2.5 rounded-full bg-[#3b82f6]" />
+            <span className="size-2.5 rounded-full bg-[var(--accent)]" />
             {bairroB.nome} (B)
           </span>
         </div>
@@ -739,7 +753,7 @@ export function IlhasModule({
               delta: formatSigned(comparison.delta_forno, " pts"),
             },
             {
-              label: "Superfície Landsat 9",
+              label: "Calor no chão e telhados",
               va: formatTemp(bairroA.temp_superficie_c),
               vb: formatTemp(bairroB.temp_superficie_c),
               pa: Math.min(100, Math.max(8, (((bairroA.temp_superficie_c ?? 38) - 36) / 16) * 100)),
@@ -747,7 +761,7 @@ export function IlhasModule({
               delta: formatSigned(comparison.delta_temp_c, "°C"),
             },
             {
-              label: "Pico térmico (p90)",
+              label: "Pontos mais quentes do bairro",
               va: formatTemp(bairroA.temp_superficie_p90_c),
               vb: formatTemp(bairroB.temp_superficie_p90_c),
               pa: Math.min(100, Math.max(8, (((bairroA.temp_superficie_p90_c ?? 40) - 38) / 17) * 100)),
@@ -755,28 +769,28 @@ export function IlhasModule({
               delta: formatSigned(comparison.delta_p90_c, "°C"),
             },
             {
-              label: "Arborização no entorno",
+              label: "Ruas com árvores",
               va: formatPct(bairroA.arborizacao_pct),
               vb: formatPct(bairroB.arborizacao_pct),
               pa: Math.min(100, Math.max(4, bairroA.arborizacao_pct ?? 0)),
               pb: Math.min(100, Math.max(4, bairroB.arborizacao_pct ?? 0)),
-              delta: formatSigned(comparison.delta_arborizacao_pp, " p.p."),
+              delta: formatSigned(comparison.delta_arborizacao_pp, " pts %"),
             },
             {
-              label: "Ruas com 5+ árvores",
+              label: "Ruas bem sombreadas (5+ árvores)",
               va: formatPct(bairroA.arborizacao_5plus_pct),
               vb: formatPct(bairroB.arborizacao_5plus_pct),
               pa: Math.min(100, Math.max(4, bairroA.arborizacao_5plus_pct ?? 0)),
               pb: Math.min(100, Math.max(4, bairroB.arborizacao_5plus_pct ?? 0)),
-              delta: formatSigned(comparison.delta_arborizacao_5plus_pp, " p.p."),
+              delta: formatSigned(comparison.delta_arborizacao_5plus_pp, " pts %"),
             },
             {
-              label: "Déficit de sombra",
+              label: "Falta de sombra na rua",
               va: formatPct(bairroA.deficit_sombra),
               vb: formatPct(bairroB.deficit_sombra),
               pa: Math.min(100, Math.max(4, bairroA.deficit_sombra ?? 0)),
               pb: Math.min(100, Math.max(4, bairroB.deficit_sombra ?? 0)),
-              delta: formatSigned(comparison.delta_deficit_sombra, " p.p."),
+              delta: formatSigned(comparison.delta_deficit_sombra, " pts %"),
             },
             {
               label: "Moradores idosos (60+)",
@@ -784,7 +798,7 @@ export function IlhasModule({
               vb: formatPct(bairroB.pct_idosos_60plus),
               pa: Math.min(100, Math.max(4, (bairroA.pct_idosos_60plus ?? 0) * 2.5)),
               pb: Math.min(100, Math.max(4, (bairroB.pct_idosos_60plus ?? 0) * 2.5)),
-              delta: formatSigned(comparison.delta_idosos_pp, " p.p."),
+              delta: formatSigned(comparison.delta_idosos_pp, " pts %"),
             },
             {
               label: "Risco Térmico Duplo 60+",
@@ -813,7 +827,7 @@ export function IlhasModule({
               </div>
               <div className="mt-2 space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <span className="w-12 shrink-0 font-mono-num font-bold text-[#fb7185]">
+                  <span className="w-14 shrink-0 font-mono-num font-bold text-[var(--sem-rose)]">
                     {row.va}
                   </span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--border)]">
@@ -821,13 +835,13 @@ export function IlhasModule({
                       className="h-full rounded-full"
                       style={{
                         width: `${row.pa}%`,
-                        background: "linear-gradient(90deg, #f59e0b, #f43f5e)",
+                        background: "linear-gradient(90deg, #f59e0b, #e11d48)",
                       }}
                     />
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-12 shrink-0 font-mono-num font-bold text-[#60a5fa]">
+                  <span className="w-14 shrink-0 font-mono-num font-bold text-[var(--accent-ink)]">
                     {row.vb}
                   </span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--border)]">
@@ -835,7 +849,7 @@ export function IlhasModule({
                       className="h-full rounded-full"
                       style={{
                         width: `${row.pb}%`,
-                        background: "linear-gradient(90deg, #10b981, #3b82f6)",
+                        background: "linear-gradient(90deg, #059669, #2563eb)",
                       }}
                     />
                   </div>
@@ -859,8 +873,8 @@ export function IlhasModule({
         />
 
         <DataPanel
-          title="Calendário térmico do B-R-O Bró (2023–2026)"
-          subtitle="Média mensal das máximas diárias do ar (2m) e dias ≥ 36°C em Teresina. Em âmbar: setembro a dezembro."
+          title="Meses mais quentes do ano em Teresina (2023–2026)"
+          subtitle="Temperatura máxima média do ar em cada mês e quantos dias passam de 36°C. Em laranja: os 4 meses do B-R-O Bró (setembro a dezembro)."
           sourceCredit="Open-Meteo Archive (2023–2026 · Teresina)"
           metricId="climatologia_bro"
           csvRows={climaCsvRows}
@@ -977,13 +991,12 @@ export function IlhasModule({
           />
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-base font-bold text-[var(--ink)]">
-              Transparência de cobertura: {activeData.inelegiveis.length} bairros
-              fora do ranking
+              Por que {activeData.inelegiveis.length} bairros não têm nota no ranking?
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              Nenhum dado é escondido: os bairros abaixo aparecem no mapa e têm
-              ficha própria, mas não competem no ranking oficial por critério
-              amostral ou falta de pixel térmico.
+              Eles continuam no mapa com ficha própria, mas ficaram sem nota
+              porque tinham poucas casas no Censo 2022 ou não tiveram leitura
+              limpa do satélite nesse dia.
             </p>
             <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {activeData.inelegiveis.map((item) => (
@@ -1087,46 +1100,46 @@ export function IlhasModule({
 
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
                 <div className="text-[11px] text-[var(--ink-muted)]">
-                  Superfície (mediana)
+                  Calor no chão (médio)
                 </div>
                 <div className="mt-1 font-display text-xl font-bold tabular-nums text-[var(--ink)]">
                   {formatTemp(fichaBairro.temp_superficie_c)}
                 </div>
                 <div className="font-mono-num text-[11px] text-[var(--ink-secondary)]">
                   {fichaBairro.delta_ilha_calor_c !== null
-                    ? `${formatSigned(fichaBairro.delta_ilha_calor_c, "°C")} vs mediana`
-                    : "Sem pixel"}
+                    ? `${formatSigned(fichaBairro.delta_ilha_calor_c, "°C")} vs média`
+                    : "Sem leitura"}
                 </div>
               </div>
 
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
                 <div className="text-[11px] text-[var(--ink-muted)]">
-                  Pico térmico (p90)
+                  Pontos mais quentes
                 </div>
                 <div className="mt-1 font-display text-xl font-bold tabular-nums text-[var(--ink)]">
                   {formatTemp(fichaBairro.temp_superficie_p90_c)}
                 </div>
                 <div className="font-mono-num text-[11px] text-[var(--ink-secondary)]">
-                  p10: {formatTemp(fichaBairro.temp_superficie_p10_c)}
+                  Mais frescos: {formatTemp(fichaBairro.temp_superficie_p10_c)}
                 </div>
               </div>
             </div>
 
             <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-xs">
               <div className="font-semibold text-[var(--ink)]">
-                Decomposição do Índice de Forno
+                Como a nota do Índice de Forno foi calculada
               </div>
               {[
                 {
-                  label: "Calor mediano (peso 45%)",
+                  label: "Calor normal do bairro (peso 45%)",
                   val: fichaBairro.calor_mediano_score,
                 },
                 {
-                  label: "Pico p90 (peso 20%)",
+                  label: "Pontos mais quentes do bairro (peso 20%)",
                   val: fichaBairro.pico_p90_score,
                 },
                 {
-                  label: "Déficit de sombra (peso 35%)",
+                  label: "Falta de árvores na rua (peso 35%)",
                   val: fichaBairro.deficit_sombra,
                 },
               ].map((item) => (

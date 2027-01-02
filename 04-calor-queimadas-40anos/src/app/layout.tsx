@@ -66,7 +66,7 @@ export default function RootLayout({
           </main>
         </ThemeProvider>
 
-        <footer className="mt-auto border-t border-[var(--border)] bg-[var(--surface)] py-5 pb-24 text-xs text-[var(--ink-muted)] shadow-[var(--glass-highlight)] backdrop-blur-md md:pb-5">
+        <footer className="mt-auto border-t border-[var(--border)] bg-[var(--surface)] py-5 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] text-xs text-[var(--ink-muted)] shadow-[var(--glass-highlight)] backdrop-blur-md md:pb-5">
           <div className="mx-auto flex max-w-[1320px] flex-col gap-3 px-4 sm:px-6">
             <div
               className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-[var(--border)] pb-3 font-mono-num text-[11px] text-[var(--ink-secondary)] md:justify-between"

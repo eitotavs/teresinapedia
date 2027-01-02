@@ -2,7 +2,12 @@
 
 import React from "react";
 import type { WindRoseSummary } from "@/lib/types";
-import { formatDec, formatPct } from "@/lib/format";
+import {
+  formatDec,
+  formatDirecaoSimples,
+  formatPct,
+  formatSetorPT,
+} from "@/lib/format";
 
 export function WindRoseSvg({
   wind,
@@ -24,7 +29,10 @@ export function WindRoseSvg({
 
   function polarToXY(angleDeg: number, radius: number): [number, number] {
     const rad = ((angleDeg - 90) * Math.PI) / 180;
-    return [cx + Math.cos(rad) * radius, cy + Math.sin(rad) * radius];
+    return [
+      Number((cx + Math.cos(rad) * radius).toFixed(2)),
+      Number((cy + Math.sin(rad) * radius).toFixed(2)),
+    ];
   }
 
   function wedgePath(centerDeg: number, radius: number): string {
@@ -42,10 +50,10 @@ export function WindRoseSvg({
     <div className="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-display text-sm font-bold text-[var(--ink)]">
-          Rosa dos ventos · {modeLabel}
+          De onde sopra o vento · {modeLabel}
         </span>
         <span className="font-mono-num text-[11px] text-[var(--ink-muted)]">
-          {wind.dias_analisados.toLocaleString("pt-BR")} dias
+          {wind.dias_analisados.toLocaleString("pt-BR")} dias medidos
         </span>
       </div>
 
@@ -69,28 +77,32 @@ export function WindRoseSvg({
           </marker>
         </defs>
 
-        {/* Anéis de frequência */}
-        {rings.map((ring) => (
-          <g key={ring.label}>
-            <circle
-              cx={cx}
-              cy={cy}
-              r={ring.r}
-              fill="none"
-              stroke="var(--chart-grid)"
-              strokeDasharray="3 3"
-            />
-            <text
-              x={cx + 4}
-              y={cy - ring.r + 10}
-              fontSize="9"
-              fill="var(--ink-muted)"
-              className="font-mono-num"
-            >
-              {ring.label}
-            </text>
-          </g>
-        ))}
+        {/* Anéis de frequência (rótulos posicionados no eixo livre NNO) */}
+        {rings.map((ring) => {
+          const [lx, ly] = polarToXY(336, ring.r);
+          return (
+            <g key={ring.label}>
+              <circle
+                cx={cx}
+                cy={cy}
+                r={Number(ring.r.toFixed(2))}
+                fill="none"
+                stroke="var(--chart-grid)"
+                strokeDasharray="3 3"
+              />
+              <text
+                x={lx}
+                y={ly}
+                textAnchor="middle"
+                fontSize="8.5"
+                fill="var(--ink-muted)"
+                className="font-mono-num"
+              >
+                {ring.label}
+              </text>
+            </g>
+          );
+        })}
 
         {/* Eixos cardeais */}
         {[0, 45, 90, 135].map((ang) => {
@@ -122,7 +134,7 @@ export function WindRoseSvg({
               strokeWidth={1}
             >
               <title>
-                {`${s.nome} (${s.setor}): ${formatPct(s.pct)} dos dias · rajada média ${formatDec(s.vel_media_kmh)} km/h`}
+                {`${s.nome} (${formatSetorPT(s.setor)}): ${formatPct(s.pct)} dos dias · rajada média ${formatDec(s.vel_media_kmh)} km/h`}
               </title>
             </path>
           );
@@ -175,24 +187,26 @@ export function WindRoseSvg({
       <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[var(--border)] pt-3 text-xs">
         <div>
           <div className="text-[11px] text-[var(--ink-muted)]">
-            Vento vem de
+            Vento mais comum vem de
           </div>
           <div className="font-display font-bold text-[var(--ink)]">
-            {wind.setor_predominante_nome} ({wind.setor_predominante})
+            {formatDirecaoSimples(wind.setor_predominante_nome)} (
+            {formatSetorPT(wind.setor_predominante)})
           </div>
           <div className="font-mono-num text-[11px] text-[var(--ink-secondary)]">
-            {formatPct(wind.concentracao_setor_central_pct)} no arco central
+            {formatPct(wind.concentracao_setor_central_pct)} dos dias nessa direção
           </div>
         </div>
         <div>
           <div className="text-[11px] text-[var(--ink-muted)]">
-            Empurra fumaça para
+            Leva a fumaça para
           </div>
           <div className="font-display font-bold text-[var(--sem-amber)]">
-            {wind.transporte_para_nome} ({wind.transporte_para_setor})
+            {formatDirecaoSimples(wind.transporte_para_nome)} (
+            {formatSetorPT(wind.transporte_para_setor)})
           </div>
           <div className="font-mono-num text-[11px] text-[var(--ink-secondary)]">
-            Rajada média {formatDec(wind.vel_max_media_kmh)} km/h
+            Vento médio de {formatDec(wind.vel_max_media_kmh)} km/h
           </div>
         </div>
       </div>

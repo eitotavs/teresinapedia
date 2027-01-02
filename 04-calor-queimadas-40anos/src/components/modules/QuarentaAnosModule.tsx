@@ -5,6 +5,7 @@ import {
   Building2,
   Droplets,
   Layers,
+  RotateCcw,
   SlidersHorizontal,
   Trees,
 } from "lucide-react";
@@ -14,8 +15,10 @@ import {
   formatDec,
   formatHa,
   formatInt,
+  formatMacroSimples,
   formatPct,
   formatSigned,
+  formatSubclasseSimples,
   plural,
 } from "@/lib/format";
 import { useQueryState } from "@/lib/useQueryState";
@@ -127,45 +130,56 @@ export function QuarentaAnosModule({
 
       <PageIntro
         question="Como Teresina trocou mata por cimento em 40 anos?"
-        subtitle={`Série anual oficial de ${activeData.anos_total} anos (${firstYear}–${lastYear}) da ${activeData.colecao} do MapBiomas (resolução 30m) para todo o território municipal de Teresina (IBGE 2211001).`}
-        sourceLabel={`MapBiomas Brasil · ${activeData.colecao} (30m · 1985–2025)`}
+        subtitle={`Fotos de satélite de ${firstYear} até ${lastYear} (${activeData.anos_total} anos, MapBiomas) mostram como a cidade construída avançou sobre a mata nativa, pastos e lagoas em todo o município de Teresina.`}
+        sourceLabel={`MapBiomas Brasil · ${activeData.colecao} (${firstYear}–${lastYear})`}
         sourceHref="https://brasil.mapbiomas.org/estatisticas/"
         updatedAt={activeData.updated_at}
         art={<QuarentaAnosArt />}
         methodology={
           <>
             <p>
-              <strong>Território municipal completo:</strong> o MapBiomas
-              classifica pixels de 30×30m em todo o município de Teresina (~
-              {formatDec(activeData.municipio.area_total_km2, 0)} km², somando
-              zona urbana e zona rural). Por isso a área urbanizada chega a{" "}
-              {formatPct(r.urbana_fim_pct)} em {lastYear}, mesmo concentrando
-              mais de 94% dos moradores.
+              <strong>Por que “cidade construída” dá {formatPct(r.urbana_fim_pct)}?</strong>{" "}
+              Porque o satélite mede o município inteiro (~
+              {formatDec(activeData.municipio.area_total_km2, 0)} km²), somando
+              zona urbana e zona rural. Mesmo ocupando só {formatPct(r.urbana_fim_pct)}{" "}
+              do terreno, a área urbana concentra mais de 94% dos moradores.
             </p>
             <p>
-              <strong>Macro-classes:</strong> Vegetação Nativa soma Formação
-              Florestal, Formação Savânica e Formação Campestre; Agropecuária
-              soma Pastagem, Lavouras e Mosaico de Usos.
+              <strong>Como ler as cores:</strong> <em>Mata nativa e cerrado</em>{" "}
+              junta floresta, cerrado e campos naturais; <em>Pasto e roças</em>{" "}
+              junta pastagem, plantações e sítios/chácaras.
             </p>
             <p>
-              <strong>Campos de futebol:</strong> conversão ilustrativa usando o
-              padrão FIFA (105 m × 68 m = 0,714 hectare).
+              <strong>Campos de futebol:</strong> 1 hectare equivale a cerca de
+              1,4 campo de futebol padrão FIFA (105 m × 68 m).
             </p>
           </>
         }
       />
 
       {/* Toggle de seletores no mobile para a Timeline abrir já na 1ª tela */}
-      <div className="mb-2.5 flex items-center justify-between gap-2 md:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileFiltersOpen((v) => !v)}
-          className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-[var(--glass-highlight)] backdrop-blur-md"
-          aria-expanded={mobileFiltersOpen}
-        >
-          <SlidersHorizontal className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
-          <span>{mobileFiltersOpen ? "Ocultar anos" : `Comparar (${compareYear} → ${selectedYear})`}</span>
-        </button>
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 md:hidden">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-[var(--glass-highlight)] backdrop-blur-md"
+            aria-expanded={mobileFiltersOpen}
+          >
+            <SlidersHorizontal className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+            <span>{mobileFiltersOpen ? "Ocultar anos" : `Comparar (${compareYear} → ${selectedYear})`}</span>
+          </button>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => clearParams(true)}
+              className="btn-press hover-surface inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 text-xs font-medium text-[var(--ink-secondary)]"
+            >
+              <RotateCcw className="size-3" aria-hidden="true" />
+              <span>Limpar</span>
+            </button>
+          )}
+        </div>
         <CopyLinkButton compact />
       </div>
 
@@ -225,7 +239,7 @@ export function QuarentaAnosModule({
       {/* Painel 1: Slider temporal GSAP + Área empilhada — abre logo na primeira dobra */}
       <DataPanel
         title={`Teresina ano a ano (${firstYear} → ${lastYear})`}
-        subtitle="Arraste o slider ou aperte Animar para acompanhar quatro décadas de uso da terra em Teresina."
+        subtitle="Arraste o slider ou aperte Animar para ver cidade, mata nativa, pastagem e rios em todo o município (zona urbana + rural, ~139 mil ha)."
         sourceCredit={`MapBiomas Brasil ${activeData.colecao} (30m · IBGE 2211001)`}
         metricId="mapbiomas_cobertura"
         csvRows={serieCsvRows}
@@ -250,7 +264,7 @@ export function QuarentaAnosModule({
           style={{ borderTopColor: "var(--sem-rose)" }}
         >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Expansão urbana ({firstYear}–{lastYear})</span>
+            <span>Cidade construída ({firstYear}–{lastYear})</span>
             <Building2
               className="size-4 shrink-0 text-[var(--sem-rose)]"
               aria-hidden="true"
@@ -270,7 +284,7 @@ export function QuarentaAnosModule({
           style={{ borderTopColor: "var(--sem-emerald)" }}
         >
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Vegetação nativa perdida</span>
+            <span>Mata nativa perdida</span>
             <Trees
               className="size-4 shrink-0 text-[var(--sem-emerald)]"
               aria-hidden="true"
@@ -331,8 +345,8 @@ export function QuarentaAnosModule({
 
       {/* Painel 2: Comparador direto Ano A vs Ano B + Timon */}
       <DataPanel
-        title={`Comparador histórico: ${compareYear} vs ${selectedYear}`}
-        subtitle={`Saldo líquido em ${Math.abs(comp.anos_intervalo)} anos entre os dois anos selecionados.`}
+        title={`Comparar ${compareYear} com ${selectedYear}`}
+        subtitle={`O que cresceu e o que diminuiu em ${Math.abs(comp.anos_intervalo)} anos · cidade ${comp.urbana_campos >= 0 ? "+" : ""}${formatInt(comp.urbana_campos)} campos de futebol; mata nativa ${comp.vegetacao_campos >= 0 ? "+" : ""}${formatInt(comp.vegetacao_campos)} campos.`}
         sourceCredit={`MapBiomas Brasil ${activeData.colecao} (Teresina 2211001 & Timon 2112209)`}
         metricId="mapbiomas_evolucao"
         csvRows={subclassesCsvRows}
@@ -344,35 +358,35 @@ export function QuarentaAnosModule({
           <div className="space-y-2.5">
             {[
               {
-                label: "Área Urbanizada",
+                label: "Cidade construída (ruas e casas)",
                 a: comp.de.urbana_ha,
                 b: comp.para.urbana_ha,
                 d: comp.urbana_delta_ha,
                 color: "#ef4444",
               },
               {
-                label: "Vegetação Nativa",
+                label: "Mata nativa e cerrado",
                 a: comp.de.vegetacao_nativa_ha,
                 b: comp.para.vegetacao_nativa_ha,
                 d: comp.vegetacao_delta_ha,
                 color: "#10b981",
               },
               {
-                label: "Agropecuária e Pastagem",
+                label: "Pasto e roças (zona rural)",
                 a: comp.de.agropecuaria_ha,
                 b: comp.para.agropecuaria_ha,
                 d: comp.agropecuaria_delta_ha,
                 color: "#f59e0b",
               },
               {
-                label: "Rios e Corpos d'Água",
+                label: "Rios e lagoas",
                 a: comp.de.agua_ha,
                 b: comp.para.agua_ha,
                 d: comp.agua_delta_ha,
                 color: "#3b82f6",
               },
               {
-                label: "Outras Áreas Não Vegetadas",
+                label: "Solo exposto e outros",
                 a: comp.de.outras_ha,
                 b: comp.para.outras_ha,
                 d: comp.outras_delta_ha,
@@ -447,16 +461,16 @@ export function QuarentaAnosModule({
           {activeData.timon_comparativo && (
             <div className="rounded-xl border border-[var(--border)] bg-[var(--glass-inner)] p-4 text-xs">
               <div className="font-display text-sm font-bold text-[var(--ink)]">
-                Do outro lado do rio: Timon (MA)
+                Do outro lado da ponte: Timon (MA)
               </div>
               <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                O mesmo vetor de expansão atravessou o Parnaíba entre{" "}
-                {firstYear} e {lastYear}:
+                A cidade também cresceu rápido do outro lado do rio Parnaíba
+                entre {firstYear} e {lastYear}:
               </p>
               <div className="mt-3 space-y-2.5">
                 <div className="flex justify-between gap-2">
                   <span className="text-[var(--ink-muted)]">
-                    Área urbanizada (Timon)
+                    Cidade construída (Timon)
                   </span>
                   <span className="font-mono-num font-bold text-[var(--ink)]">
                     {formatInt(activeData.timon_comparativo.urbana_inicio_ha)} →{" "}
@@ -467,7 +481,7 @@ export function QuarentaAnosModule({
                 </div>
                 <div className="flex justify-between gap-2">
                   <span className="text-[var(--ink-muted)]">
-                    Vegetação nativa (Timon)
+                    Mata nativa (Timon)
                   </span>
                   <span className="font-mono-num font-bold text-[var(--sem-amber)]">
                     {formatSigned(
@@ -477,7 +491,7 @@ export function QuarentaAnosModule({
                   </span>
                 </div>
                 <div className="border-t border-[var(--border)] pt-2.5 text-[11px] text-[var(--ink-muted)]">
-                  Somando Teresina + Timon, a conurbação ganhou{" "}
+                  Juntas, Teresina e Timon ganharam{" "}
                   <strong className="text-[var(--ink)]">
                     {formatHa(
                       r.urbana_delta_ha +
@@ -485,7 +499,7 @@ export function QuarentaAnosModule({
                           activeData.timon_comparativo.urbana_inicio_ha),
                     )}
                   </strong>{" "}
-                  de mancha urbana em 41 anos.
+                  de área urbana nova em 41 anos.
                 </div>
               </div>
             </div>
@@ -495,7 +509,7 @@ export function QuarentaAnosModule({
         {/* Subclasses detalhadas (1985 vs 2025) */}
         <div className="mt-5 border-t border-[var(--border)] pt-4">
           <h3 className="font-display text-sm font-bold text-[var(--ink)]">
-            Detalhamento por subclasse oficial ({firstYear} → {lastYear})
+            Em detalhes: o que cresceu e o que sumiu ({firstYear} → {lastYear})
           </h3>
           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {activeData.subclasses.slice(0, 9).map((sc) => (
@@ -505,10 +519,10 @@ export function QuarentaAnosModule({
               >
                 <div className="min-w-0">
                   <div className="break-words font-semibold text-[var(--ink)]">
-                    {sc.classe}
+                    {formatSubclasseSimples(sc.classe)}
                   </div>
                   <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
-                    {sc.macro_label}
+                    {formatMacroSimples(sc.macro_label)}
                   </div>
                 </div>
                 <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 border-t border-[var(--border)] pt-2 font-mono-num">
@@ -533,8 +547,8 @@ export function QuarentaAnosModule({
 
       {/* Painel 3: Tabela histórica completa (41 anos, clicável + CSV) */}
       <DataPanel
-        title={`Série histórica completa (${activeData.anos_total} anos)`}
-        subtitle="Clique em qualquer ano para abrir a ficha detalhada ou exporte a série completa em CSV."
+        title={`Números ano a ano (${firstYear}–${lastYear})`}
+        subtitle="Toque em qualquer ano para abrir os detalhes ou baixe a tabela completa em CSV."
         sourceCredit={`MapBiomas Brasil ${activeData.colecao} (${firstYear}–${lastYear})`}
         metricId="mapbiomas_cobertura"
         csvRows={serieCsvRows}
@@ -547,16 +561,16 @@ export function QuarentaAnosModule({
               <tr className="border-b border-[var(--border)] text-[var(--ink-muted)]">
                 <th className="py-2 pr-3 font-semibold">Ano</th>
                 <th className="py-2 px-3 text-right font-semibold">
-                  Urbana (ha / %)
+                  Cidade (ha / %)
                 </th>
                 <th className="py-2 px-3 text-right font-semibold">
-                  Veg. Nativa (ha / %)
+                  Mata nativa (ha / %)
                 </th>
                 <th className="py-2 px-3 text-right font-semibold">
-                  Agropecuária (ha)
+                  Pasto e roças (ha)
                 </th>
                 <th className="py-2 pl-3 text-right font-semibold">
-                  Água (ha)
+                  Rios e lagoas (ha)
                 </th>
               </tr>
             </thead>
@@ -628,12 +642,12 @@ export function QuarentaAnosModule({
           <span className="hl-mark">
             {formatInt(r.vegetacao_campos_futebol_perdidos)} campos de futebol
           </span>{" "}
-          — enquanto agropecuária/pastagem subiu de{" "}
+          — enquanto pasto e roças subiram de{" "}
           {formatHa(r.agropecuaria_inicio_ha)} para{" "}
           <span className="hl-mark">{formatHa(r.agropecuaria_fim_ha)}</span> e a
-          lâmina de rios e lagoas recuou{" "}
+          área de rios e lagoas encolheu{" "}
           <span className="hl-mark">
-            {formatSigned(r.agua_delta_ha, " ha")}
+            {formatHa(Math.abs(r.agua_delta_ha))}
           </span>
           .
         </p>
@@ -677,31 +691,31 @@ export function QuarentaAnosModule({
                 Detalhamento interno de {fichaAno.ano}
               </div>
               <div className="flex justify-between text-[var(--ink-secondary)]">
-                <span>Formação Florestal</span>
+                <span>Mata fechada (floresta nativa)</span>
                 <span className="font-mono-num font-semibold text-[var(--ink)]">
                   {formatHa(fichaAno.detalhe.floresta_ha)}
                 </span>
               </div>
               <div className="flex justify-between text-[var(--ink-secondary)]">
-                <span>Formação Savânica</span>
+                <span>Cerrado e vegetação baixa</span>
                 <span className="font-mono-num font-semibold text-[var(--ink)]">
                   {formatHa(fichaAno.detalhe.savana_ha)}
                 </span>
               </div>
               <div className="flex justify-between text-[var(--ink-secondary)]">
-                <span>Pastagem</span>
+                <span>Pasto para gado</span>
                 <span className="font-mono-num font-semibold text-[var(--ink)]">
                   {formatHa(fichaAno.detalhe.pastagem_ha)}
                 </span>
               </div>
               <div className="flex justify-between text-[var(--ink-secondary)]">
-                <span>Lavoura / Agricultura</span>
+                <span>Plantações e roças</span>
                 <span className="font-mono-num font-semibold text-[var(--ink)]">
                   {formatHa(fichaAno.detalhe.agricultura_ha)}
                 </span>
               </div>
               <div className="flex justify-between text-[var(--ink-secondary)]">
-                <span>Rios e Corpos d&apos;Água</span>
+                <span>Rios e lagoas</span>
                 <span className="font-mono-num font-semibold text-[var(--ink)]">
                   {formatHa(fichaAno.agua_ha)} ({formatPct(fichaAno.agua_pct)})
                 </span>

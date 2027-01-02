@@ -184,42 +184,37 @@ def map_macro_class(row: dict) -> tuple[str, str]:
 
 def translate_subclasse(raw: str) -> str:
     table = {
-        "1.1. Forest Formation": "Formação Florestal",
-        "1.2. Savanna Formation": "Formação Savânica (Cerrado/Transição)",
-        "1.5. Wooded Sandbank Vegetation": "Vegetação Arbórea de Restinga",
-        "2.1. Wetland": "Campo Alagado e Área Pantanosa",
-        "2.2. Grassland": "Formação Campestre",
-        "2.2. Grassland Formation": "Formação Campestre",
+        "Forest Formation": "Formação Florestal",
+        "Savanna Formation": "Formação Savânica (Cerrado/Transição)",
+        "Wooded Sandbank Vegetation": "Vegetação Arbórea de Restinga",
+        "Wetland": "Campo Alagado e Área Pantanosa",
+        "Grassland": "Formação Campestre",
         "Grassland Formation": "Formação Campestre",
-        "2.3. Hypersaline Tidal Flat": "Apicum",
-        "2.4. Rocky Outcrop": "Afloramento Rochoso",
-        "2.5. Herbaceous Sandbank Vegetation": "Restinga Herbácea",
-        "3.1. Pasture": "Pastagem",
-        "3.2. Agriculture": "Agricultura",
-        "3.2.1. Temporary Crop": "Lavoura Temporária",
-        "3.2.1.1. Soybean": "Soja",
-        "3.2.1.2. Sugar cane": "Cana-de-açúcar",
-        "3.2.1.3. Rice": "Arroz",
-        "3.2.1.5. Other Temporary Crops": "Outras Lavouras Temporárias",
-        "3.2.2. Perennial Crop": "Lavoura Perene",
-        "3.2.2.4. Other Perennial Crops": "Outras Lavouras Perenes",
-        "3.3. Forest Plantation": "Silvicultura",
-        "3.4. Mosaic of Uses": "Mosaico de Usos",
-        "4.1. Beach, Dune and Sand Spot": "Praia, Duna e Areal",
-        "4.2. Urban Area": "Área Urbanizada",
-        "4.3. Mining": "Mineração",
-        "4.4. Other non Vegetated Areas": "Outras Áreas Não Vegetadas",
+        "Hypersaline Tidal Flat": "Apicum",
+        "Rocky Outcrop": "Afloramento Rochoso",
+        "Herbaceous Sandbank Vegetation": "Restinga Herbácea",
+        "Pasture": "Pastagem",
+        "Agriculture": "Agricultura",
+        "Temporary Crop": "Lavoura Temporária",
+        "Soybean": "Soja",
+        "Sugar cane": "Cana-de-açúcar",
+        "Rice": "Arroz",
+        "Other Temporary Crops": "Outras Lavouras Temporárias",
+        "Perennial Crop": "Lavoura Perene",
+        "Other Perennial Crops": "Outras Lavouras Perenes",
+        "Forest Plantation": "Silvicultura",
+        "Mosaic of Uses": "Mosaico de Usos",
+        "Beach, Dune and Sand Spot": "Praia, Duna e Areal",
+        "Urban Area": "Área Urbanizada",
+        "Mining": "Mineração",
         "Other non Vegetated Areas": "Outras Áreas Não Vegetadas",
-        "4.5. Photovoltaic Power Plant": "Usina Fotovoltaica",
-        "5.1. River, Lake and Ocean": "Rio, Lago e Lagoa",
-        "5.2. Aquaculture": "Aquicultura",
-        "6. Not Observed": "Não Observado",
+        "Photovoltaic Power Plant": "Usina Fotovoltaica",
+        "River, Lake and Ocean": "Rio, Lago e Lagoa",
+        "Aquaculture": "Aquicultura",
+        "Not Observed": "Não Observado",
     }
-    clean = raw.strip()
-    if clean in table:
-        return table[clean]
-    # Remove leading numeric prefix like "3.2.1. "
-    return re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", clean)
+    clean = re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", raw.strip())
+    return table.get(clean, clean)
 
 
 def aggregate_municipality(rows: list[dict], years: list[int]) -> dict:
